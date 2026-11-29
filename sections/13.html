@@ -18,6 +18,8 @@
   .eyebrow { font:500 11px 'JetBrains Mono',monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--terra); }
   h1 { font:500 30px/1.15 'Newsreader',Georgia,serif; margin:8px 0 10px; letter-spacing:-.01em; }
   .lede { font-size:14px; color:var(--muted); margin:0 0 22px; max-width:60ch; line-height:1.55; }
+  .top { margin:-8px 0 18px; }
+  .top .btn { font-size:13px; padding:7px 12px; }
   .tabs { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:22px; }
   .tab { min-width:0; appearance:none; display:flex; flex-direction:column; justify-content:flex-start; text-align:left; cursor:pointer; background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font:inherit; color:inherit;
          box-shadow:0 1px 2px rgba(25,24,22,.04); transition:border-color .15s, transform .15s; }
@@ -65,7 +67,7 @@
   .opt.wrong.picked { border-color:var(--red); box-shadow:0 0 0 1px var(--red); }
   .opt.wrong.picked .h { color:var(--red); }
   .opt.wrong.picked .m { background:var(--red); }
-  .nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px; }
+  .nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
   .btn { appearance:none; border:1px solid var(--border); background:#fff; border-radius:10px; padding:9px 16px; font:500 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .btn:hover:not(:disabled) { border-color:var(--terra); }
   .btn.pri { background:var(--ink); color:var(--alabaster); border-color:var(--ink); }
@@ -95,7 +97,8 @@
 <div class="wrap">
   <div class="eyebrow">13 · Practice Quiz</div>
   <h1>Practice Exam: 6 Scenarios</h1>
-  <p class="lede">Ten questions per scenario. Pick an answer and every option shows why it is right or wrong. Your progress is saved in this browser.</p>
+  <p class="lede">Ten questions per scenario. Pick an answer and every option shows why it is right or wrong. Your progress is saved in this browser. On a touch screen, swipe right for the next question and left for the previous one.</p>
+  <div class="top"><button class="btn" id="resetall">Reset quiz</button></div>
   <div class="tabs" id="tabs"></div>
   <div id="scen"></div>
   <div id="stage"></div>
@@ -150,9 +153,9 @@
     }).join('');
     var nav = '<div class="nav"><button class="btn" id="prev"' + (qi === 0 ? ' disabled' : '') + '>← Back</button><span class="meta">' + (qi + 1) + '/10</span>' +
       '<button class="btn pri" id="next"' + (ans ? '' : ' disabled') + '>' + (qi === 9 ? 'See results' : 'Next →') + '</button></div>';
-    $('stage').innerHTML = '<div class="dots">' + dots + '</div><div class="card' + (ans ? ' revealed' : '') + '">' + nav +
+    $('stage').innerHTML = '<div class="dots">' + dots + '</div><div class="card' + (ans ? ' revealed' : '') + '">' +
       (q.multi > 1 ? '<div class="badges"><span class="badge two">Choose two</span></div>' : '') +
-      '<h3 class="q">' + (qi + 1) + '. ' + esc(q.q) + '</h3><div class="opts">' + opts + '</div></div>';
+      '<h3 class="q">' + (qi + 1) + '. ' + esc(q.q) + '</h3><div class="opts">' + opts + '</div>' + nav + '</div>';
   }
   function renderSummary() {
     var sc = score(cur);
@@ -184,8 +187,26 @@
     else if (t.id === 'next') { if (qi === 9) summary = true; else { qi++; draft = []; } render(); keepInView(); }
     else if (t.id === 'review') { summary = false; qi = 0; render(); }
     else if (t.id === 'retry') { saved[cur] = { a: [] }; save(); qi = 0; draft = []; summary = false; render(); }
+    else if (t.id === 'resetall') {
+      if (!window.confirm('Reset the whole quiz? This clears your answers in all 6 scenarios.')) return;
+      saved = {}; save(); qi = 0; draft = []; summary = false; render(); window.scrollTo(0, 0);
+    }
     else if (t.id === 'nxts') location.hash = '#s' + (cur + 2);
   });
+  // Swipe: right = next question, left = previous (ignored when there is nowhere to go)
+  var tx = 0, ty = 0, tracking = false;
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { tracking = false; return; }
+    tracking = true; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!tracking || summary) return; tracking = false;
+    var c = e.changedTouches[0], dx = c.clientX - tx, dy = c.clientY - ty;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    if (dx < 0) { if (qi === 0) return; qi--; }
+    else { if (qi === 9 || !st(cur).a[qi]) return; qi++; }
+    draft = []; render(); keepInView();
+  }, { passive: true });
   window.addEventListener('hashchange', fromHash);
   fromHash();
 })();
