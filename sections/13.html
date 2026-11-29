@@ -65,7 +65,7 @@
   .opt.wrong.picked { border-color:var(--red); box-shadow:0 0 0 1px var(--red); }
   .opt.wrong.picked .h { color:var(--red); }
   .opt.wrong.picked .m { background:var(--red); }
-  .nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; }
+  .nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px; }
   .btn { appearance:none; border:1px solid var(--border); background:#fff; border-radius:10px; padding:9px 16px; font:500 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .btn:hover:not(:disabled) { border-color:var(--terra); }
   .btn.pri { background:var(--ink); color:var(--alabaster); border-color:var(--ink); }
@@ -148,11 +148,11 @@
       else if (draft.indexOf(k) >= 0) cls += ' picked';
       return '<button class="' + cls + '" data-o="' + k + '"' + (ans ? ' disabled' : '') + '><span class="l">' + L[k] + '</span><span class="b"><span class="t">' + esc(o.t) + '</span><span class="h">' + esc(o.h) + '</span></span><span class="m">' + (o.c ? '✓' : '✕') + '</span></button>';
     }).join('');
-    $('stage').innerHTML = '<div class="dots">' + dots + '</div><div class="card' + (ans ? ' revealed' : '') + '">' +
+    var nav = '<div class="nav"><button class="btn" id="prev"' + (qi === 0 ? ' disabled' : '') + '>← Back</button><span class="meta">' + (qi + 1) + '/10</span>' +
+      '<button class="btn pri" id="next"' + (ans ? '' : ' disabled') + '>' + (qi === 9 ? 'See results' : 'Next →') + '</button></div>';
+    $('stage').innerHTML = '<div class="dots">' + dots + '</div><div class="card' + (ans ? ' revealed' : '') + '">' + nav +
       (q.multi > 1 ? '<div class="badges"><span class="badge two">Choose two</span></div>' : '') +
-      '<h3 class="q">' + esc(q.q) + '</h3><div class="opts">' + opts + '</div>' +
-      '<div class="nav"><button class="btn" id="prev"' + (qi === 0 ? ' disabled' : '') + '>← Back</button><span class="meta">' + (qi + 1) + '/10</span>' +
-      '<button class="btn pri" id="next"' + (ans ? '' : ' disabled') + '>' + (qi === 9 ? 'See results' : 'Next →') + '</button></div></div>';
+      '<h3 class="q">' + (qi + 1) + '. ' + esc(q.q) + '</h3><div class="opts">' + opts + '</div></div>';
   }
   function renderSummary() {
     var sc = score(cur);
