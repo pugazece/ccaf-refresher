@@ -97,7 +97,7 @@
 <div class="wrap">
   <div class="eyebrow">13 · Practice Quiz</div>
   <h1>Practice Exam: 6 Scenarios</h1>
-  <p class="lede">Ten questions per scenario. Pick an answer and every option shows why it is right or wrong. Your progress is saved in this browser. On a touch screen, swipe right for the next question and left for the previous one.</p>
+  <p class="lede">Ten questions per scenario. Pick an answer and every option shows why it is right or wrong. Your progress is saved in this browser. On a touch screen, swipe left for the next question and right for the previous one.</p>
   <div class="top"><button class="btn" id="resetall">Reset quiz</button></div>
   <div class="tabs" id="tabs"></div>
   <div id="scen"></div>
@@ -193,7 +193,7 @@
     }
     else if (t.id === 'nxts') location.hash = '#s' + (cur + 2);
   });
-  // Swipe: right = next question, left = previous (ignored when there is nowhere to go)
+  // Swipe: left = next question, right = previous (ignored when there is nowhere to go)
   var tx = 0, ty = 0, tracking = false;
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { tracking = false; return; }
@@ -203,7 +203,7 @@
     if (!tracking || summary) return; tracking = false;
     var c = e.changedTouches[0], dx = c.clientX - tx, dy = c.clientY - ty;
     if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-    if (dx < 0) { if (qi === 0) return; qi--; }
+    if (dx > 0) { if (qi === 0) return; qi--; }
     else { if (qi === 9 || !st(cur).a[qi]) return; qi++; }
     draft = []; render(); keepInView();
   }, { passive: true });
