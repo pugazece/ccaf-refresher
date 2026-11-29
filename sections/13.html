@@ -20,6 +20,8 @@
   .lede { font-size:14px; color:var(--muted); margin:0 0 22px; max-width:60ch; line-height:1.55; }
   .top { margin:-8px 0 20px; text-align:center; }
   .top .btn { font-size:13px; padding:8px 18px; background:var(--terra); border-color:var(--terra); color:#fff; }
+  /* the index inverts light pages in dark mode, so flip the label colour to keep it white */
+  html.dark-embed .top .btn { color:#000; }
   .top .btn:hover { background:#c76a4b; border-color:#c76a4b; }
   .tabs { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:22px; }
   .tab { min-width:0; appearance:none; display:flex; flex-direction:column; justify-content:flex-start; text-align:left; cursor:pointer; background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font:inherit; color:inherit;
@@ -209,6 +211,12 @@
     else { if (qi === 9 || !st(cur).a[qi]) return; qi++; }
     draft = []; render(); keepInView();
   }, { passive: true });
+  // When embedded in the index in dark mode, the page is colour-inverted by the parent
+  try {
+    var pr = window.parent.document.documentElement;
+    var syncTheme = function () { document.documentElement.classList.toggle('dark-embed', pr.getAttribute('data-theme') === 'dark'); };
+    syncTheme(); new MutationObserver(syncTheme).observe(pr, { attributes: true, attributeFilter: ['data-theme'] });
+  } catch (e) {}
   window.addEventListener('hashchange', fromHash);
   fromHash();
 })();
