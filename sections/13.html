@@ -197,7 +197,7 @@
     }
     else if (t.id === 'nxts') location.hash = '#s' + (cur + 2);
   });
-  // Swipe: left = next question, right = previous (ignored when there is nowhere to go)
+  // Swipe: left = next question, right = previous (unanswered questions can be skipped; ignored when there is nowhere to go)
   var tx = 0, ty = 0, tracking = false;
   document.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { tracking = false; return; }
@@ -208,7 +208,7 @@
     var c = e.changedTouches[0], dx = c.clientX - tx, dy = c.clientY - ty;
     if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
     if (dx > 0) { if (qi === 0) return; qi--; }
-    else { if (qi === 9 || !st(cur).a[qi]) return; qi++; }
+    else { if (qi === 9) return; qi++; }
     draft = []; render(); keepInView();
   }, { passive: true });
   // When embedded in the index in dark mode, the page is colour-inverted by the parent
