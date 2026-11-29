@@ -149,15 +149,30 @@
       }
     }
   </style>
-  <style id="mobile-text-size">
-    /* Phones: Tailwind's text-xs (12px) is hard to read; bump to 14px. Font-size only, so spacing/layout utilities are untouched. */
+  <style id="mobile-friendly">
+    /* Phone-only refinements (<640px). Tablet/desktop are untouched. */
+    html { -webkit-text-size-adjust: 100%; }
     @media (max-width: 639px) {
+      /* Readable text: Tailwind text-xs 12px -> 14px (uppercase labels 13px), tiny arbitrary sizes -> 12-13px */
       html .text-xs { font-size: 0.875rem; }
       html .text-xs:not([class*="leading-"]) { line-height: 1.35; }
       html .text-xs.uppercase { font-size: 0.8125rem; }
-      /* Larger text must not widen the page: let long strings break instead of overflowing */
+      html .text-\[10px\] { font-size: 0.75rem; }
+      html .text-\[11px\] { font-size: 0.8125rem; }
+      html .tech-badge { font-size: 0.85em; }
+      /* Larger text must not widen the page */
       html .glob-file-row .text-xs { overflow-wrap: anywhere; }
-      html .text-xs .tech-badge { display: inline-block; max-width: 100%; white-space: normal; }
+      html .tech-badge { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; vertical-align: baseline; }
+      /* Touch targets ~40px, no 300ms tap delay, bigger checkboxes */
+      html button, html summary, html [role="button"] { min-height: 2.5rem; touch-action: manipulation; }
+      html input[type="checkbox"], html input[type="radio"] { width: 1.25rem; height: 1.25rem; }
+      /* Media never wider than the screen */
+      html img, html video, html canvas { max-width: 100%; height: auto; }
+      html svg { max-width: 100%; }
+      /* Code and wide tables scroll inside their own box instead of the page */
+      html pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      /* Anchored sections stay clear of the top edge */
+      html section[id], html [id].scroll-mt { scroll-margin-top: 0.75rem; }
     }
   </style>
 </head>

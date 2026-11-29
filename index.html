@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>CCA-F Refresher — Index</title>
 <script>
   (function () { var t = 'dark'; try { t = localStorage.getItem('ccaf-theme') || 'dark'; } catch (e) {}
@@ -23,7 +23,7 @@
   * { box-sizing:border-box; }
   html,body { height:100%; margin:0; }
   body { font:14px/1.45 Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); display:flex; }
-  #side { width:var(--side); flex:none; display:flex; flex-direction:column; background:var(--panel); border-right:1px solid var(--border); height:100vh; }
+  #side { width:var(--side); flex:none; display:flex; flex-direction:column; background:var(--panel); border-right:1px solid var(--border); height:100vh; height:100dvh; }
   #side header { padding:14px 14px 10px; border-bottom:1px solid var(--border); }
   #side h1 { margin:0 0 10px; font:600 17px Newsreader,Georgia,serif; }
   #side h1 small { display:block; font:500 11px/1.2 ui-monospace,monospace; color:var(--subtle); letter-spacing:.06em; text-transform:uppercase; margin-bottom:3px; }
@@ -53,7 +53,7 @@
   .res .snip { color:var(--muted); font-size:12.5px; margin-top:2px; }
   mark { background:var(--mark); color:inherit; border-radius:2px; padding:0 1px; }
   .count { font-size:12px; color:var(--subtle); padding:4px 10px 6px; }
-  #main { flex:1; min-width:0; display:flex; flex-direction:column; height:100vh; }
+  #main { flex:1; min-width:0; display:flex; flex-direction:column; height:100vh; height:100dvh; }
   #bar { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--bg); }
   #bar .crumb { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
   #bar .crumb span { color:var(--subtle); font-weight:400; }
@@ -71,14 +71,33 @@
   .card .n { font:600 12px ui-monospace,monospace; color:var(--accent); }
   .card .t { font:600 17px/1.25 Newsreader,Georgia,serif; margin:4px 0 6px; }
   .card .s { font-size:12px; color:var(--subtle); }
+  #scrim { display:none; }
   @media (max-width:800px) {
-    #side { position:fixed; z-index:5; left:0; top:0; transform:translateX(-100%); transition:transform .2s; width:min(88vw,340px); }
+    #side { position:fixed; z-index:5; left:0; top:0; transform:translateX(-100%); transition:transform .2s; width:min(88vw,340px);
+            padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); }
     body.open #side { transform:none; box-shadow:0 0 40px rgba(0,0,0,.25); }
+    #scrim { position:fixed; inset:0; z-index:4; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .2s; display:block; }
+    body.open #scrim { opacity:1; pointer-events:auto; }
     #menu { display:inline-block; }
+    /* touch-friendly sizes; 16px input text prevents iOS zoom-on-focus */
+    #q { font-size:16px; padding:11px 34px 11px 12px; }
+    #clear { width:40px; height:40px; right:0; }
+    .kbd, #open { display:none; }
+    summary { padding:11px 10px; }
+    .secs a { padding:9px 12px; font-size:14px; }
+    .res { padding:11px 12px; }
+    .res .snip { font-size:13.5px; }
+    #bar { padding:6px 10px; padding-top:calc(6px + env(safe-area-inset-top)); padding-left:calc(10px + env(safe-area-inset-left)); padding-right:calc(10px + env(safe-area-inset-right)); gap:6px; }
+    button.b { min-width:42px; min-height:42px; padding:0 10px; }
+    #home { padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+    #home h2 { font-size:24px; }
+    #home .grid { grid-template-columns:1fr; }
+    .card { padding:16px; }
   }
 </style>
 </head>
 <body>
+<div id="scrim"></div>
 <aside id="side">
   <header>
     <h1><small>Claude Certified Architect</small>CCA-F Refresher</h1>
@@ -202,6 +221,7 @@
   $('prev').onclick = function () { go(-1); };
   $('next').onclick = function () { go(1); };
   $('menu').onclick = function () { document.body.classList.toggle('open'); };
+  $('scrim').onclick = function () { document.body.classList.remove('open'); };
   window.addEventListener('hashchange', render);
 
   // Landing cards
@@ -286,7 +306,7 @@
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
       e.preventDefault(); document.body.classList.add('open'); q.focus(); q.select();
     } else if (e.key === 'Escape') {
-      if (q.value) { q.value = ''; search(); } q.blur();
+      if (q.value) { q.value = ''; search(); } q.blur(); document.body.classList.remove('open');
     } else if (!typing && e.key === '[') go(-1);
     else if (!typing && e.key === ']') go(1);
   });
