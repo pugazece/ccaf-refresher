@@ -1,6 +1,6 @@
 # CCA-F Refresher
 
-Study notes for the Claude Certified Architect (Foundations) exam, as 12 standalone HTML infographics with a searchable index.
+Study notes for the Claude Certified Architect (Foundations) exam, as 12 standalone HTML infographics plus a 60-question practice quiz with a searchable index.
 
 ## Layout
 
@@ -8,6 +8,7 @@ Study notes for the Claude Certified Architect (Foundations) exam, as 12 standal
 index.html        Index page: sidebar navigation + full-text search
 index-data.js     Search/navigation data used by index.html
 sections/01–12    The section pages
+sections/13       Practice quiz (6 scenarios × 10 questions)
 .nojekyll         Tells GitHub Pages to serve files as-is
 ```
 
