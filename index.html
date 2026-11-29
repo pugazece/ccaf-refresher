@@ -4,11 +4,22 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CCA-F Refresher — Index</title>
+<script>
+  (function () { var t = 'dark'; try { t = localStorage.getItem('ccaf-theme') || 'dark'; } catch (e) {}
+    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); })();
+</script>
 <style>
   :root {
     --bg:#FAF8F5; --panel:#F3EFE8; --border:#E6E0D4; --ink:#191816; --muted:#57524B; --subtle:#847D73;
     --accent:#D97757; --accent-soft:rgba(217,119,87,.12); --side:340px;
   }
+  :root[data-theme="dark"] {
+    --bg:#191a1c; --panel:#212326; --surface:#2a2d30; --border:#383b3f; --ink:#ECE8E1; --muted:#B5AFA5; --subtle:#8D877D;
+    --accent:#E48A6C; --accent-soft:rgba(228,138,108,.16); --mark:#6B4E1F; color-scheme:dark;
+  }
+  :root { --surface:#fff; --mark:#F6D9A8; }
+  /* Section pages are light-only; in dark mode invert them (hues preserved) */
+  :root[data-theme="dark"] iframe { filter:invert(.92) hue-rotate(180deg); background:#FAF8F5; }
   * { box-sizing:border-box; }
   html,body { height:100%; margin:0; }
   body { font:14px/1.45 Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); display:flex; }
@@ -17,11 +28,11 @@
   #side h1 { margin:0 0 10px; font:600 17px Newsreader,Georgia,serif; }
   #side h1 small { display:block; font:500 11px/1.2 ui-monospace,monospace; color:var(--subtle); letter-spacing:.06em; text-transform:uppercase; margin-bottom:3px; }
   .searchbox { position:relative; }
-  #q { width:100%; padding:8px 30px 8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font:inherit; color:inherit; }
+  #q { width:100%; padding:8px 30px 8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font:inherit; color:inherit; }
   #q:focus { outline:2px solid var(--accent); outline-offset:-1px; }
   #clear { position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--subtle); cursor:pointer; font-size:16px; display:none; }
   .kbd { font:11px ui-monospace,monospace; color:var(--subtle); margin-top:6px; }
-  .kbd kbd { border:1px solid var(--border); background:#fff; border-radius:4px; padding:0 4px; }
+  .kbd kbd { border:1px solid var(--border); background:var(--surface); border-radius:4px; padding:0 4px; }
   #nav { overflow:auto; flex:1; padding:6px 8px 20px; }
   details { margin:2px 0; }
   summary { list-style:none; cursor:pointer; padding:6px 8px; border-radius:6px; display:flex; gap:8px; align-items:baseline; }
@@ -40,13 +51,13 @@
   .res .where { font:500 11px ui-monospace,monospace; color:var(--accent); }
   .res .h { font-weight:600; }
   .res .snip { color:var(--muted); font-size:12.5px; margin-top:2px; }
-  mark { background:#F6D9A8; color:inherit; border-radius:2px; padding:0 1px; }
+  mark { background:var(--mark); color:inherit; border-radius:2px; padding:0 1px; }
   .count { font-size:12px; color:var(--subtle); padding:4px 10px 6px; }
   #main { flex:1; min-width:0; display:flex; flex-direction:column; height:100vh; }
   #bar { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--bg); }
   #bar .crumb { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
   #bar .crumb span { color:var(--subtle); font-weight:400; }
-  button.b, a.b { border:1px solid var(--border); background:#fff; border-radius:8px; padding:5px 10px; font:inherit; cursor:pointer; color:var(--ink); text-decoration:none; }
+  button.b, a.b { border:1px solid var(--border); background:var(--surface); border-radius:8px; padding:5px 10px; font:inherit; cursor:pointer; color:var(--ink); text-decoration:none; }
   button.b:hover, a.b:hover { border-color:var(--accent); }
   button.b:disabled { opacity:.4; cursor:default; border-color:var(--border); }
   #menu { display:none; }
@@ -55,7 +66,7 @@
   #home .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); max-width:1100px; }
   #home h2 { font:600 28px Newsreader,Georgia,serif; margin:0 0 6px; }
   #home p { color:var(--muted); margin:0 0 22px; }
-  .card { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .card { display:block; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
   .card:hover { border-color:var(--accent); transform:translateY(-1px); }
   .card .n { font:600 12px ui-monospace,monospace; color:var(--accent); }
   .card .t { font:600 17px/1.25 Newsreader,Georgia,serif; margin:4px 0 6px; }
@@ -87,6 +98,7 @@
     <button class="b" id="prev" title="Previous section ([)">←</button>
     <div class="crumb" id="crumb"></div>
     <button class="b" id="next" title="Next section (])">→</button>
+    <button class="b" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
     <a class="b" id="open" target="_blank" rel="noopener" title="Open in new tab">↗</a>
   </div>
   <div id="home"></div>
@@ -290,6 +302,17 @@
       });
     } catch (err) { /* file:// cross-origin: shortcuts work from the sidebar only */ }
   });
+
+  // ---------- Theme ----------
+  var root = document.documentElement, tb = $('theme');
+  function paintTheme() { var d = root.getAttribute('data-theme') === 'dark'; tb.textContent = d ? '☀' : '☾'; tb.title = d ? 'Switch to light mode' : 'Switch to dark mode'; }
+  tb.onclick = function () {
+    var n = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', n);
+    try { localStorage.setItem('ccaf-theme', n); } catch (e) {}
+    paintTheme();
+  };
+  paintTheme();
 
   render();
 })();
