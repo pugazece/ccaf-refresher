@@ -153,6 +153,17 @@
       }
     }
   </style>
+  <style id="mobile-text-size">
+    /* Phones: Tailwind's text-xs (12px) is hard to read; bump to 14px. Font-size only, so spacing/layout utilities are untouched. */
+    @media (max-width: 639px) {
+      html .text-xs { font-size: 0.875rem; }
+      html .text-xs:not([class*="leading-"]) { line-height: 1.35; }
+      html .text-xs.uppercase { font-size: 0.8125rem; }
+      /* Larger text must not widen the page: let long strings break instead of overflowing */
+      html .glob-file-row .text-xs { overflow-wrap: anywhere; }
+      html .text-xs .tech-badge { display: inline-block; max-width: 100%; white-space: normal; }
+    }
+  </style>
 </head>
 <body class="text-ink selection:bg-terracotta/20 selection:text-ink">
 
