@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Section 9 — Claude Code in CI/CD Pipelines (CCA-F) — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and subtle terracotta dot-grid background */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Warm dark code surface for CLI, JSON & YAML */
+    .code-surface {
+      background-color: #1F1D1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2A;
+    }
+
+    /* Interactive tabs, pattern buttons, and workload router buttons */
+    .ui-tab {
+      transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .ui-tab:hover {
+      transform: translateY(-1px);
+    }
+    .ui-tab.is-active {
+      background-color: var(--tab-color, #D97757);
+      color: #FFFFFF;
+      border-color: var(--tab-color, #D97757);
+      box-shadow: 0 4px 14px rgba(25, 24, 22, 0.12);
+    }
+
+    /* Segmented toggle buttons for Multi-Pass Review */
+    .pass-toggle {
+      transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .pass-toggle.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      box-shadow: 0 2px 8px rgba(25, 24, 22, 0.14);
+    }
+
+    /* Interactive workload router buttons */
+    .router-btn {
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+    .router-btn:hover {
+      transform: translateY(-1px);
+    }
+    .router-btn.is-active {
+      background-color: #FFFFFF;
+      border-color: var(--router-color, #D97757);
+      box-shadow: 0 0 0 2px var(--router-color, #D97757), 0 8px 20px rgba(25, 24, 22, 0.06);
+    }
+
+    /* Interactive checklist card completed state */
+    .focus-card {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+    .focus-card:hover {
+      transform: translateY(-1px);
+    }
+    .focus-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .focus-card.is-done .focus-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 9.8pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.4rem !important;
+      }
+      .kpi-card,
+      .focus-card,
+      article,
+      tr {
+        box-shadow: none !important;
+        border-color: #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      .code-surface {
+        background-color: #F7F4EE !important;
+        color: #191816 !important;
+        border: 1px solid #D8D1C5 !important;
+      }
+      /* Reveal hidden tab panels cleanly for complete PDF reference */
+      .flag-panel,
+      .pattern-panel,
+      .pass-panel {
+        display: block !important;
+        margin-bottom: 1.15rem;
+        padding-bottom: 1.15rem;
+        border-bottom: 1px dashed #D8D1C5;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER, ANALOGY & KPI STRIP                           -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 9 · CI/CD INTEGRATION
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="18" r="3"></circle>
+              <circle cx="6" cy="6" r="3"></circle>
+              <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+              <line x1="6" y1="9" x2="6" y2="21"></line>
+            </svg>
+            Task 3.6 · Sample Q10, Q11, Q12
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accent -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-terracotta/8 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            Claude Code in <span class="text-terracotta italic font-medium">CI/CD Pipelines</span>
+            <span class="font-sans font-semibold text-2xl sm:text-3xl text-inkmuted align-middle ml-1">(Task 3.6)</span>
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            How to run Claude Code unattended in automated pipelines without interactive hangs, emit schema-validated findings for PR bots, keep CI project context lean, and architect independent multi-pass reviews at controlled cost.
+          </p>
+
+          <!-- Analogy Callout Box: The Automated Factory QC Line -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4 sm:p-5">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="shrink-0 w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta flex items-center justify-center">
+                <!-- Conveyor / Factory Cog SVG -->
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-mono font-semibold uppercase tracking-wider text-terracotta">Mental Model — The Automated Factory QC Line</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs text-inkmuted">
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-terracotta block mb-0.5"><span class="tech-badge">-p</span> (Headless)</strong>
+                Puts the inspector on the conveyor belt — processes one item and exits, with zero interactive chat.
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-teal block mb-0.5"><span class="tech-badge">--json-schema</span></strong>
+                The standardized defect clipboard whose checkboxes feed directly into the PR comment bot.
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-slateblue block mb-0.5">Lean <span class="tech-badge">CLAUDE.md</span></strong>
+                The laminated SOP bolted to the QC station — short, exact pass/fail rules read on every run.
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-plum block mb-0.5">Independent Reviewer</strong>
+                A separate QA engineer who didn't weld the part — eliminating author confirmation bias.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 4 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Headless Mode</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1"><span class="font-mono text-xl sm:text-2xl">-p / --print</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Only documented unattended flag — skips TTY &amp; exits cleanly (Sample Q10).</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Pipeline Output</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1"><span class="font-mono text-lg sm:text-xl">json + schema</span></div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">--json-schema</span> guarantees machine-parseable findings for inline PR comments.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Large PR Strategy</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">2-Pass Review</div>
+            <p class="text-xs text-inkmuted leading-snug">Per-file + cross-file integration pass defeats attention dilution (Q12).</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Async Savings</span>
+              <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">50% Off <span class="text-sm font-sans font-normal text-inksubtle">Batches</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Overnight tech-debt &amp; test gen only — never blocking merge gates (Q11).</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: HEADLESS CLI ANATOMY & INTERACTIVE FLAG EXPLORER (Q10)     -->
+    <!-- ===================================================================== -->
+    <section id="headless-cli" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Task 3.6 · Sample Q10</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Headless CLI Anatomy &amp; Interactive Flag Explorer</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          CI runners fail most often from two avoidable mistakes: missing <span class="tech-badge">-p</span> and unapproved interactive tool prompts.
+        </p>
+      </div>
+
+      <!-- Prominent Sample Q10 Exam Trap Callout -->
+      <div class="rounded-3xl bg-terracotta/9 border border-terracotta/30 p-5 sm:p-6 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="flex items-start gap-4 max-w-2xl">
+            <div class="shrink-0 w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+              Q10
+            </div>
+            <div>
+              <div class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Sample Q10 Exam Trap · The Only Headless Flag</div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                <span class="tech-badge">-p</span> (<span class="tech-badge">--print</span>) is the <strong class="text-ink">ONLY documented headless flag</strong> in Claude Code. It skips the interactive TTY check and REPL prompt loop, executes the prompt, prints output to stdout, and exits with a standard status code.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3 Red-Pill Distractors -->
+          <div class="shrink-0 lg:w-96 rounded-2xl bg-white/95 border border-mutedred/25 p-4">
+            <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred mb-2">Reject These 3 Exam Distractors</div>
+            <div class="flex flex-wrap gap-2 mb-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-mutedred/10 border border-mutedred/25 font-mono text-xs font-semibold text-mutedred">× CLAUDE_HEADLESS</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-mutedred/10 border border-mutedred/25 font-mono text-xs font-semibold text-mutedred">× --batch</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-mutedred/10 border border-mutedred/25 font-mono text-xs font-semibold text-mutedred">× &lt; /dev/null</span>
+            </div>
+            <p class="text-[11px] text-inkmuted leading-snug">
+              <span class="tech-badge">CLAUDE_HEADLESS</span> and <span class="tech-badge">--batch</span> do not exist; <span class="tech-badge">&lt; /dev/null</span> still launches the interactive UI and hangs or fails on TTY.
+            </p>
+          </div>
+        </div>
+
+        <!-- Compact --bare note -->
+        <div class="mt-4 pt-3.5 border-t border-terracotta/20 flex flex-wrap items-center gap-2 text-xs text-inkmuted">
+          <span class="px-2 py-0.5 rounded-md bg-ink text-white font-mono text-[10px] font-semibold">CLAUDE CODE 2.1.x</span>
+          <span>Add <span class="tech-badge">--bare</span> alongside <span class="tech-badge">-p</span> to skip auto-discovered hooks, MCP servers, and <span class="tech-badge">CLAUDE.md</span> — cutting cold-start latency in lightweight CI scripts (pair with explicit <span class="tech-badge">--append-system-prompt-file</span>).</span>
+        </div>
+      </div>
+
+      <!-- Interactive 4-Tab Flag Explorer -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <!-- Tab Bar -->
+        <div class="no-print flex flex-wrap gap-2.5 mb-6 pb-5 border-b border-warmborder" role="tablist" aria-label="Headless CLI Flag Explorer">
+          <button type="button" role="tab" data-flag-tab="flag-formats" style="--tab-color: #D97757;" class="ui-tab flag-tab is-active px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            1. Output Formats
+          </button>
+          <button type="button" role="tab" data-flag-tab="flag-schema" style="--tab-color: #2A6F68;" class="ui-tab flag-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            2. Structured Findings (--json-schema)
+          </button>
+          <button type="button" role="tab" data-flag-tab="flag-perms" style="--tab-color: #B5534C;" class="ui-tab flag-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            3. Unattended Permissions
+          </button>
+          <button type="button" role="tab" data-flag-tab="flag-session" style="--tab-color: #3D5A80;" class="ui-tab flag-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            4. Session Control
+          </button>
+        </div>
+
+        <!-- TAB 1: Output Formats -->
+        <div id="flag-formats" class="flag-panel">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+            <!-- text -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-sm font-bold text-ink">text</span>
+                  <span class="px-2 py-0.5 rounded-md bg-cream text-inkmuted font-mono text-[10px] font-semibold">DEFAULT</span>
+                </div>
+                <p class="text-xs text-inkmuted leading-relaxed mb-3">
+                  Plain human-readable prose printed to stdout. Ideal for CI log summaries or Slack notifications, but brittle for downstream automation.
+                </p>
+              </div>
+              <div class="font-mono text-[11px] text-inksubtle pt-2 border-t border-warmborder/70">Use when: Humans read logs</div>
+            </div>
+
+            <!-- json -->
+            <div class="rounded-2xl bg-teal/7 border border-teal/30 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-sm font-bold text-teal">json</span>
+                  <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[10px] font-semibold">CI STANDARD</span>
+                </div>
+                <p class="text-xs text-inkmuted leading-relaxed mb-3">
+                  Emits a <strong class="text-ink">single JSON object</strong> containing <span class="tech-badge">result</span>, <span class="tech-badge">total_cost_usd</span>, <span class="tech-badge">duration_ms</span>, <span class="tech-badge">session_id</span>, and <span class="tech-badge">stop_reason</span> — ready for <span class="tech-badge">jq</span> and scripts.
+                </p>
+              </div>
+              <div class="font-mono text-[11px] text-teal pt-2 border-t border-teal/20">Use when: Parsing with jq / PR bots</div>
+            </div>
+
+            <!-- stream-json -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-mono text-sm font-bold text-slateblue">stream-json</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slateblue/12 text-slateblue font-mono text-[10px] font-semibold">NDJSON EVENTS</span>
+                </div>
+                <p class="text-xs text-inkmuted leading-relaxed mb-3">
+                  Newline-delimited JSON event stream for real-time dashboards. Combine with <span class="tech-badge">--include-partial-messages</span>, <span class="tech-badge">--include-hook-events</span>, and bidirectional <span class="tech-badge">--input-format stream-json</span>.
+                </p>
+              </div>
+              <div class="font-mono text-[11px] text-inksubtle pt-2 border-t border-warmborder/70">Use when: Live orchestrators / telemetry</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl code-surface p-4 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+              <span class="font-mono text-[11px] text-terracotta">Example · Inspecting JSON Metadata with jq</span>
+              <button type="button" data-copy-target="code-flag-formats" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+            </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-flag-formats">claude -p "Summarize breaking changes in origin/main...HEAD" \
+  --output-format json | jq '{session: .session_id, cost: .total_cost_usd, stop: .stop_reason, summary: .result}'</code></pre>
+          </div>
+        </div>
+
+        <!-- TAB 2: Structured Findings (--json-schema) -->
+        <div id="flag-schema" class="flag-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Command + Explanation (5 cols) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal mb-1.5">Why --json-schema Wins</div>
+                <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                  Asking for "valid JSON" in prose fails intermittently. Combining <span class="tech-badge">--output-format json</span> with <span class="tech-badge">--json-schema</span> forces schema-validated structured output so your PR comment script never crashes on markdown fences or missing fields.
+                </p>
+              </div>
+
+              <div class="rounded-2xl code-surface p-4 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                  <span class="font-mono text-[11px] text-teal">Headless Invocation</span>
+                  <button type="button" data-copy-target="code-schema-cmd" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+                </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-schema-cmd">claude -p "Review git diff origin/main...HEAD for defects." \
+  --output-format json \
+  --json-schema "$(cat .ci/review-schema.json)" \
+  &gt; findings.json</code></pre>
+              </div>
+            </div>
+
+            <!-- Right: Full GitHub-Ready JSON Schema (7 cols) -->
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                  <span class="font-mono text-[11px] text-teal">.ci/review-schema.json (GitHub Inline Comment Ready)</span>
+                  <button type="button" data-copy-target="code-review-schema" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+                </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-review-schema">{
+  "type": "object",
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "line", "severity", "category", "message"],
+        "properties": {
+          "path":     { "type": "string" },
+          "line":     { "type": "integer", "minimum": 1 },
+          "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+          "category": { "type": "string", "enum": ["security", "bug", "performance", "maintainability"] },
+          "message":  { "type": "string", "maxLength": 800 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Unattended Permissions -->
+        <div id="flag-perms" class="flag-panel hidden">
+          <div class="rounded-2xl bg-mutedred/8 border border-mutedred/25 p-4 mb-5 text-xs sm:text-sm text-inkmuted">
+            <strong class="text-mutedred font-mono uppercase">#2 Cause of Stuck CI Jobs:</strong>
+            Interactive permission prompts hang unattended runners until timeout. Always pre-authorize the exact narrow toolset your job needs.
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-teal/7 border border-teal/30 p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold text-teal">--allowedTools</span>
+                <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[10px] font-semibold">PREFERRED</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed mb-2.5">
+                Narrow least-privilege allowlist so Claude only invokes approved commands without prompting.
+              </p>
+              <div class="font-mono text-[11px] bg-white border border-teal/25 rounded-lg p-2 text-ink break-all">
+                "Read,Bash(git diff *),Bash(gh pr view *)"
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold text-ink">--disallowedTools</span>
+                <span class="px-2 py-0.5 rounded-md bg-cream text-inkmuted font-mono text-[10px] font-semibold">READ-ONLY GUARD</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Explicitly strips mutation tools (e.g., <span class="tech-badge">Write,Edit,Bash</span>) to guarantee read-only review jobs never modify workspace files.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold text-slateblue">--permission-mode</span>
+                <span class="px-2 py-0.5 rounded-md bg-slateblue/12 text-slateblue font-mono text-[10px] font-semibold">MODE FLAG</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Use <span class="tech-badge">acceptEdits</span> for automated code-fix bots or <span class="tech-badge">bypassPermissions</span> inside locked-down ephemeral containers.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-4 md:col-span-2 lg:col-span-2">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold text-mutedred">--dangerously-skip-permissions</span>
+                <span class="px-2 py-0.5 rounded-md bg-mutedred text-white font-mono text-[10px] font-semibold">SANDBOX ONLY</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Skips all permission checks. <strong class="text-ink">Only safe inside isolated, ephemeral sandboxed runners with zero production secrets or network egress</strong> (never on shared runners with prod credentials).
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono text-xs font-bold text-plum">--permission-prompt-tool</span>
+                <span class="px-2 py-0.5 rounded-md bg-plum/12 text-plum font-mono text-[10px] font-semibold">AUDIT MCP</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Routes permission decisions to a custom MCP tool for centralized policy evaluation and compliance audit logging.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Session Control -->
+        <div id="flag-session" class="flag-panel hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <span class="font-mono text-xs font-bold text-slateblue block mb-1.5">--session-id &lt;uuid&gt;</span>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Assigns a deterministic UUID to a fresh, isolated session — ideal for spawning an <strong class="text-ink">independent reviewer</strong> or tracking a PR review thread.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-teal/7 border border-teal/25 p-4">
+              <span class="font-mono text-xs font-bold text-teal block mb-1.5">--resume / -r &lt;id&gt;</span>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Resumes a specific prior review session on a new PR push so Claude remembers earlier comments and avoids posting duplicates.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <span class="font-mono text-xs font-bold text-amberwarm block mb-1.5">--continue / -c</span>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Continues the most recent session in the directory. <strong class="text-mutedred">Anti-pattern for code review</strong> if it reuses the author's own coding session.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <span class="font-mono text-xs font-bold text-plum block mb-1.5">--fork-session</span>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Branches from an existing session without mutating the original transcript — great for safe retry experiments or parallel checks.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 sm:col-span-2">
+              <span class="font-mono text-xs font-bold text-ink block mb-1.5">--no-session-persistence</span>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Disables writing session transcripts to disk. Clean default for <strong class="text-ink">stateless ephemeral CI runners</strong> where local disk is discarded after the job finishes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: 4 PRODUCTION CI/CD REFERENCE PATTERNS & GITHUB ACTION      -->
+    <!-- ===================================================================== -->
+    <section id="patterns" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Production Recipes &amp; GitHub Action</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">4 Production CI/CD Patterns &amp; <span class="font-mono text-xl sm:text-2xl">claude-code-action@v1</span></h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Copy-ready recipes for blocking security gates, overnight batch generation, inline PR comments, and duplicate-free re-runs.
+        </p>
+      </div>
+
+      <!-- Interactive 4-Pattern Switcher -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="no-print flex flex-wrap gap-2.5 mb-6 pb-5 border-b border-warmborder" role="tablist" aria-label="Production CI/CD Patterns">
+          <button type="button" role="tab" data-pat-tab="pat-security" style="--tab-color: #D97757;" class="ui-tab pat-tab is-active px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            1. Pre-Merge Security (Sync)
+          </button>
+          <button type="button" role="tab" data-pat-tab="pat-nightly" style="--tab-color: #2A6F68;" class="ui-tab pat-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            2. Nightly Test Gen (Batch)
+          </button>
+          <button type="button" role="tab" data-pat-tab="pat-inline" style="--tab-color: #3D5A80;" class="ui-tab pat-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            3. Inline PR Comment Posting
+          </button>
+          <button type="button" role="tab" data-pat-tab="pat-rerun" style="--tab-color: #7A4E7A;" class="ui-tab pat-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            4. Re-Run Without Duplicates
+          </button>
+        </div>
+
+        <!-- Pattern 1: Pre-Merge Security Review -->
+        <div id="pat-security" class="pattern-panel">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                  <span class="font-mono text-[11px] text-terracotta">Pattern 1 · Blocking Pre-Merge Security Gate (Real-Time)</span>
+                  <button type="button" data-copy-target="code-pat-security" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+                </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-pat-security">claude -p "Audit git diff origin/main...HEAD for SQLi, SSRF, auth bypass, and secrets." \
+  --output-format json \
+  --json-schema "$(cat .ci/review-schema.json)" \
+  --allowedTools "Read,Bash(git diff *)" \
+  --max-turns 6 \
+  --max-budget-usd 2.00 \
+  &gt; security-findings.json</code></pre>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-3">
+              <div class="rounded-2xl bg-terracotta/9 border border-terracotta/25 p-4 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-terracotta font-mono uppercase block mb-1">Sample Q11 Rule · Never Batch a Blocking Gate</strong>
+                The Message Batches API has up to a <strong class="text-ink">24-hour SLA</strong>. Pre-merge security gates block developers waiting to merge, so they MUST use synchronous real-time <span class="tech-badge">claude -p</span>.
+              </div>
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-ink block mb-1">Guardrails Applied:</strong>
+                <span class="tech-badge">--max-turns 6</span> + <span class="tech-badge">--max-budget-usd 2.00</span> cap runaway loops, while <span class="tech-badge">--allowedTools</span> enforces strict read-only access.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pattern 2: Nightly Test Generation -->
+        <div id="pat-nightly" class="pattern-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                  <span class="font-mono text-[11px] text-teal">Pattern 2 · Overnight Test Generation (Avoid Duplicate Coverage)</span>
+                  <button type="button" data-copy-target="code-pat-nightly" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+                </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-pat-nightly"># 1. Gather existing test inventory so Claude never re-covers tested paths
+find tests/ -name "*.test.ts" -exec head -n 60 {} + &gt; .ci/existing-tests.txt
+
+# 2. Inject via --append-system-prompt-file (or submit via Message Batches API for 50% off)
+claude -p "Propose high-value unit tests for uncovered branches in src/billing/." \
+  --append-system-prompt-file .ci/existing-tests.txt \
+  --output-format json \
+  --no-session-persistence</code></pre>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-3">
+              <div class="rounded-2xl bg-teal/8 border border-teal/25 p-4 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-teal font-mono uppercase block mb-1">50% Cost Savings (Sample Q11)</strong>
+                Overnight tech-debt, doc updates, and test generation are <strong class="text-ink">non-blocking</strong> — route them through the <strong class="text-ink">Message Batches API</strong> for 50% off token pricing.
+              </div>
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-ink block mb-1">Why Pass Existing Tests?</strong>
+                Passing <span class="tech-badge">.ci/existing-tests.txt</span> via <span class="tech-badge">--append-system-prompt-file</span> keeps the repo prompt clean while preventing redundant test generation.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pattern 3: Inline PR Comment Posting -->
+        <div id="pat-inline" class="pattern-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                  <span class="font-mono text-[11px] text-slateblue">Pattern 3 · Pipe Schema Findings into GitHub Inline Comments</span>
+                  <button type="button" data-copy-target="code-pat-inline" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+                </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-pat-inline">jq -c '.findings[]' findings.json | while read -r f; do
+  gh api -X POST "repos/$REPO/pulls/$PR/comments" \
+    -f body="[$(jq -r '.severity' &lt;&lt;&lt;"$f")] $(jq -r '.message' &lt;&lt;&lt;"$f")" \
+    -f path="$(jq -r '.path' &lt;&lt;&lt;"$f")" \
+    -F line="$(jq -r '.line' &lt;&lt;&lt;"$f")" \
+    -f commit_id="$HEAD_SHA" \
+    -f side="RIGHT"
+done</code></pre>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-3">
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-ink block mb-1">Zero Regex Parsing</strong>
+                Because <span class="tech-badge">--json-schema</span> already validated <span class="tech-badge">path</span>, integer <span class="tech-badge">line</span>, <span class="tech-badge">severity</span>, and <span class="tech-badge">message</span>, <span class="tech-badge">jq</span> streams directly to GitHub's PR review comments API with <span class="tech-badge">side="RIGHT"</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pattern 4: Re-Run Review Without Duplicates -->
+        <div id="pat-rerun" class="pattern-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                  <span class="font-mono text-[11px] text-plum">Pattern 4 · Incremental Re-Review on New Commits</span>
+                  <button type="button" data-copy-target="code-pat-rerun" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+                </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-pat-rerun">gh pr view "$PR" --json comments | \
+  claude -p --resume "$REVIEW_SESSION_ID" \
+    "New commits were pushed. Using the prior PR comments on stdin, \
+     emit ONLY newly introduced defects or still-unaddressed critical issues. \
+     Do NOT repeat already-posted comments." \
+    --output-format json \
+    --json-schema "$(cat .ci/review-schema.json)"</code></pre>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-3">
+              <div class="rounded-2xl bg-plum/8 border border-plum/25 p-4 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-plum font-mono uppercase block mb-1">Preventing PR Comment Spam</strong>
+                Always pass prior PR comments in context (or resume the dedicated <span class="tech-badge">$REVIEW_SESSION_ID</span>) so follow-up pushes emit only <strong class="text-ink">delta findings</strong> instead of repeating old comments.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Claude Code GitHub Action (anthropics/claude-code-action@v1) Split Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Official GitHub Integration</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5"><span class="font-mono text-lg sm:text-xl">anthropics/claude-code-action@v1</span></h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">Drop-In PR Workflow</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Copyable GitHub Actions YAML (7 cols) -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <span class="font-mono text-[11px] text-teal">.github/workflows/claude-review.yml</span>
+                <button type="button" data-copy-target="code-gh-action" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy YAML</button>
+              </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-gh-action">name: Claude PR Review
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: "Review this PR for bugs, security risks, and missing tests."
+          claude_args: &gt;
+            --max-turns 10
+            --model claude-sonnet-4-6
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Read"</code></pre>
+            </div>
+          </div>
+
+          <!-- Right: Key Inputs Badges + 3 Common Gotchas (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle mb-2.5">Key Action Inputs</div>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <span class="tech-badge">anthropic_api_key</span>
+                <span class="tech-badge">use_bedrock</span>
+                <span class="tech-badge">use_vertex</span>
+                <span class="tech-badge">prompt</span>
+                <span class="tech-badge">claude_args</span>
+                <span class="tech-badge">trigger_phrase</span>
+                <span class="tech-badge">label_trigger</span>
+                <span class="tech-badge">track_progress</span>
+                <span class="tech-badge">use_sticky_comment</span>
+                <span class="tech-badge">classify_inline_comments</span>
+                <span class="tech-badge">branch_prefix</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-mutedred/7 border border-mutedred/25 p-4 space-y-2.5">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred">3 Common GitHub Action Gotchas</div>
+              <div class="text-xs text-inkmuted leading-relaxed">
+                <strong class="text-ink">1. Buffered inline comments:</strong> The MCP inline comment tool requires <span class="tech-badge">confirmed: true</span> — otherwise comments silently buffer to <span class="tech-badge">/tmp/inline-comments-buffer.jsonl</span>.
+              </div>
+              <div class="text-xs text-inkmuted leading-relaxed pt-2 border-t border-mutedred/15">
+                <strong class="text-ink">2. Silent permission failure:</strong> Omitting <span class="tech-badge">pull-requests: write</span> and <span class="tech-badge">issues: write</span> causes comment posting to fail silently.
+              </div>
+              <div class="text-xs text-inkmuted leading-relaxed pt-2 border-t border-mutedred/15">
+                <strong class="text-ink">3. Model &amp; turn caps placement:</strong> Pass <span class="tech-badge">--model</span> and <span class="tech-badge">--max-turns</span> inside <span class="tech-badge">claude_args</span>, NOT as top-level action inputs.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INDEPENDENT REVIEWER, MULTI-PASS PRS & LEAN CLAUDE.MD (Q12)-->
+    <!-- ===================================================================== -->
+    <section id="architecture" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Review Quality &amp; Context Discipline · Sample Q12</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Independent Reviewer, Multi-Pass PRs &amp; Lean <span class="font-mono text-xl sm:text-2xl">CLAUDE.md</span></h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Eliminate confirmation bias, defeat attention dilution on large diffs, and trim CI context overhead.
+        </p>
+      </div>
+
+      <!-- Two-Column Architectural Comparison -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Left Card: Independent Reviewer Pattern -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-plum">Session Context Isolation</span>
+            <h3 class="font-serif text-2xl font-semibold text-ink mt-1 mb-4">Independent Reviewer Pattern</h3>
+
+            <!-- Anti-Pattern -->
+            <div class="rounded-2xl bg-mutedred/7 border border-mutedred/25 p-4 mb-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-mutedred text-white font-mono text-[10px] font-semibold">× ANTI-PATTERN · SELF-REVIEW</span>
+                <span class="font-mono text-[11px] text-mutedred">Uses --continue</span>
+              </div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Asking the same coding session to review its own patch via <span class="tech-badge">--continue</span> carries all of the author's prior rationalizations and shortcuts — creating strong <strong class="text-ink">confirmation bias</strong> that rubber-stamps subtle bugs.
+              </p>
+            </div>
+
+            <!-- Best Practice -->
+            <div class="rounded-2xl bg-teal/7 border border-teal/30 p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[10px] font-semibold">✓ BEST PRACTICE · FRESH REVIEWER</span>
+                <span class="font-mono text-[11px] text-teal">Fresh --session-id</span>
+              </div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Spawn a brand-new reviewer session with a fresh <span class="tech-badge">--session-id</span>, empty conversation thread, and <strong class="text-ink">only the git diff + <span class="tech-badge">CLAUDE.md</span></strong>. It evaluates the code on its own merits, catching assumptions the author missed.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-warmborder/70 text-xs text-inksubtle font-mono">
+            Rule: Author generates → Fresh isolated session critiques.
+          </div>
+        </article>
+
+        <!-- Right Card: Multi-Pass Review for Large PRs (Sample Q12) with Interactive Toggle -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Sample Q12 · Large Diffs</span>
+                <h3 class="font-serif text-2xl font-semibold text-ink mt-0.5">Multi-Pass Review for Large PRs</h3>
+              </div>
+              <!-- Interactive Toggle -->
+              <div class="no-print inline-flex rounded-xl bg-cream p-1 border border-warmborder" role="tablist" aria-label="Large PR Review Strategy">
+                <button type="button" role="tab" data-pass="single" class="pass-toggle px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold text-inkmuted">
+                  Single Mega-Prompt
+                </button>
+                <button type="button" role="tab" data-pass="twopass" class="pass-toggle is-active px-3 py-1.5 rounded-lg font-mono text-[11px] font-semibold text-inkmuted">
+                  Two-Pass (Q12)
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel A: Single Mega-Prompt -->
+            <div id="pass-single" class="pass-panel hidden rounded-2xl bg-mutedred/7 border border-mutedred/25 p-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs font-bold text-mutedred uppercase">× Single Mega-Prompt (14+ Files at Once)</span>
+                <span class="px-2 py-0.5 rounded-md bg-mutedred/15 text-mutedred font-mono text-[10px] font-semibold">ATTENTION DILUTION</span>
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-inkmuted leading-relaxed mb-3">
+                <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span>Produces <strong class="text-ink">inconsistent review depth</strong> — files 1–3 get deep scrutiny while files 10–14 get skimmed.</span></li>
+                <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span>Triggers <strong class="text-ink">contradictory verdicts</strong> across related modules.</span></li>
+                <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span><strong class="text-ink">Exam Trap:</strong> Simply switching to a larger context window does <strong class="text-mutedred">NOT</strong> fix attention dilution!</span></li>
+              </ul>
+            </div>
+
+            <!-- Panel B: Two-Pass Architecture -->
+            <div id="pass-twopass" class="pass-panel rounded-2xl bg-teal/7 border border-teal/30 p-5 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-teal uppercase">✓ Two-Pass Architecture (Beats Attention Dilution)</span>
+                <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[10px] font-semibold">RECOMMENDED</span>
+              </div>
+
+              <div class="rounded-xl bg-white border border-teal/25 p-3.5">
+                <div class="font-mono text-xs font-bold text-teal mb-1">Pass 1 · Per-File Focused <span class="tech-badge">claude -p</span></div>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  Run independent per-file reviews in parallel to catch <strong class="text-ink">local bugs, security flaws, null handling, and style violations</strong> with 100% attention on every file.
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-white border border-slateblue/25 p-3.5">
+                <div class="font-mono text-xs font-bold text-slateblue mb-1">Pass 2 · Cross-File Integration Pass</div>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  Feed the diff summary + Pass 1 findings into a single synthesis pass targeting <strong class="text-ink">API boundaries, schema migrations, contract drift, and shared-state mutation</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-warmborder/70 text-xs text-inksubtle font-mono">
+            Toggle above to compare Single Mega-Prompt vs. Two-Pass Review.
+          </div>
+        </article>
+      </div>
+
+      <!-- Lean CLAUDE.md for CI Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">Station SOP</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Lean <span class="font-mono text-lg sm:text-xl">CLAUDE.md</span> for CI</h3>
+          </div>
+          <span class="text-xs font-mono text-inksubtle">Every line is billed on every CI run</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Copyable High-Leverage CI CLAUDE.md Snippet (7 cols) -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <span class="font-mono text-[11px] text-amberwarm">High-Leverage CI CLAUDE.md Snippet</span>
+                <button type="button" data-copy-target="code-lean-claudemd" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+              </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="code-lean-claudemd">## Testing
+- Runner: `pnpm test` (Vitest). Mock HTTP via MSW handlers in `tests/mocks/`.
+- Fixtures: reuse `tests/fixtures/users.ts`; never hit live third-party APIs.
+- High-value tests: auth boundaries, billing invariants, null/retry edge cases.
+- Avoid low-value tests: trivial getter snapshots or mocking internal helpers.
+
+## Review criteria
+- BLOCK merge: SQLi, SSRF, hardcoded secrets, auth bypass, N+1 queries in hot paths.
+- COMMENT ONLY (non-blocking): naming nits, minor style polish, doc suggestions.</code></pre>
+            </div>
+          </div>
+
+          <!-- Right: Avoiding Context Bloat Rules (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-alabaster border border-warmborder p-5 space-y-3">
+            <div class="font-mono text-xs font-semibold uppercase tracking-wider text-ink mb-1">Avoiding Context Bloat in CI</div>
+            <ul class="space-y-2.5 text-xs sm:text-sm text-inkmuted leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-terracotta shrink-0"></span>
+                <span><strong class="text-ink">Paid on every run:</strong> Bloated prose multiplies input tokens across hundreds of daily PRs.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                <span><strong class="text-ink">1 declarative line &gt; 1 paragraph:</strong> State exact pass/fail rules instead of background essays.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                <span><strong class="text-ink">Link out to ADRs:</strong> Reference architecture docs on disk so Claude reads them only when relevant.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span>
+                <span><strong class="text-ink">Opt-in CI context:</strong> Combine <span class="tech-badge">--bare</span> + <span class="tech-badge">--append-system-prompt-file</span> when a job needs only a focused rubric.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: COST & LATENCY KNOBS (ROUTER) & 7-POINT EXAM CHECKLIST     -->
+    <!-- ===================================================================== -->
+    <section id="cost-and-checklist" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Economics, Caching &amp; Exam Mastery</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Cost &amp; Latency Router + 7-Point Exam Checklist</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Match each CI workload to the right API mode, model tier, and budget ceiling.
+        </p>
+      </div>
+
+      <!-- Interactive CI Workload Router -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Interactive CI Workload Router</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Select a Pipeline Job to View Optimal Routing</h3>
+          </div>
+          <span class="no-print text-xs font-mono text-terracotta">Click any workload below</span>
+        </div>
+
+        <!-- 4 Clickable Job Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5" role="tablist" aria-label="CI Workload Router">
+          <button type="button" role="tab" data-job="security" style="--router-color: #D97757;" class="router-btn is-active text-left rounded-2xl bg-alabaster border border-warmborder p-4 focus:outline-none">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-terracotta mb-1">Blocking Gate · Q11</div>
+            <div class="font-semibold text-sm text-ink">Pre-Merge Security Gate</div>
+          </button>
+
+          <button type="button" role="tab" data-job="docs" style="--router-color: #2A6F68;" class="router-btn text-left rounded-2xl bg-alabaster border border-warmborder p-4 focus:outline-none">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-teal mb-1">Fast Lint</div>
+            <div class="font-semibold text-sm text-ink">Docs PR Style &amp; Lint</div>
+          </button>
+
+          <button type="button" role="tab" data-job="nightly" style="--router-color: #D49A3A;" class="router-btn text-left rounded-2xl bg-alabaster border border-warmborder p-4 focus:outline-none">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-amberwarm mb-1">Async 50% Off · Q11</div>
+            <div class="font-semibold text-sm text-ink">Overnight Tech-Debt / Test Gen</div>
+          </button>
+
+          <button type="button" role="tab" data-job="refactor" style="--router-color: #7A4E7A;" class="router-btn text-left rounded-2xl bg-alabaster border border-warmborder p-4 focus:outline-none">
+            <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-plum mb-1">Deep Reasoning</div>
+            <div class="font-semibold text-sm text-ink">Quarterly Architecture Refactor</div>
+          </button>
+        </div>
+
+        <!-- Router Recommendation Output -->
+        <div class="rounded-2xl bg-alabaster border border-warmborder p-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div class="rounded-xl bg-white border border-warmborder p-3.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-inksubtle mb-1">API Execution Mode</div>
+              <div id="route-api" class="text-sm font-semibold text-ink"></div>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-3.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-inksubtle mb-1">Recommended Model Tier</div>
+              <div id="route-model" class="text-sm font-semibold text-ink"></div>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-3.5">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-inksubtle mb-1">Key CLI Flags / Guardrails</div>
+              <div id="route-flags" class="font-mono text-xs font-medium text-ink break-words"></div>
+            </div>
+          </div>
+          <div class="rounded-xl bg-white border border-warmborder p-3.5 text-xs sm:text-sm text-inkmuted leading-relaxed">
+            <strong class="text-ink font-mono uppercase text-[11px] mr-1.5">Why:</strong>
+            <span id="route-why"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prompt Caching Golden Rules Banner -->
+      <div class="rounded-3xl bg-teal/8 border border-teal/25 p-5 sm:p-6 mb-10">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-teal text-white flex items-center justify-center font-mono text-xs font-bold shadow-sm">
+              10×
+            </div>
+            <div>
+              <div class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Prompt Caching Golden Rules</div>
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">Cache Reads Are ~10× Cheaper Than Cache Writes</h3>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-white border border-teal/25 font-mono text-xs font-semibold text-teal w-fit">Prefix Stability = Savings</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-inkmuted">
+          <div class="rounded-xl bg-white/90 border border-teal/20 p-3.5">
+            <strong class="text-ink block mb-1">1. Stable First, Dynamic Last</strong>
+            Place <span class="tech-badge">CLAUDE.md</span> &amp; system prompt first; put the PR diff and prior findings last.
+          </div>
+          <div class="rounded-xl bg-white/90 border border-teal/20 p-3.5">
+            <strong class="text-ink block mb-1">2. Lock Models &amp; Tools</strong>
+            Never switch models or tool definitions mid-session — it invalidates the cached prefix.
+          </div>
+          <div class="rounded-xl bg-white/90 border border-teal/20 p-3.5">
+            <strong class="text-ink block mb-1">3. Extended 1-Hour TTL</strong>
+            Set <span class="tech-badge">ENABLE_PROMPT_CACHING_1H=1</span> (2.1.108+) for scheduled jobs running &gt;5 min apart.
+          </div>
+          <div class="rounded-xl bg-white/90 border border-teal/20 p-3.5">
+            <strong class="text-ink block mb-1">4. Shared Multi-Runner Hits</strong>
+            Pass <span class="tech-badge">--exclude-dynamic-system-prompt-sections</span> with <span class="tech-badge">-p</span> so parallel runners share cache prefixes.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 7-Point Exam-Style Focus Checklist -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">Rapid Revision</span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">7 Exam-Style Focus Points</h3>
+          </div>
+
+          <!-- Interactive Checklist Progress Indicator -->
+          <div class="no-print flex items-center gap-3 bg-white border border-warmborder rounded-2xl px-4 py-2 shadow-sm">
+            <div class="text-xs font-mono text-inkmuted">
+              Mastered: <strong id="focus-progress-text" class="text-teal">0 / 7</strong>
+            </div>
+            <div class="w-24 h-2 rounded-full bg-cream overflow-hidden">
+              <div id="focus-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 Clickable Checklist Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="focus-grid">
+          <!-- Point 1 -->
+          <div data-point="1" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">01</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5"><span class="tech-badge">-p</span> Is the Only Headless Flag</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                <span class="tech-badge">-p</span> (<span class="tech-badge">--print</span>) is the sole documented unattended flag; <span class="tech-badge">CLAUDE_HEADLESS</span>, <span class="tech-badge">--batch</span>, and <span class="tech-badge">&lt; /dev/null</span> are distractors.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">SAMPLE Q10 · HEADLESS</div>
+          </div>
+
+          <!-- Point 2 -->
+          <div data-point="2" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">02</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5"><span class="tech-badge">json</span> + <span class="tech-badge">--json-schema</span></h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                The canonical recipe for pipeline-parseable findings ready to pipe via <span class="tech-badge">jq</span> into GitHub inline PR comments.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.6 · STRUCTURED</div>
+          </div>
+
+          <!-- Point 3 -->
+          <div data-point="3" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amberwarm/18 text-amberwarm font-mono text-sm font-bold">03</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Sync Gates vs. Async Batches</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Blocking pre-merge gates require real-time calls; overnight non-blocking jobs use the Batches API (50% off, ≤24h SLA).
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">SAMPLE Q11 · ROUTING</div>
+          </div>
+
+          <!-- Point 4 -->
+          <div data-point="4" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">04</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">2-Pass Review for Large PRs</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Run per-file passes + 1 cross-file integration pass — never one mega-prompt (a larger context window does not fix attention dilution).
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">SAMPLE Q12 · MULTI-PASS</div>
+          </div>
+
+          <!-- Point 5 -->
+          <div data-point="5" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold">05</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Independent Reviewer Session</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Never self-review with <span class="tech-badge">--continue</span>; spawn an independent reviewer session with fresh context to avoid confirmation bias.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.6 · ISOLATION</div>
+          </div>
+
+          <!-- Point 6 -->
+          <div data-point="6" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">06</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Suppress Duplicate Comments</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Re-running reviews on new commits must pass prior findings in context (or <span class="tech-badge">--resume</span>) so only delta defects are emitted.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.6 · INCREMENTAL</div>
+          </div>
+
+          <!-- Point 7 -->
+          <div data-point="7" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 sm:col-span-2 lg:col-span-2">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-ink text-white font-mono text-sm font-bold">07</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h4 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Keep CI <span class="tech-badge">CLAUDE.md</span> Lean</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Include only high-leverage testing standards, fixtures, and blocking vs. comment-only review criteria — every line is paid on every CI run.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.6 · CONTEXT BUDGET</div>
+          </div>
+        </div>
+        <p class="no-print text-xs text-inksubtle mt-2.5 text-right">Tip: Click any card to check off the exam focus points you have mastered.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/09-cicd-integration/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/09-cicd-integration/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 9 · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: TABS, PATTERNS, MULTI-PASS, ROUTER & CHECKLIST      -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Safe Clipboard Helper (execCommand('copy') for sandboxed iframes)
+      // -----------------------------------------------------------------------
+      function copyTextWithFeedback(text, btnEl) {
+        const original = btnEl.textContent;
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+          btnEl.textContent = ok ? 'Copied!' : 'Copy failed';
+        } catch (e) {
+          btnEl.textContent = 'Copy failed';
+        }
+        setTimeout(() => {
+          btnEl.textContent = original;
+        }, 1500);
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy-target');
+          const codeEl = document.getElementById(targetId);
+          if (codeEl) {
+            copyTextWithFeedback(codeEl.textContent, btn);
+          }
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Section 2: Interactive 4-Tab Headless Flag Explorer
+      // -----------------------------------------------------------------------
+      const flagTabs = document.querySelectorAll('.flag-tab');
+      const flagPanels = document.querySelectorAll('.flag-panel');
+
+      function activateFlagTab(panelId) {
+        flagTabs.forEach((tab) => {
+          const match = tab.getAttribute('data-flag-tab') === panelId;
+          tab.classList.toggle('is-active', match);
+          tab.setAttribute('aria-selected', match ? 'true' : 'false');
+        });
+        flagPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== panelId);
+        });
+      }
+
+      flagTabs.forEach((tab) => {
+        tab.addEventListener('click', () => activateFlagTab(tab.getAttribute('data-flag-tab')));
+      });
+      activateFlagTab('flag-formats');
+
+      // -----------------------------------------------------------------------
+      // 3. Section 3: Interactive 4-Pattern CI/CD Switcher
+      // -----------------------------------------------------------------------
+      const patTabs = document.querySelectorAll('.pat-tab');
+      const patPanels = document.querySelectorAll('.pattern-panel');
+
+      function activatePatternTab(panelId) {
+        patTabs.forEach((tab) => {
+          const match = tab.getAttribute('data-pat-tab') === panelId;
+          tab.classList.toggle('is-active', match);
+          tab.setAttribute('aria-selected', match ? 'true' : 'false');
+        });
+        patPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== panelId);
+        });
+      }
+
+      patTabs.forEach((tab) => {
+        tab.addEventListener('click', () => activatePatternTab(tab.getAttribute('data-pat-tab')));
+      });
+      activatePatternTab('pat-security');
+
+      // -----------------------------------------------------------------------
+      // 4. Section 4: Interactive Multi-Pass Review Toggle (Sample Q12)
+      // -----------------------------------------------------------------------
+      const passToggles = document.querySelectorAll('.pass-toggle');
+      const passSingle = document.getElementById('pass-single');
+      const passTwo = document.getElementById('pass-twopass');
+
+      function setPassView(mode) {
+        passToggles.forEach((btn) => {
+          const active = btn.getAttribute('data-pass') === mode;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (passSingle && passTwo) {
+          passSingle.classList.toggle('hidden', mode !== 'single');
+          passTwo.classList.toggle('hidden', mode !== 'twopass');
+        }
+      }
+
+      passToggles.forEach((btn) => {
+        btn.addEventListener('click', () => setPassView(btn.getAttribute('data-pass')));
+      });
+      setPassView('twopass');
+
+      // -----------------------------------------------------------------------
+      // 5. Section 5: Interactive CI Workload Router
+      // -----------------------------------------------------------------------
+      const WORKLOADS = {
+        security: {
+          api: 'Real-Time API (Synchronous)',
+          model: 'Sonnet (claude-sonnet-4-6)',
+          flags: '--max-turns 6 --max-budget-usd 2.00 --allowedTools "Read,Bash(git diff *)"',
+          why: 'Blocking developer workflow on a pre-merge gate cannot wait for a 24-hour batch SLA (Sample Q11). Sonnet balances security accuracy with low latency, while turn & budget caps prevent runaway loops.'
+        },
+        docs: {
+          api: 'Real-Time API (Synchronous)',
+          model: 'Haiku (Fast / Low-Cost)',
+          flags: '-p --bare --max-turns 3 --output-format json',
+          why: 'Simple prose style, broken link, and formatting checks do not require Sonnet or Opus reasoning — Haiku delivers near-instant PR feedback at a fraction of the cost.'
+        },
+        nightly: {
+          api: 'Message Batches API (50% Off · ≤24h SLA)',
+          model: 'Sonnet (claude-sonnet-4-6)',
+          flags: '--append-system-prompt-file .ci/existing-tests.txt',
+          why: 'Overnight tech-debt audits and unit-test generation are non-blocking async jobs — ideal for the 50% Batches API discount (Sample Q11), with existing tests injected to avoid duplicate coverage.'
+        },
+        refactor: {
+          api: 'Real-Time or Planned Offline Run',
+          model: 'Opus (Deep Architectural Reasoning)',
+          flags: '--permission-mode plan --max-budget-usd 10.00',
+          why: 'Cross-cutting quarterly refactors benefit from Opus-level architectural judgment paired with a strict --max-budget-usd ceiling and Plan Mode verification.'
+        }
+      };
+
+      const routerBtns = document.querySelectorAll('.router-btn');
+      const routeApi = document.getElementById('route-api');
+      const routeModel = document.getElementById('route-model');
+      const routeFlags = document.getElementById('route-flags');
+      const routeWhy = document.getElementById('route-why');
+
+      function selectWorkload(key) {
+        const data = WORKLOADS[key];
+        if (!data) return;
+
+        routerBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-job') === key;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        routeApi.textContent = data.api;
+        routeModel.textContent = data.model;
+        routeFlags.textContent = data.flags;
+        routeWhy.textContent = data.why;
+      }
+
+      routerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectWorkload(btn.getAttribute('data-job')));
+      });
+      selectWorkload('security');
+
+      // -----------------------------------------------------------------------
+      // 6. Interactive 7-Point Exam-Style Focus Checklist (localStorage safe)
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'ccaf_infographic_sec9_v1';
+      const focusCards = document.querySelectorAll('.focus-card');
+      const progressText = document.getElementById('focus-progress-text');
+      const progressBar = document.getElementById('focus-progress-bar');
+
+      let masteredPoints = new Set();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => masteredPoints.add(String(id)));
+        }
+      } catch (e) {
+        // Gracefully ignore storage restrictions in sandboxed iframes
+      }
+
+      function renderFocusChecklist() {
+        focusCards.forEach((card) => {
+          const id = card.getAttribute('data-point');
+          const checkBox = card.querySelector('.focus-check');
+          const isDone = masteredPoints.has(id);
+
+          card.classList.toggle('is-done', isDone);
+          if (checkBox) {
+            if (isDone) {
+              checkBox.style.backgroundColor = '#2A6F68';
+              checkBox.style.borderColor = '#2A6F68';
+              checkBox.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            } else {
+              checkBox.style.backgroundColor = 'transparent';
+              checkBox.style.borderColor = '#E6E0D4';
+              checkBox.innerHTML = '';
+            }
+          }
+        });
+
+        const count = masteredPoints.size;
+        const pct = Math.round((count / focusCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${focusCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      focusCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-point');
+          if (masteredPoints.has(id)) {
+            masteredPoints.delete(id);
+          } else {
+            masteredPoints.add(id);
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(masteredPoints)));
+          } catch (e) {
+            // Gracefully ignore storage restrictions
+          }
+          renderFocusChecklist();
+        });
+      });
+
+      renderFocusChecklist();
+    })();
+  </script>
+</body>
+</html>

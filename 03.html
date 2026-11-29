@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 3: Multi-Agent Orchestration — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Interactive topology nodes */
+    .topo-node {
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease;
+      cursor: pointer;
+    }
+    .topo-node:hover {
+      transform: translateY(-2px);
+    }
+    .topo-node.is-selected {
+      box-shadow: 0 0 0 2px var(--node-color, #D97757), 0 10px 22px rgba(25, 24, 22, 0.08);
+      border-color: var(--node-color, #D97757);
+    }
+
+    /* Interactive JSON inspector blocks */
+    .json-segment {
+      transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+    }
+    .json-segment:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .json-segment.is-active {
+      background-color: rgba(217, 119, 87, 0.16);
+      border-left-color: #D97757;
+    }
+    .json-pill {
+      transition: all 150ms ease;
+    }
+    .json-pill.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+    }
+
+    /* Failure mode cards */
+    .failure-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .failure-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05);
+    }
+
+    /* Exam checklist completed state */
+    .check-card {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+    .check-card:hover {
+      transform: translateY(-1px);
+    }
+    .check-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .check-card.is-done .check-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.5rem !important;
+      }
+      .kpi-card,
+      .failure-card,
+      .check-card,
+      .topo-node {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Utility Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 3 · MULTI-AGENT ORCHESTRATION
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="3"></circle>
+              <circle cx="5" cy="19" r="3"></circle>
+              <circle cx="19" cy="19" r="3"></circle>
+              <line x1="10.5" y1="7.5" x2="6.5" y2="16.5"></line>
+              <line x1="13.5" y1="7.5" x2="17.5" y2="16.5"></line>
+            </svg>
+            DOMAIN 1 · 27% EXAM WEIGHT
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial glow -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-terracotta/7 blur-3xl"></div>
+
+        <div class="relative z-10">
+          <div class="max-w-4xl mb-6">
+            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+              Multi-Agent Orchestration — <span class="text-terracotta italic font-medium">Coordinator–Subagent Patterns</span>
+            </h1>
+            <p class="text-base sm:text-lg text-inkmuted leading-relaxed">
+              Design a <strong class="text-ink">hub-and-spoke coordinator</strong> that decomposes work, spawns isolated subagents via <span class="tech-badge">Task</span>/<span class="tech-badge">Agent</span>, passes complete structured context, and enforces deterministic gates for safe agent and human handoffs.
+            </p>
+          </div>
+
+          <!-- Real-World Analogy Callout: The Newsroom Editor-in-Chief -->
+          <div class="rounded-2xl bg-terracotta/7 border border-terracotta/25 p-5 sm:p-6 mb-7 flex flex-col md:flex-row items-start gap-4">
+            <div class="shrink-0 w-12 h-12 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+              <!-- Newspaper / Editor SVG -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                <path d="M18 14h-8"></path>
+                <path d="M15 18h-5"></path>
+                <path d="M10 6h8v4h-8V6Z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta">Mental Model · Real-World Analogy</span>
+                <span class="text-warmborder">•</span>
+                <h2 class="font-serif text-lg sm:text-xl font-semibold text-ink">The Newsroom Editor-in-Chief</h2>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                An <strong class="text-ink">Editor-in-Chief (Coordinator)</strong> doesn't interview every source themselves. They assign distinct beats to specialized <strong class="text-ink">Reporters (Subagents)</strong> who start with a <strong class="text-ink">blank notebook (Context Isolation)</strong>, return only their <strong class="text-ink">concise final brief (Compression)</strong>, get sent back if a beat is missing <strong class="text-ink">(Gap Check)</strong>, and pass mandatory <strong class="text-ink">Legal sign-off (Deterministic Hooks)</strong> before going to print.
+              </p>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="mb-7 border-t border-warmborder/80"></div>
+
+          <!-- 5 Bold KPI Stat Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- KPI 1: Topology -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Topology</span>
+                <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <line x1="12" y1="3" x2="12" y2="9"></line>
+                  <line x1="12" y1="15" x2="12" y2="21"></line>
+                  <line x1="3" y1="12" x2="9" y2="12"></line>
+                  <line x1="15" y1="12" x2="21" y2="12"></line>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl sm:text-[26px] font-semibold text-ink mb-1">Hub-and-Spoke</div>
+              <p class="text-xs text-inkmuted leading-snug">Single coordinator manages all routing, observability &amp; blast radius.</p>
+            </div>
+
+            <!-- KPI 2: Eval Lift -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Eval Lift</span>
+                <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                  <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl sm:text-[26px] font-semibold text-teal mb-1">+90.2% Lift</div>
+              <p class="text-xs text-inkmuted leading-snug">Anthropic Research evals vs. single Opus 4; up to 90% faster with 3–5 parallel subagents.</p>
+            </div>
+
+            <!-- KPI 3: Cost Tradeoff -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Cost Tradeoff</span>
+                <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl sm:text-[26px] font-semibold text-ink mb-1">~15× Tokens</div>
+              <p class="text-xs text-inkmuted leading-snug">High token overhead vs. single chat — economical only for high-value tasks.</p>
+            </div>
+
+            <!-- KPI 4: Spawn Tool -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Spawn Tool</span>
+                <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                  <path d="M9 9h6v6H9z"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl sm:text-[26px] font-semibold text-ink mb-1">Task / Agent</div>
+              <p class="text-xs text-inkmuted leading-snug">Exam treats <span class="tech-badge">Task</span> as canonical; renamed <span class="tech-badge">Agent</span> in Claude Code v2.1.63.</p>
+            </div>
+
+            <!-- KPI 5: Compliance -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Compliance</span>
+                <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl sm:text-[26px] font-semibold text-ink mb-1">PreToolUse</div>
+              <p class="text-xs text-inkmuted leading-snug">Deterministic hook gates; prompts alone always carry a non-zero failure rate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: HUB-AND-SPOKE TOPOLOGY & CONTEXT ISOLATION (INTERACTIVE)   -->
+    <!-- ===================================================================== -->
+    <section id="topology" class="mb-14 sm:mb-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Architecture Deep-Dive</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Hub-and-Spoke Topology &amp; Context Isolation</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md no-print">
+          Click any node in the architecture diagram below to inspect its responsibilities, model tier, and exam guarantees.
+        </p>
+      </div>
+
+      <!-- Interactive Hub-and-Spoke Diagram Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">INTERACTIVE TOPOLOGY FLOW (CLICK NODES TO INSPECT)</span>
+          <span class="text-xs font-mono text-terracotta bg-terracotta/10 px-2.5 py-1 rounded-lg">No Subagent-to-Subagent Direct Messaging</span>
+        </div>
+
+        <!-- Visual Diagram -->
+        <div class="rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6">
+          <!-- Row 1: User Query -> Coordinator -->
+          <div class="flex flex-col items-center">
+            <!-- User Query -->
+            <button type="button" data-node="user" style="--node-color: #3D5A80;" class="topo-node w-full sm:w-72 rounded-2xl bg-white border border-warmborder px-4 py-3 text-center shadow-sm">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slateblue font-semibold">Input</div>
+              <div class="font-semibold text-sm text-ink">User Query</div>
+              <div class="text-xs text-inkmuted">Complex multi-faceted request</div>
+            </button>
+
+            <!-- Down Arrow -->
+            <div class="h-6 flex flex-col items-center justify-center text-inksubtle" aria-hidden="true">
+              <div class="w-0.5 h-4 bg-warmborder"></div>
+              <svg class="w-3 h-3 -mt-1" viewBox="0 0 12 12" fill="currentColor"><path d="M6 9L1 3h10z"/></svg>
+            </div>
+
+            <!-- Coordinator Agent (Hub) -->
+            <button type="button" data-node="coordinator" style="--node-color: #D97757;" class="topo-node is-selected w-full max-w-xl rounded-2xl bg-white border-2 border-terracotta px-5 py-4 text-center shadow-sm">
+              <div class="flex items-center justify-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-md bg-terracotta text-white font-mono text-[10px] font-semibold uppercase">HUB · OPUS / LEAD MODEL</span>
+                <span class="font-mono text-[10px] text-inksubtle">allowedTools: [..., "Task"]</span>
+              </div>
+              <div class="font-serif text-xl font-semibold text-ink">Coordinator Agent</div>
+              <div class="text-xs text-inkmuted mt-0.5">Holds plan + state (persists to memory) · Decomposes scope · Routes all traffic</div>
+            </button>
+
+            <!-- Branching Connectors to Parallel Subagents -->
+            <div class="w-full max-w-4xl py-3 flex flex-col items-center">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberwarm/15 border border-amberwarm/35 text-xs font-mono font-medium text-ink">
+                <svg class="w-3.5 h-3.5 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                Emits parallel Task calls #1, #2, #3 in ONE assistant turn
+              </div>
+              <div class="hidden sm:grid grid-cols-3 w-full mt-2 px-12" aria-hidden="true">
+                <div class="h-4 border-t-2 border-l-2 border-amberwarm/50 rounded-tl-lg"></div>
+                <div class="h-4 border-t-2 border-amberwarm/50 flex justify-center"><div class="w-0.5 h-full bg-amberwarm/50"></div></div>
+                <div class="h-4 border-t-2 border-r-2 border-amberwarm/50 rounded-tr-lg"></div>
+              </div>
+            </div>
+
+            <!-- Row 2: 3 Parallel Subagents -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-4xl">
+              <!-- Subagent A -->
+              <button type="button" data-node="subagent" style="--node-color: #D49A3A;" class="topo-node rounded-2xl bg-white border border-warmborder p-4 text-left shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-[10px] font-semibold">SPOKE A · SONNET</span>
+                  <span class="font-mono text-[10px] text-inksubtle">Task #1</span>
+                </div>
+                <div class="font-semibold text-sm text-ink">Subagent A (Scope A)</div>
+                <div class="text-xs text-inkmuted mt-1">Fresh window · Tools: <span class="tech-badge">Read</span> <span class="tech-badge">Grep</span> <span class="tech-badge">WebSearch</span></div>
+                <div class="mt-2.5 pt-2 border-t border-warmborder/70 text-[11px] font-mono text-teal">↑ Returns final message ONLY</div>
+              </button>
+
+              <!-- Subagent B -->
+              <button type="button" data-node="subagent" style="--node-color: #D49A3A;" class="topo-node rounded-2xl bg-white border border-warmborder p-4 text-left shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-[10px] font-semibold">SPOKE B · SONNET</span>
+                  <span class="font-mono text-[10px] text-inksubtle">Task #2</span>
+                </div>
+                <div class="font-semibold text-sm text-ink">Subagent B (Scope B)</div>
+                <div class="text-xs text-inkmuted mt-1">Fresh window · Tools: <span class="tech-badge">Read</span> <span class="tech-badge">Grep</span> <span class="tech-badge">WebSearch</span></div>
+                <div class="mt-2.5 pt-2 border-t border-warmborder/70 text-[11px] font-mono text-teal">↑ Returns final message ONLY</div>
+              </button>
+
+              <!-- Subagent C -->
+              <button type="button" data-node="subagent" style="--node-color: #D49A3A;" class="topo-node rounded-2xl bg-white border border-warmborder p-4 text-left shadow-sm">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-[10px] font-semibold">SPOKE C · SONNET</span>
+                  <span class="font-mono text-[10px] text-inksubtle">Task #3</span>
+                </div>
+                <div class="font-semibold text-sm text-ink">Subagent C (Scope C)</div>
+                <div class="text-xs text-inkmuted mt-1">Fresh window · Tools: <span class="tech-badge">Read</span> <span class="tech-badge">Grep</span> <span class="tech-badge">WebSearch</span></div>
+                <div class="mt-2.5 pt-2 border-t border-warmborder/70 text-[11px] font-mono text-teal">↑ Returns final message ONLY</div>
+              </button>
+            </div>
+
+            <!-- Merging Connectors -->
+            <div class="w-full max-w-4xl py-2 flex flex-col items-center" aria-hidden="true">
+              <div class="hidden sm:grid grid-cols-3 w-full px-12">
+                <div class="h-4 border-b-2 border-l-2 border-teal/40 rounded-bl-lg"></div>
+                <div class="h-4 border-b-2 border-teal/40 flex justify-center"><div class="w-0.5 h-full bg-teal/40"></div></div>
+                <div class="h-4 border-b-2 border-r-2 border-teal/40 rounded-br-lg"></div>
+              </div>
+              <div class="w-0.5 h-4 bg-teal/50"></div>
+              <svg class="w-3 h-3 -mt-1 text-teal/60" viewBox="0 0 12 12" fill="currentColor"><path d="M6 9L1 3h10z"/></svg>
+            </div>
+
+            <!-- Row 3: Synthesis + Gap Check -> Citation Agent -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-3xl">
+              <button type="button" data-node="synthesis" style="--node-color: #2A6F68;" class="topo-node rounded-2xl bg-white border border-warmborder p-4 text-left shadow-sm">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-teal font-semibold mb-1">Coordinator Loop</div>
+                <div class="font-semibold text-sm text-ink">Synthesis + Gap Check</div>
+                <div class="text-xs text-inkmuted mt-1">Aggregates findings, detects omitted facets, and <strong class="text-ink">re-delegates</strong> if gaps remain.</div>
+              </button>
+
+              <button type="button" data-node="citation" style="--node-color: #7A4E7A;" class="topo-node rounded-2xl bg-white border border-warmborder p-4 text-left shadow-sm">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-plum font-semibold mb-1">Verification Spoke</div>
+                <div class="font-semibold text-sm text-ink">Citation / Verification Subagent</div>
+                <div class="text-xs text-inkmuted mt-1">Re-attributes every claim against raw source metadata before final delivery.</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Inspector Panel -->
+          <div id="topo-inspector" class="mt-5 rounded-2xl bg-white border border-warmborder p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span id="topo-badge" class="px-2 py-0.5 rounded-md bg-terracotta text-white font-mono text-[10px] font-semibold uppercase">HUB · COORDINATOR</span>
+                <h3 id="topo-title" class="font-serif text-lg font-semibold text-ink">Coordinator Agent (LeadResearcher Pattern)</h3>
+              </div>
+              <p id="topo-desc" class="text-sm text-inkmuted leading-relaxed">
+                The single hub that owns task decomposition, dynamic subagent selection (skipping unnecessary spokes on simple queries), error handling, and plan persistence (persisting the plan to memory so 200k-token truncation never loses state).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Key Topology Properties -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-5 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-slateblue/12 text-slateblue flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink text-sm sm:text-base mb-1">1. Full Observability at the Hub</h3>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Because every delegation and result flows through one node, coordinator-side logging automatically captures the <strong class="text-ink">entire causal graph</strong> without chasing distributed agent chats.
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-5 flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-teal/12 text-teal flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-ink text-sm sm:text-base mb-1">2. Bounded Blast Radius</h3>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                A confused or corrupted subagent pollutes <strong class="text-ink">only its own fresh context window</strong>. Its final message is the only artifact the hub sees, and the hub can simply reject or re-delegate it.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Context Isolation Side-by-Side Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Teal: What Subagent RECEIVES -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Fresh Context Boundary</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">What a Subagent RECEIVES</h3>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </div>
+          </div>
+          <ul class="space-y-3 text-sm text-inkmuted">
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-teal shrink-0"></span>
+              <span>Its own <span class="tech-badge">AgentDefinition.prompt</span> (dedicated system prompt).</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-teal shrink-0"></span>
+              <span>The explicit prompt string passed inside the <span class="tech-badge">Task</span> / <span class="tech-badge">Agent</span> call.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-teal shrink-0"></span>
+              <span>Tool definitions (inherited from parent or restricted via <span class="tech-badge">tools</span> / <span class="tech-badge">disallowedTools</span>).</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-teal shrink-0"></span>
+              <span>Project <span class="tech-badge">CLAUDE.md</span> (only when <span class="tech-badge">settingSources</span> is enabled).</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Red: What Subagent DOES NOT RECEIVE -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-mutedred"></div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-mutedred">Strict Isolation</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">What a Subagent DOES NOT RECEIVE</h3>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-mutedred/10 text-mutedred flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </div>
+          </div>
+          <ul class="space-y-3 text-sm text-inkmuted">
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-mutedred shrink-0"></span>
+              <span><strong class="text-ink">Zero parent conversation history</strong> or prior tool results.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-mutedred shrink-0"></span>
+              <span>The parent coordinator's system prompt.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-mutedred shrink-0"></span>
+              <span>Preloaded skills (unless explicitly declared in <span class="tech-badge">AgentDefinition.skills</span>).</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-mutedred shrink-0"></span>
+              <span>Memory or insights accumulated by the parent across earlier turns.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3 Practical Consequences Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold mb-3">01</div>
+          <h3 class="font-serif text-lg font-semibold text-ink mb-2">Compression is the Feature</h3>
+          <p class="text-sm text-inkmuted leading-relaxed mb-3">
+            A subagent can read <strong class="text-ink">50 raw files</strong> or run 10 web searches, yet return <strong class="text-ink">1 crisp summary</strong> — keeping the lead coordinator's context window clean and focused.
+          </p>
+          <div class="text-xs bg-alabaster border border-warmborder rounded-xl p-2.5 text-inkmuted">
+            <strong class="text-ink">Analogy:</strong> A paralegal reads 800 pages of discovery and hands the trial lawyer a 1-page brief.
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold mb-3">02</div>
+          <h3 class="font-serif text-lg font-semibold text-ink mb-2">Explicit Forwarding</h3>
+          <p class="text-sm text-inkmuted leading-relaxed mb-3">
+            Anything the subagent needs — file paths, prior URLs, or constraints like <em class="text-ink">"we already ruled out Option B"</em> — must be explicitly packed into the spawn prompt.
+          </p>
+          <div class="text-xs bg-alabaster border border-warmborder rounded-xl p-2.5 text-inkmuted">
+            <strong class="text-ink">Analogy:</strong> Sending a contractor to a job site with blueprints and gate codes, not "ask the last guy."
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold mb-3">03</div>
+          <h3 class="font-serif text-lg font-semibold text-ink mb-2">The Artifact Pattern (No Back-Channel)</h3>
+          <p class="text-sm text-inkmuted leading-relaxed mb-3">
+            Subagents never talk directly. Write shared outputs to the <strong class="text-ink">filesystem or external store</strong> and pass file references through the hub to prevent <strong class="text-ink">"game of telephone"</strong> fidelity loss.
+          </p>
+          <div class="text-xs bg-alabaster border border-warmborder rounded-xl p-2.5 text-inkmuted">
+            <strong class="text-ink">Analogy:</strong> Sharing a link to the master spreadsheet instead of verbally reading numbers down a chain.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SPAWNING SUBAGENTS, PARALLELISM & fork_session             -->
+    <!-- ===================================================================== -->
+    <section id="spawning" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Mechanics &amp; Branching</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Spawning Subagents, Parallelism &amp; <span class="font-mono text-xl sm:text-2xl font-medium">fork_session</span></h2>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-6">
+        <!-- The 3 Requirements to Spawn -->
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle mb-3">THE 3 REQUIREMENTS TO SPAWN SUBAGENTS</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-xs font-semibold text-terracotta mb-1">REQ 01 · COORDINATOR TOOL</div>
+              <h3 class="font-semibold text-sm text-ink mb-1.5"><span class="tech-badge">Task</span> in <span class="tech-badge">allowedTools</span></h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                The coordinator's <span class="tech-badge">allowedTools</span> must explicitly include <span class="tech-badge">Task</span> (or <span class="tech-badge">Agent</span>), otherwise Claude cannot spawn anything.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-xs font-semibold text-teal mb-1">REQ 02 · SUBAGENT CONFIG</div>
+              <h3 class="font-semibold text-sm text-ink mb-1.5"><span class="tech-badge">AgentDefinition</span> Object</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Defines <span class="tech-badge">description</span> (when to invoke), <span class="tech-badge">prompt</span>, <span class="tech-badge">tools</span>/<span class="tech-badge">disallowedTools</span>, plus optional <span class="tech-badge">model</span>, <span class="tech-badge">skills</span>, <span class="tech-badge">mcpServers</span>, <span class="tech-badge">permissionMode</span>.
+              </p>
+            </div>
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-xs font-semibold text-slateblue mb-1">REQ 03 · ORCHESTRATION PROMPT</div>
+              <h3 class="font-semibold text-sm text-ink mb-1.5">Delegation-Inviting Prompt</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Instructs the lead to decompose work across facets, emit parallel calls in one turn, and run a post-synthesis gap check.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prominent Red Hard-Rule Callout -->
+        <div class="rounded-2xl bg-mutedred/9 border border-mutedred/35 p-4 sm:p-5 flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-mutedred text-white flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+          <div>
+            <div class="font-mono text-xs font-semibold uppercase tracking-wider text-mutedred">Hard SDK Rule · Prevent Infinite Loops</div>
+            <p class="text-sm text-ink mt-0.5 leading-relaxed">
+              <strong>NEVER put <span class="tech-badge">Task</span> / <span class="tech-badge">Agent</span> in a subagent's <span class="tech-badge">tools</span> list.</strong> Subagents must remain leaf workers so they cannot recursively spawn child subagents and trigger runaway token loops.
+            </p>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Cards: Parallelism + Goals vs. Procedures -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- True Parallelism -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif text-lg font-semibold text-ink">True Parallelism vs. Sequential</h3>
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal/12 text-teal">Up to 90% Faster</span>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div class="rounded-xl bg-white border border-teal/35 p-3">
+                <div class="font-mono font-semibold text-teal mb-1">✓ TRUE PARALLELISM (1 Turn)</div>
+                <p class="text-inkmuted">Coordinator emits <strong class="text-ink">3–5 <span class="tech-badge">Task</span> calls in a SINGLE assistant response</strong>. All subagents execute concurrently (each making 3+ parallel tool calls).</p>
+              </div>
+              <div class="rounded-xl bg-white border border-mutedred/30 p-3">
+                <div class="font-mono font-semibold text-mutedred mb-1">× ACCIDENTAL SEQUENTIAL (N Turns)</div>
+                <p class="text-inkmuted">Coordinator calls <span class="tech-badge">Task #1</span>, waits for result, then calls <span class="tech-badge">Task #2</span> in the next turn — destroying latency gains.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goals vs. Procedures -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif text-lg font-semibold text-ink">Goals vs. Rigid Procedures</h3>
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-terracotta/12 text-terracotta">Largest Quality Lift</span>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div class="rounded-xl bg-white border border-teal/35 p-3">
+                <div class="font-mono font-semibold text-teal mb-1">✓ OBJECTIVE + CRITERIA PROMPT</div>
+                <p class="text-inkmuted">Specify <strong class="text-ink">Objective + Output Format + Tool Guidance + Task Boundaries</strong>. Lets subagents start broad, then narrow dynamically.</p>
+              </div>
+              <div class="rounded-xl bg-white border border-mutedred/30 p-3">
+                <div class="font-mono font-semibold text-mutedred mb-1">× STEP-BY-STEP SCRIPT OR VAGUE PROMPT</div>
+                <p class="text-inkmuted">Rigid micro-steps break on edge cases; vague prompts cause duplicate work across spokes and silent coverage gaps.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- fork_session for Divergent Exploration -->
+        <div class="rounded-2xl bg-plum/6 border border-plum/25 p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="lg:max-w-xl">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-plum text-white font-mono text-[10px] font-semibold uppercase">Divergent Exploration</span>
+                <span class="font-mono text-xs font-semibold text-plum">fork_session</span>
+              </div>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-2">Real-World Use Case: A/B Database Optimization</h3>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                When two approaches need the <strong class="text-ink">exact same prior context</strong> without re-spawning from scratch, use <span class="tech-badge">fork_session</span>. It branches from a chosen message, <strong class="text-ink">remaps UUIDs</strong> to avoid collisions, tags entries with <span class="tech-badge">forkedFrom</span> for lineage, and <strong class="text-ink">preserves the original baseline</strong> untouched.
+              </p>
+            </div>
+
+            <!-- Visual Fork Diagram -->
+            <div class="flex-1 bg-white rounded-2xl border border-warmborder p-4 text-xs">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-ink"></span>
+                <span class="font-mono font-semibold text-ink">Shared Baseline (Profiling complete)</span>
+              </div>
+              <div class="pl-4 border-l-2 border-plum/40 space-y-2.5">
+                <div class="rounded-xl bg-alabaster border border-warmborder p-2.5">
+                  <div class="font-mono font-semibold text-plum">↳ Fork A · SQL Query Rewrite</div>
+                  <div class="text-inkmuted mt-0.5">Tests CTE refactor independently · <span class="tech-badge">forkedFrom: base</span></div>
+                </div>
+                <div class="rounded-xl bg-alabaster border border-warmborder p-2.5">
+                  <div class="font-mono font-semibold text-teal">↳ Fork B · Composite Index</div>
+                  <div class="text-inkmuted mt-0.5">Benchmarks new index independently · <span class="tech-badge">forkedFrom: base</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam vs. 2026 Production Note -->
+        <div class="rounded-xl bg-cream/80 border border-warmborder px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-semibold uppercase text-slateblue">Exam vs. 2026 Production Note:</span>
+            <span class="text-inkmuted">Treat <span class="tech-badge">Task</span> as canonical on the CCA-F exam. In production 2026 SDK code (v2.1.63+), defensively match both:</span>
+          </div>
+          <span class="tech-badge">block.name in ("Task", "Agent")</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: CONTEXT-PASSING PATTERNS (INTERACTIVE JSON INSPECTOR)      -->
+    <!-- ===================================================================== -->
+    <section id="context-passing" class="mb-14 sm:mb-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Structured Briefing</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Context-Passing Patterns (Interactive JSON Inspector)</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md no-print">
+          Click any field pill or JSON block below to see why the CCA-F exam rewards that exact structure.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <!-- Hospital Shift Handoff Analogy -->
+        <div class="rounded-2xl bg-slateblue/7 border border-slateblue/25 p-4 sm:p-5 mb-6 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-slateblue text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+              <path d="M12 11v6"></path>
+              <path d="M9 14h6"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue">Real-World Analogy · Hospital Shift Handoff</span>
+            <p class="text-sm text-inkmuted mt-0.5 leading-relaxed">
+              You never tell the incoming ER doctor <em>"go check Room 4."</em> You hand over <strong class="text-ink">structured vitals, lab IDs, what's already been ruled out, and open questions</strong>. Subagents start blank — pack a self-contained JSON briefing that separates <strong class="text-ink">content from metadata</strong> so citations survive downstream hops verbatim.
+            </p>
+          </div>
+        </div>
+
+        <!-- Clickable Field Selector Pills -->
+        <div class="flex flex-wrap gap-2 mb-4 no-print" role="tablist" aria-label="JSON field selector">
+          <button type="button" data-json="task" class="json-pill is-active px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium">task &amp; goal</button>
+          <button type="button" data-json="prior_findings" class="json-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium">prior_findings (content + metadata)</button>
+          <button type="button" data-json="open_questions" class="json-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium">open_questions</button>
+          <button type="button" data-json="output_format" class="json-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium">output_format</button>
+          <button type="button" data-json="do_not" class="json-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium">do_not</button>
+        </div>
+
+        <!-- Split View: Annotated JSON Viewer + Explanation Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Dark Editorial Code Block (7 cols) -->
+          <div class="lg:col-span-7 rounded-2xl bg-ink text-alabaster p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto shadow-inner">
+            <div class="text-inksubtle mb-1">{</div>
+
+            <!-- Segment: task & goal -->
+            <div data-json="task" class="json-segment is-active px-3 py-1.5 rounded-r-lg">
+              <div><span class="text-amberwarm">"task"</span>: <span class="text-emerald-300">"Extend findings on AI's impact on the music industry."</span>,</div>
+              <div><span class="text-amberwarm">"goal"</span>: <span class="text-emerald-300">"5–10 sourced 2025–2026 claims on production, distribution, royalties."</span>,</div>
+            </div>
+
+            <!-- Segment: prior_findings -->
+            <div data-json="prior_findings" class="json-segment px-3 py-1.5 rounded-r-lg">
+              <div><span class="text-amberwarm">"prior_findings"</span>: [</div>
+              <div class="pl-4">{</div>
+              <div class="pl-8"><span class="text-sky-300">"claim"</span>: <span class="text-emerald-300">"AI tracks: ~18M streams/day on Deezer in Q1 2025."</span>,</div>
+              <div class="pl-8"><span class="text-sky-300">"source_url"</span>: <span class="text-emerald-300">"https://example.org/deezer-q1-2025"</span>,</div>
+              <div class="pl-8"><span class="text-sky-300">"source_title"</span>: <span class="text-emerald-300">"Deezer Q1 2025 Transparency Report"</span>,</div>
+              <div class="pl-8"><span class="text-sky-300">"page"</span>: <span class="text-terracotta">14</span>, <span class="text-sky-300">"retrieved_at"</span>: <span class="text-emerald-300">"2026-04-29"</span>, <span class="text-sky-300">"confidence"</span>: <span class="text-emerald-300">"medium"</span></div>
+              <div class="pl-4">}</div>
+              <div>],</div>
+            </div>
+
+            <!-- Segment: open_questions -->
+            <div data-json="open_questions" class="json-segment px-3 py-1.5 rounded-r-lg">
+              <div><span class="text-amberwarm">"open_questions"</span>: [<span class="text-emerald-300">"EU/US 2026 regulatory developments?"</span>],</div>
+            </div>
+
+            <!-- Segment: output_format -->
+            <div data-json="output_format" class="json-segment px-3 py-1.5 rounded-r-lg">
+              <div><span class="text-amberwarm">"output_format"</span>: <span class="text-emerald-300">"list of {claim, source_url, source_title, page?, retrieved_at, confidence}"</span>,</div>
+            </div>
+
+            <!-- Segment: do_not -->
+            <div data-json="do_not" class="json-segment px-3 py-1.5 rounded-r-lg">
+              <div><span class="text-amberwarm">"do_not"</span>: [</div>
+              <div class="pl-4"><span class="text-emerald-300">"duplicate prior findings"</span>,</div>
+              <div class="pl-4"><span class="text-emerald-300">"rely on a single source for a number"</span>,</div>
+              <div class="pl-4"><span class="text-emerald-300">"invent URLs"</span></div>
+              <div>]</div>
+            </div>
+
+            <div class="text-inksubtle mt-1">}</div>
+          </div>
+
+          <!-- Right: Interactive Explanation Panel (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="json-exp-badge" class="px-2.5 py-1 rounded-lg bg-terracotta text-white font-mono text-xs font-semibold">task &amp; goal</span>
+                <span class="font-mono text-[11px] text-inksubtle">EXAM REWARD</span>
+              </div>
+              <h3 id="json-exp-title" class="font-serif text-xl font-semibold text-ink mb-2">Clear Objective &amp; Bounded Scope</h3>
+              <p id="json-exp-body" class="text-sm text-inkmuted leading-relaxed mb-4">
+                Tells the subagent <em>what</em> to accomplish and <em>how much</em> evidence is enough (5–10 sourced claims across specific facets), rather than prescribing brittle step-by-step search queries.
+              </p>
+              <div class="rounded-xl bg-white border border-warmborder p-3.5">
+                <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-teal mb-1">Key Exam Takeaway</div>
+                <p id="json-exp-takeaway" class="text-xs text-ink leading-relaxed">
+                  Goal + quality criteria prompts outperform vague instructions (which cause duplication) and rigid scripts (which break on edge cases).
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-warmborder/80 text-xs text-inksubtle font-mono">
+              Tip: Click any highlighted block inside the JSON to inspect its role.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: ENFORCEMENT (HOOKS VS. PROMPTS) & HUMAN HANDOFF            -->
+    <!-- ===================================================================== -->
+    <section id="enforcement" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Guardrails &amp; Escalation</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Enforcement (<span class="font-mono text-xl sm:text-2xl font-medium">PreToolUse</span> Hooks vs. Prompts) &amp; Human Handoff</h2>
+      </div>
+
+      <!-- Side-by-Side Comparison: Prompts vs. Hooks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-amberwarm"></div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amberwarm">Probabilistic</span>
+            <span class="tech-badge">System Prompt</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Prompt-Based Guidance</h3>
+          <p class="text-sm text-inkmuted leading-relaxed">
+            Writing <em>"Always call <span class="tech-badge">get_customer</span> before <span class="tech-badge">process_refund</span>"</em> in the prompt is <strong class="text-ink">probabilistic</strong>. Even a well-tuned Claude 4 model has a <strong class="text-ink">non-zero failure rate</strong> — unacceptable for financial, security, or compliance prerequisites.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Deterministic Gate</span>
+            <span class="tech-badge">PreToolUse Hook</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Programmatic Enforcement</h3>
+          <p class="text-sm text-inkmuted leading-relaxed">
+            A <span class="tech-badge">PreToolUse</span> hook intercepts tool execution in code <strong class="text-ink">before it runs</strong>. It checks verified state and deterministically blocks unauthorized actions with an instructive denial reason that guides the agent to self-correct.
+          </p>
+        </div>
+      </div>
+
+      <!-- Real-World Use Case: Customer Support Refund Gate + Decision Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <!-- Refund Gate Visual Flow (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Real-World Use Case · Deterministic Gate</span>
+          <h3 class="font-serif text-xl font-semibold text-ink mt-1 mb-4">Customer Support Refund Gate</h3>
+
+          <div class="space-y-3">
+            <!-- Step 1 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5 flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-ink text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <div class="text-xs sm:text-sm text-inkmuted">
+                Agent attempts <span class="tech-badge">process_refund(customer_id: "C-1042")</span>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5 flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-teal text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div class="text-xs sm:text-sm text-inkmuted">
+                <span class="tech-badge">PreToolUse</span> hook inspects <span class="tech-badge">verifiedCustomers.has("C-1042")</span>
+              </div>
+            </div>
+
+            <!-- Branch -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="rounded-2xl bg-mutedred/8 border border-mutedred/30 p-3.5">
+                <div class="font-mono text-[11px] font-semibold text-mutedred mb-1">IF NOT VERIFIED → DENY</div>
+                <div class="font-mono text-[11px] text-ink bg-white/80 rounded-lg p-2 border border-mutedred/20 leading-snug">
+                  permissionDecision: "deny"<br/>
+                  permissionDecisionReason: "Call get_customer first and obtain a verified ID."
+                </div>
+              </div>
+              <div class="rounded-2xl bg-teal/8 border border-teal/30 p-3.5">
+                <div class="font-mono text-[11px] font-semibold text-teal mb-1">IF VERIFIED → ALLOW</div>
+                <div class="text-xs text-inkmuted leading-snug mt-1">
+                  Once <span class="tech-badge">get_customer</span> succeeds with <span class="tech-badge">verified: true</span>, ID is added to the set and refund executes safely.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Decision Table (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">Decision Matrix</span>
+            <h3 class="font-serif text-xl font-semibold text-ink mt-1 mb-4">When to Use Hooks vs. Prompts</h3>
+
+            <div class="overflow-hidden rounded-2xl border border-warmborder">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-cream border-b border-warmborder font-mono text-[11px] uppercase text-inksubtle">
+                    <th class="py-2.5 px-3.5">Scenario</th>
+                    <th class="py-2.5 px-3.5 text-right">Mechanism</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-warmborder/70">
+                  <tr>
+                    <td class="py-2.5 px-3.5 text-ink">Financial transactions &amp; refunds</td>
+                    <td class="py-2.5 px-3.5 text-right"><span class="px-2 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3.5 text-ink">Identity / auth verification</td>
+                    <td class="py-2.5 px-3.5 text-right"><span class="px-2 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3.5 text-ink">Destructive ops &amp; compliance</td>
+                    <td class="py-2.5 px-3.5 text-right"><span class="px-2 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3.5 text-ink">Research strategy &amp; breadth</td>
+                    <td class="py-2.5 px-3.5 text-right"><span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-xs font-semibold">Prompt</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3.5 text-ink">Tone &amp; summarization style</td>
+                    <td class="py-2.5 px-3.5 text-right"><span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-xs font-semibold">Prompt</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3.5 text-ink">Dynamic subagent routing</td>
+                    <td class="py-2.5 px-3.5 text-right"><span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-xs font-semibold">Prompt</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-xs text-inksubtle mt-3 font-mono">Rule of thumb: Zero-tolerance = Hook; Judgment = Prompt.</p>
+        </div>
+      </div>
+
+      <!-- Structured Human Handoff Protocol -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1.5 bg-plum"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-plum">Mid-Process Escalation</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 mb-2">Structured Human Handoff Protocol</h3>
+            <p class="text-sm text-inkmuted leading-relaxed mb-5">
+              When escalating mid-workflow, <strong class="text-ink">assume the human agent does NOT have the chat transcript</strong>. Compile a self-contained escalation brief containing all <strong class="text-ink">4 mandatory elements</strong>:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-bold text-plum">01 · ENTITY ID</div>
+                <div class="text-xs text-inkmuted mt-0.5">Verified Customer ID &amp; Order / Case reference.</div>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-bold text-plum">02 · ROOT-CAUSE ANALYSIS</div>
+                <div class="text-xs text-inkmuted mt-0.5">What happened &amp; why automation paused.</div>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-bold text-plum">03 · RECOMMENDED ACTION</div>
+                <div class="text-xs text-inkmuted mt-0.5">Concrete next step ready for 1-click approval.</div>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-bold text-plum">04 · EVIDENCE TRAIL</div>
+                <div class="text-xs text-inkmuted mt-0.5">Tool outputs, timestamps, and log IDs.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concrete Escalation Ticket Example -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-5">
+            <div class="flex items-center justify-between border-b border-warmborder pb-3 mb-3.5">
+              <span class="font-mono text-xs font-semibold text-ink">ESCALATION TICKET #ESC-4902</span>
+              <span class="px-2 py-0.5 rounded-md bg-plum/12 text-plum font-mono text-[10px] font-semibold uppercase">Ready for Human Review</span>
+            </div>
+            <dl class="space-y-2.5 text-xs sm:text-sm">
+              <div class="flex flex-col sm:flex-row sm:gap-3">
+                <dt class="font-mono text-xs font-semibold text-inksubtle sm:w-36 shrink-0">Customer / Order:</dt>
+                <dd class="text-ink font-medium">Customer <span class="tech-badge">C-1042</span> (Verified) · Order <span class="tech-badge">#88421</span></dd>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:gap-3">
+                <dt class="font-mono text-xs font-semibold text-inksubtle sm:w-36 shrink-0">Root Cause:</dt>
+                <dd class="text-inkmuted">Duplicate payment gateway capture detected after timeout retry; exceeds automated $100 single-refund policy cap.</dd>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:gap-3">
+                <dt class="font-mono text-xs font-semibold text-inksubtle sm:w-36 shrink-0">Recommended:</dt>
+                <dd class="text-teal font-semibold">Approve $142.00 refund for duplicate capture txn_9921B.</dd>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:gap-3">
+                <dt class="font-mono text-xs font-semibold text-inksubtle sm:w-36 shrink-0">Evidence Trail:</dt>
+                <dd class="text-inkmuted font-mono text-xs">get_customer(verified: true) · lookup_order(#88421) · gateway_logs(txn_9921A, txn_9921B @ 14:02 UTC)</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: COMMON FAILURE MODES & EXAM READINESS CHECKLIST            -->
+    <!-- ===================================================================== -->
+    <section id="failures" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">06 · Pitfalls &amp; Verification</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">6 Common Failure Modes &amp; Exam Readiness Checklist</h2>
+      </div>
+
+      <!-- 6 Failure Mode -> Fix Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+        <!-- Failure 1 -->
+        <article class="failure-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-mutedred/10 text-mutedred">FAILURE 01 · CANONICAL EXAM CASE</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink mb-2">Overly Narrow Decomposition</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Splitting <em>"impact of AI on creative industries"</em> into only digital art, graphic design, and photography — <strong class="text-ink">silently omitting music, writing, film/TV, and performing arts</strong>.
+            </p>
+          </div>
+          <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 text-xs text-ink">
+            <span class="font-mono font-semibold text-teal uppercase">Fix:</span> Prompt explicit domain breadth + run a <strong class="text-ink">post-synthesis gap check</strong> and re-delegate missing facets.
+          </div>
+        </article>
+
+        <!-- Failure 2 -->
+        <article class="failure-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-mutedred/10 text-mutedred">FAILURE 02 · COST &amp; LATENCY</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink mb-2">Blind Full-Pipeline Routing</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Spawning all research, analysis, and verification subagents (~15× token cost) even for a trivial single-fact user lookup.
+            </p>
+          </div>
+          <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 text-xs text-ink">
+            <span class="font-mono font-semibold text-teal uppercase">Fix:</span> Use <strong class="text-ink">dynamic subagent selection</strong> in the coordinator based on query complexity.
+          </div>
+        </article>
+
+        <!-- Failure 3 -->
+        <article class="failure-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-mutedred/10 text-mutedred">FAILURE 03 · FIDELITY LOSS</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink mb-2">Context Amnesia / Game of Telephone</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Assuming a subagent sees parent chat history, or paraphrasing numbers and dropping page citations across agent hops.
+            </p>
+          </div>
+          <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 text-xs text-ink">
+            <span class="font-mono font-semibold text-teal uppercase">Fix:</span> Pass a <strong class="text-ink">self-contained structured JSON prompt</strong> (content + metadata) and use the <strong class="text-ink">Artifact pattern</strong>.
+          </div>
+        </article>
+
+        <!-- Failure 4 -->
+        <article class="failure-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-mutedred/10 text-mutedred">FAILURE 04 · LATENCY</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink mb-2">Accidental Sequential Spawning</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Coordinator calls <span class="tech-badge">Task</span> once per assistant turn, waiting for each subagent to finish before starting the next.
+            </p>
+          </div>
+          <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 text-xs text-ink">
+            <span class="font-mono font-semibold text-teal uppercase">Fix:</span> Instruct the lead to <strong class="text-ink">emit multiple <span class="tech-badge">Task</span> calls in a single response</strong> for true parallelism.
+          </div>
+        </article>
+
+        <!-- Failure 5 -->
+        <article class="failure-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-mutedred/10 text-mutedred">FAILURE 05 · RUNAWAY LOOP</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink mb-2">Recursive Spawning</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Granting <span class="tech-badge">Task</span> or <span class="tech-badge">Agent</span> inside a subagent's toolset, allowing subagents to spawn unbounded nested subagents.
+            </p>
+          </div>
+          <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 text-xs text-ink">
+            <span class="font-mono font-semibold text-teal uppercase">Fix:</span> Hard SDK rule — include <span class="tech-badge">Task</span> <strong class="text-ink">only in the coordinator's <span class="tech-badge">allowedTools</span></strong>.
+          </div>
+        </article>
+
+        <!-- Failure 6 -->
+        <article class="failure-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-mutedred/10 text-mutedred">FAILURE 06 · COMPLIANCE GAP</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink mb-2">Prompt-Only Compliance</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Relying solely on <em>"always verify customer identity first"</em> in the system prompt for high-stakes financial or destructive actions.
+            </p>
+          </div>
+          <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 text-xs text-ink">
+            <span class="font-mono font-semibold text-teal uppercase">Fix:</span> Enforce prerequisites deterministically with a <strong class="text-ink"><span class="tech-badge">PreToolUse</span> hook gate</strong>.
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive 6-Point Exam Focus Checklist -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Self-Check · Section 3 Mastery</span>
+            <h3 class="font-serif text-2xl font-semibold text-ink mt-0.5">6-Point Exam Focus Checklist</h3>
+          </div>
+
+          <!-- Progress Pill -->
+          <div class="no-print flex items-center gap-3 bg-alabaster border border-warmborder rounded-2xl px-4 py-2">
+            <div class="text-xs font-mono text-inkmuted">
+              Mastered: <strong id="checklist-progress-text" class="text-teal">0 / 6</strong>
+            </div>
+            <div class="w-28 h-2 rounded-full bg-cream overflow-hidden">
+              <div id="checklist-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="exam-checklist-grid">
+          <div data-check="1" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">Hub-and-Spoke &amp; Dynamic Routing</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I can explain why all traffic routes through one hub (observability + blast radius) and when to skip unnecessary subagents.</p>
+            </div>
+          </div>
+
+          <div data-check="2" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">Strict Context Isolation</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I know exactly what a subagent receives vs. does not receive, and how the Artifact pattern avoids game-of-telephone loss.</p>
+            </div>
+          </div>
+
+          <div data-check="3" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">Parallel Spawning &amp; Hard SDK Rule</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I know <span class="tech-badge">Task</span> goes in coordinator <span class="tech-badge">allowedTools</span> (never in subagent tools) and parallelism = multiple calls in one turn.</p>
+            </div>
+          </div>
+
+          <div data-check="4" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">Structured JSON &amp; <span class="tech-badge">fork_session</span></h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I separate content from metadata in spawn prompts and use <span class="tech-badge">fork_session</span> for divergent A/B exploration from a shared baseline.</p>
+            </div>
+          </div>
+
+          <div data-check="5" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">Deterministic <span class="tech-badge">PreToolUse</span> Gates</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I use <span class="tech-badge">PreToolUse</span> hooks (not prompts) to block <span class="tech-badge">process_refund</span> until <span class="tech-badge">get_customer</span> verifies identity.</p>
+            </div>
+          </div>
+
+          <div data-check="6" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">4-Part Human Escalation Brief</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I include Entity ID, Root-Cause Analysis, Recommended Action, and Evidence Trail whenever handing off to a human lacking the transcript.</p>
+            </div>
+          </div>
+        </div>
+        <p class="no-print text-xs text-inksubtle mt-3 text-right">Tip: Click any checklist card to save your study progress locally.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/03-multi-agent-orchestration/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/03-multi-agent-orchestration/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 3 · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: TOPOLOGY INSPECTOR, JSON EXPLORER & CHECKLIST       -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Interactive Hub-and-Spoke Topology Inspector
+      // -----------------------------------------------------------------------
+      const TOPO_DATA = {
+        user: {
+          badge: 'INPUT · USER QUERY',
+          color: '#3D5A80',
+          title: 'User Query (Complexity Assessment)',
+          desc: 'Enters the coordinator first. The coordinator evaluates query complexity to decide whether to answer directly or dynamically select a subset of specialized subagents—never blindly running the full pipeline on trivial requests.'
+        },
+        coordinator: {
+          badge: 'HUB · COORDINATOR',
+          color: '#D97757',
+          title: 'Coordinator Agent (LeadResearcher Pattern)',
+          desc: 'The single hub (typically Opus) that owns task decomposition, dynamic subagent selection, error handling, and plan persistence (saving the plan to memory so 200k-token window truncation never loses state).'
+        },
+        subagent: {
+          badge: 'SPOKE · ISOLATED SUBAGENT',
+          color: '#D49A3A',
+          title: 'Parallel Worker Subagents (Sonnet)',
+          desc: 'Each starts with a completely fresh context window and restricted toolset (never including Task/Agent). Can read 50 files or run broad searches, returning ONLY its concise final message to keep the hub context clean.'
+        },
+        synthesis: {
+          badge: 'HUB · REFINEMENT LOOP',
+          color: '#2A6F68',
+          title: 'Synthesis & Post-Synthesis Gap Check',
+          desc: 'Aggregates returned briefs, checks for omitted facets (like missing music/film in a "creative industries" query), and iteratively re-delegates targeted follow-up subagents if coverage gaps remain.'
+        },
+        citation: {
+          badge: 'SPOKE · VERIFICATION',
+          color: '#7A4E7A',
+          title: 'Citation / Verification Subagent',
+          desc: 'Receives the synthesized report along with preserved source metadata (URLs, titles, page numbers) and re-attributes every claim against primary sources before final output.'
+        }
+      };
+
+      const topoNodes = document.querySelectorAll('.topo-node');
+      const topoBadge = document.getElementById('topo-badge');
+      const topoTitle = document.getElementById('topo-title');
+      const topoDesc = document.getElementById('topo-desc');
+
+      function selectTopoNode(nodeKey) {
+        const meta = TOPO_DATA[nodeKey];
+        if (!meta) return;
+
+        topoNodes.forEach((btn) => {
+          if (btn.getAttribute('data-node') === nodeKey) {
+            btn.classList.add('is-selected');
+          } else {
+            btn.classList.remove('is-selected');
+          }
+        });
+
+        if (topoBadge) {
+          topoBadge.textContent = meta.badge;
+          topoBadge.style.backgroundColor = meta.color;
+        }
+        if (topoTitle) topoTitle.textContent = meta.title;
+        if (topoDesc) topoDesc.textContent = meta.desc;
+      }
+
+      topoNodes.forEach((btn) => {
+        btn.addEventListener('click', () => selectTopoNode(btn.getAttribute('data-node')));
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive JSON Spawn Prompt Explorer
+      // -----------------------------------------------------------------------
+      const JSON_DATA = {
+        task: {
+          badge: 'task & goal',
+          color: '#D97757',
+          title: 'Clear Objective & Bounded Scope',
+          body: 'Tells the subagent what to accomplish and how much evidence is enough (5–10 sourced claims across specific facets), rather than prescribing brittle step-by-step search procedures.',
+          takeaway: 'Goal + quality criteria prompts outperform vague instructions (which cause duplication) and rigid scripts (which break on edge cases).'
+        },
+        prior_findings: {
+          badge: 'prior_findings',
+          color: '#3D5A80',
+          title: 'Separate Content from Metadata',
+          body: 'Packs claims alongside structured metadata (source_url, source_title, page, retrieved_at, confidence). Because subagents inherit nothing, this guarantees exact citations survive downstream synthesis hops verbatim.',
+          takeaway: 'Separating content from metadata prevents "game of telephone" paraphrasing and lets a CitationAgent verify exact page numbers.'
+        },
+        open_questions: {
+          badge: 'open_questions',
+          color: '#D49A3A',
+          title: 'Partition Scope to Prevent Duplication',
+          body: 'Explicitly lists unanswered gaps so each parallel subagent explores distinct territory instead of repeating searches already completed by the coordinator or sibling spokes.',
+          takeaway: 'Clear task boundaries eliminate wasted tokens across parallel subagents.'
+        },
+        output_format: {
+          badge: 'output_format',
+          color: '#2A6F68',
+          title: 'Machine-Checkable Return Schema',
+          body: 'Specifies the exact JSON structure expected back from the subagent so the coordinator can reliably parse, validate completeness, and decide whether to re-delegate.',
+          takeaway: 'Structured return contracts make coordinator gap-checking deterministic and reliable.'
+        },
+        do_not: {
+          badge: 'do_not',
+          color: '#B5534C',
+          title: 'Explicit Negative Guardrails',
+          body: 'Lists high-leverage exclusions ("duplicate prior findings", "rely on a single source for a number", "invent URLs") directly in the spawn briefing.',
+          takeaway: 'Explicit "do not" constraints are far cheaper than discovering hallucinations or duplicates after the fact and paying for retries.'
+        }
+      };
+
+      const jsonPills = document.querySelectorAll('.json-pill');
+      const jsonSegments = document.querySelectorAll('.json-segment');
+      const expBadge = document.getElementById('json-exp-badge');
+      const expTitle = document.getElementById('json-exp-title');
+      const expBody = document.getElementById('json-exp-body');
+      const expTakeaway = document.getElementById('json-exp-takeaway');
+
+      function selectJsonField(key) {
+        const meta = JSON_DATA[key];
+        if (!meta) return;
+
+        jsonPills.forEach((pill) => {
+          pill.classList.toggle('is-active', pill.getAttribute('data-json') === key);
+        });
+        jsonSegments.forEach((seg) => {
+          seg.classList.toggle('is-active', seg.getAttribute('data-json') === key);
+        });
+
+        if (expBadge) {
+          expBadge.textContent = meta.badge;
+          expBadge.style.backgroundColor = meta.color;
+        }
+        if (expTitle) expTitle.textContent = meta.title;
+        if (expBody) expBody.textContent = meta.body;
+        if (expTakeaway) expTakeaway.textContent = meta.takeaway;
+      }
+
+      jsonPills.forEach((pill) => {
+        pill.addEventListener('click', () => selectJsonField(pill.getAttribute('data-json')));
+      });
+      jsonSegments.forEach((seg) => {
+        seg.addEventListener('click', () => selectJsonField(seg.getAttribute('data-json')));
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive 6-Point Exam Focus Checklist (with safe localStorage)
+      // -----------------------------------------------------------------------
+      const CHECKLIST_KEY = 'ccaf_sec3_checklist_v1';
+      const checkCards = document.querySelectorAll('.check-card');
+      const progressText = document.getElementById('checklist-progress-text');
+      const progressBar = document.getElementById('checklist-progress-bar');
+
+      let completedChecks = new Set();
+
+      try {
+        const saved = localStorage.getItem(CHECKLIST_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => completedChecks.add(String(id)));
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed environments
+      }
+
+      function renderChecklist() {
+        checkCards.forEach((card) => {
+          const id = card.getAttribute('data-check');
+          const box = card.querySelector('.check-box');
+          const isDone = completedChecks.has(id);
+
+          if (isDone) {
+            card.classList.add('is-done');
+            if (box) {
+              box.style.backgroundColor = '#2A6F68';
+              box.style.borderColor = '#2A6F68';
+              box.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            }
+          } else {
+            card.classList.remove('is-done');
+            if (box) {
+              box.style.backgroundColor = '#FFFFFF';
+              box.style.borderColor = '#E6E0D4';
+              box.innerHTML = '';
+            }
+          }
+        });
+
+        const count = completedChecks.size;
+        const pct = Math.round((count / checkCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${checkCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      checkCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-check');
+          if (completedChecks.has(id)) {
+            completedChecks.delete(id);
+          } else {
+            completedChecks.add(id);
+          }
+          try {
+            localStorage.setItem(CHECKLIST_KEY, JSON.stringify(Array.from(completedChecks)));
+          } catch (e) {
+            // Ignore storage errors
+          }
+          renderChecklist();
+        });
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 8: Custom Slash Commands, Skills &amp; Plan Mode — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Subtle dark warm code surface for YAML, Markdown & CLI */
+    .code-surface {
+      background-color: #1F1D1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2A;
+    }
+
+    /* Interactive tabs & scenario classifier pills */
+    .explorer-tab,
+    .scenario-pill {
+      transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .explorer-tab:hover,
+    .scenario-pill:hover {
+      transform: translateY(-1px);
+    }
+    .explorer-tab.is-active {
+      background-color: var(--tab-color, #D97757);
+      color: #FFFFFF;
+      border-color: var(--tab-color, #D97757);
+      box-shadow: 0 4px 14px rgba(25, 24, 22, 0.12);
+    }
+    .scenario-pill.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+      box-shadow: 0 4px 14px rgba(25, 24, 22, 0.15);
+    }
+
+    /* Interactive checklist card completed state */
+    .focus-card {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+    .focus-card:hover {
+      transform: translateY(-1px);
+    }
+    .focus-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .focus-card.is-done .focus-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 9.8pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.4rem !important;
+      }
+      .kpi-card,
+      .focus-card,
+      article,
+      tr {
+        box-shadow: none !important;
+        border-color: #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      .code-surface {
+        background-color: #F7F4EE !important;
+        color: #191816 !important;
+        border: 1px solid #D8D1C5 !important;
+      }
+      /* Show all explorer panels cleanly when printing */
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 1.25rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px dashed #D8D1C5;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER, ANALOGY & AT-A-GLANCE KPI STRIP               -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 8 · COMMANDS, SKILLS &amp; PLAN MODE
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            Domain 3 · Tasks 3.2, 3.4, 3.5
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accent -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-terracotta/8 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            Custom Slash Commands, Skills, <span class="text-terracotta italic font-medium">Plan Mode</span> &amp; Iterative Refinement
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            How to extend Claude Code with reusable team workflows, isolate verbose context inside forked subagents, design before editing high-blast-radius changes, and steer outputs iteratively with examples and tests.
+          </p>
+
+          <!-- Mental Model / Editorial Analogy Box -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4 sm:p-5">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="shrink-0 w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta flex items-center justify-center">
+                <!-- Flame / Kitchen SVG -->
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-mono font-semibold uppercase tracking-wider text-terracotta">Mental Model · The Professional Kitchen</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs text-inkmuted">
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-ink block mb-0.5"><span class="tech-badge">CLAUDE.md</span></strong>
+                Permanent kitchen rules posted on the wall (always loaded).
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-terracotta block mb-0.5">Slash Commands</strong>
+                Speed-dial order tickets you ring up manually (<span class="tech-badge">/review</span>).
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-teal block mb-0.5">Agent Skills</strong>
+                Specialized recipe binders — optionally sent to a prep station via <span class="tech-badge">context: fork</span> so chopping doesn't clutter the main counter.
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-slateblue block mb-0.5">Plan Mode</strong>
+                Sketching the full blueprint before firing up the stove.
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder/80 p-3">
+                <strong class="text-plum block mb-0.5">Iterative Refinement</strong>
+                Tasting &amp; adjusting with concrete examples and tests.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 4 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Extensibility</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">4 Primitives</div>
+            <p class="text-xs text-inkmuted leading-snug"><strong class="text-ink">Commands</strong>, <strong class="text-ink">Skills</strong>, <strong class="text-ink">Subagents</strong> &amp; <strong class="text-ink">Hooks</strong> — pick by trigger &amp; isolation.</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Context Hygiene</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="18" r="3"></circle>
+                <circle cx="6" cy="6" r="3"></circle>
+                <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                <line x1="6" y1="9" x2="6" y2="21"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1"><span class="font-mono text-xl sm:text-2xl">context: fork</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Runs a skill in an isolated subagent; returns only the clean summary to main context.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Safe Design</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+                <line x1="9" y1="3" x2="9" y2="18"></line>
+                <line x1="15" y1="6" x2="15" y2="21"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">4 Plan Entry Points</div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">Shift+Tab</span>, CLI flag, <span class="tech-badge">settings.json</span>, and <span class="tech-badge">/plan</span> prefix.</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Steering Loops</span>
+              <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">4 Refinement Plays</div>
+            <p class="text-xs text-inkmuted leading-snug">I/O Examples, TDD, Interview Pattern, and Batch vs. Sequence.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: THE FOUR CUSTOMIZATION PRIMITIVES                          -->
+    <!-- ===================================================================== -->
+    <section id="primitives" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Extensibility Architecture</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">The Four Customization Primitives</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Choose the right primitive by asking two questions: <em>who triggers it</em> and <em>does it need context isolation?</em>
+        </p>
+      </div>
+
+      <!-- 4-Column Responsive Card Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <!-- 1. Slash Command -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2 py-0.5 rounded-md bg-terracotta/12 text-terracotta font-mono text-[11px] font-semibold">01 · COMMAND</span>
+              <span class="font-mono text-[11px] text-inksubtle">Main context</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-1.5">Slash Command</h3>
+            <div class="mb-3"><span class="tech-badge">.claude/commands/foo.md</span></div>
+            <div class="space-y-2 text-xs text-inkmuted leading-relaxed">
+              <p><strong class="text-ink">Trigger:</strong> User explicitly types <span class="tech-badge">/foo</span>.</p>
+              <p><strong class="text-ink">Isolation:</strong> Runs inline in main conversation context.</p>
+              <p><strong class="text-ink">Best for:</strong> Reusable interactive workflows (<span class="tech-badge">/review</span>, <span class="tech-badge">/commit</span>, <span class="tech-badge">/deploy-staging</span>).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Agent Skill -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-[11px] font-semibold">02 · SKILL</span>
+              <span class="font-mono text-[11px] text-teal font-medium">Inline or fork</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-1.5">Agent Skill</h3>
+            <div class="mb-3"><span class="tech-badge">.claude/skills/foo/SKILL.md</span></div>
+            <div class="space-y-2 text-xs text-inkmuted leading-relaxed">
+              <p><strong class="text-ink">Trigger:</strong> User types <span class="tech-badge">/foo</span> <strong class="text-ink">OR</strong> Claude auto-invokes when <span class="tech-badge">description</span> matches.</p>
+              <p><strong class="text-ink">Isolation:</strong> Main context or isolated via <span class="tech-badge">context: fork</span>.</p>
+              <p><strong class="text-ink">Best for:</strong> Task-specific procedures bundled with supporting checklists &amp; scripts.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Subagent -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-slateblue"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2 py-0.5 rounded-md bg-slateblue/12 text-slateblue font-mono text-[11px] font-semibold">03 · SUBAGENT</span>
+              <span class="font-mono text-[11px] text-slateblue font-medium">Always isolated</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-1.5">Subagent</h3>
+            <div class="mb-3"><span class="tech-badge">.claude/agents/foo.md</span></div>
+            <div class="space-y-2 text-xs text-inkmuted leading-relaxed">
+              <p><strong class="text-ink">Trigger:</strong> Claude or user delegates a specialized subtask.</p>
+              <p><strong class="text-ink">Isolation:</strong> Always isolated with its own context window, tools &amp; model.</p>
+              <p><strong class="text-ink">Best for:</strong> Verbose research, parallel fan-out, specialists (<span class="tech-badge">Explore</span>, <span class="tech-badge">code-reviewer</span>).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Hook -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-amberwarm"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-[11px] font-semibold">04 · HOOK</span>
+              <span class="font-mono text-[11px] text-inksubtle">Shell script</span>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-1.5">Hook</h3>
+            <div class="mb-3"><span class="tech-badge">hooks.json</span> / <span class="tech-badge">settings.json</span></div>
+            <div class="space-y-2 text-xs text-inkmuted leading-relaxed">
+              <p><strong class="text-ink">Trigger:</strong> Lifecycle event fires automatically (<span class="tech-badge">PreToolUse</span>, <span class="tech-badge">PostToolUse</span>, <span class="tech-badge">UserPromptSubmit</span>).</p>
+              <p><strong class="text-ink">Isolation:</strong> Deterministic external shell script (not an LLM prompt).</p>
+              <p><strong class="text-ink">Best for:</strong> Guaranteed side effects (auto-lint, block protected paths).</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Late-2025 Unification Callout Banner -->
+      <div class="rounded-2xl bg-teal/7 border border-teal/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+        <div class="shrink-0 px-2.5 py-1 rounded-lg bg-teal text-white font-mono text-xs font-semibold uppercase tracking-wider">
+          Late-2025 Unification
+        </div>
+        <p class="text-sm text-inkmuted leading-relaxed">
+          <span class="tech-badge">.claude/commands/deploy.md</span> and <span class="tech-badge">.claude/skills/deploy/SKILL.md</span> <strong class="text-ink">both create <span class="tech-badge">/deploy</span></strong>. However, <strong class="text-ink">Skills are now recommended</strong> whenever you need supporting files in a folder, fine-grained invocation control, dynamic context injection, or <span class="tech-badge">context: fork</span> isolation.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: SLASH COMMANDS & AGENT SKILLS DEEP DIVE (TASK 3.2)         -->
+    <!-- ===================================================================== -->
+    <section id="commands-skills" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Task 3.2 · Reusable Workflows</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Slash Commands &amp; Agent Skills Deep Dive</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Master project vs. user scope, dynamic substitutions, <span class="tech-badge">context: fork</span> isolation, and when to use Skills vs. <span class="tech-badge">CLAUDE.md</span>.
+        </p>
+      </div>
+
+      <!-- Scope & Sample Question 4 Callout Banner -->
+      <div class="rounded-3xl bg-terracotta/9 border border-terracotta/30 p-5 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+            Q4
+          </div>
+          <div>
+            <div class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Scope Rule &amp; Sample Question 4 Trap</div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Put team-shared slash commands in <span class="tech-badge">.claude/commands/</span> (Project scope, git-committed — every developer gets <span class="tech-badge">/review</span> on clone/pull). Put personal shortcuts in <span class="tech-badge">~/.claude/commands/</span> (User scope, private).
+            </p>
+          </div>
+        </div>
+        <div class="shrink-0 lg:w-80 rounded-2xl bg-white/90 border border-terracotta/25 p-3.5 text-xs text-inkmuted">
+          <strong class="text-mutedred font-mono uppercase block mb-1">× Exam Distractors to Reject:</strong>
+          NOT <span class="tech-badge">~/.claude/commands/</span> (private), NOT <span class="tech-badge">CLAUDE.md</span> (always-on prose), and NOT fictional <span class="tech-badge">.claude/config.json</span>.
+        </div>
+      </div>
+
+      <!-- Interactive 3-Tab Explorer Container -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <!-- Tab Bar -->
+        <div class="no-print flex flex-wrap gap-2.5 mb-6 pb-5 border-b border-warmborder" role="tablist" aria-label="Commands and Skills Deep Dive Tabs">
+          <button type="button" role="tab" data-tab="tab-review" style="--tab-color: #D97757;" class="explorer-tab is-active px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            1. Project /review &amp; Substitutions
+          </button>
+          <button type="button" role="tab" data-tab="tab-skills" style="--tab-color: #2A6F68;" class="explorer-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            2. Agent Skills &amp; context: fork
+          </button>
+          <button type="button" role="tab" data-tab="tab-matrix" style="--tab-color: #3D5A80;" class="explorer-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            3. Personal-Variant &amp; Skills vs. CLAUDE.md
+          </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: Project /review Command & Substitutions                  -->
+        <!-- =============================================================== -->
+        <div id="tab-review" class="tab-panel">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Copyable .claude/commands/review.md (7 cols) -->
+            <div class="lg:col-span-7">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+                    <span class="font-mono text-xs font-semibold text-cream">.claude/commands/review.md</span>
+                  </div>
+                  <button type="button" data-copy-target="code-review-md" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">
+                    Copy
+                  </button>
+                </div>
+<pre class="font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto"><code id="code-review-md">---
+description: Review a pull request against team quality &amp; security criteria
+argument-hint: "&lt;pr-number&gt;"
+allowed-tools: Read, Grep, Glob, Bash(gh pr view:*), Bash(git diff:*)
+model: sonnet
+disable-model-invocation: true
+---
+Review PR #$ARGUMENTS using the live diff below:
+
+!`gh pr view $0 --json title,body,files`
+!`git diff origin/main...HEAD`
+
+Follow our review rubric in @.claude/rules/review-rubric.md.
+Report only concrete bugs, security flaws, or missing tests.</code></pre>
+              </div>
+              <p class="text-xs text-inksubtle mt-2.5">
+                Note: <span class="tech-badge">disable-model-invocation: true</span> prevents Claude from running side-effectful or heavy commands like <span class="tech-badge">/deploy</span> or <span class="tech-badge">/review</span> on its own.
+              </p>
+            </div>
+
+            <!-- Right: 3 Visual Substitution Cards (5 cols) -->
+            <div class="lg:col-span-5 space-y-3.5">
+              <div class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle mb-1">3 Dynamic Body Substitutions</div>
+
+              <!-- Card 1: $ARGUMENTS / $0 -->
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-mono text-sm font-bold text-terracotta">$ARGUMENTS / $0</span>
+                  <span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-[10px] font-semibold">0-BASED INDEX</span>
+                </div>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  Injects user arguments passed after the slash command (e.g., <span class="tech-badge">/review 418</span> → <span class="tech-badge">$0 = 418</span>). <strong class="text-ink">Exam note:</strong> current docs use 0-based <span class="tech-badge">$0</span>; older docs used <span class="tech-badge">$1</span>.
+                </p>
+              </div>
+
+              <!-- Card 2: !`cmd` -->
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-mono text-sm font-bold text-teal">!`cmd`</span>
+                  <span class="px-2 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-[10px] font-semibold">LOAD-TIME BASH</span>
+                </div>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  Executes a shell command <strong class="text-ink">at command load time</strong> and inlines its stdout directly into the prompt before Claude even starts reasoning.
+                </p>
+              </div>
+
+              <!-- Card 3: @path / @$0 -->
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="font-mono text-sm font-bold text-slateblue">@path / @$0</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slateblue/12 text-slateblue font-mono text-[10px] font-semibold">INLINE FILE</span>
+                </div>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  Inlines the target file's contents straight into the prompt — works with static paths (<span class="tech-badge">@checklist.md</span>) or dynamic argument paths (<span class="tech-badge">@$0</span>).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: Agent Skills & context: fork                             -->
+        <!-- =============================================================== -->
+        <div id="tab-skills" class="tab-panel hidden">
+          <!-- Top Row: Folder Layout + Precedence + Extra Frontmatter -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+            <!-- Folder Layout + Precedence (5 cols) -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal mb-2">Skill Directory Layout</div>
+                <div class="font-mono text-xs text-ink space-y-1 bg-white rounded-xl border border-warmborder p-3">
+                  <div class="font-semibold">.claude/skills/pr-summary/</div>
+                  <div class="pl-3">├── <strong class="text-teal">SKILL.md</strong> <span class="text-inksubtle"># Frontmatter + instructions</span></div>
+                  <div class="pl-3">├── checklist.md <span class="text-inksubtle"># Supporting rubric</span></div>
+                  <div class="pl-3">└── example-good.md <span class="text-inksubtle"># Few-shot output</span></div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle mb-2">Discovery Precedence (Highest → Lowest)</div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                  <span class="px-2 py-1 rounded-lg bg-plum text-white font-semibold">1. Enterprise</span>
+                  <span class="text-inksubtle">&gt;</span>
+                  <span class="px-2 py-1 rounded-lg bg-slateblue text-white font-semibold">2. User (~/.claude/skills/)</span>
+                  <span class="text-inksubtle">&gt;</span>
+                  <span class="px-2 py-1 rounded-lg bg-teal text-white font-semibold">3. Project (.claude/skills/)</span>
+                  <span class="text-inksubtle">&gt;</span>
+                  <span class="px-2 py-1 rounded-lg bg-cream border border-warmborder text-inkmuted">4. Plugin (plugin:skill)</span>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle mb-2">Key Skill Frontmatter Fields</div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                  <span class="tech-badge">when_to_use</span>
+                  <span class="tech-badge">arguments</span>
+                  <span class="tech-badge">user-invocable: false</span>
+                  <span class="tech-badge">disable-model-invocation: true</span>
+                  <span class="tech-badge">context: fork</span>
+                  <span class="tech-badge">agent: Explore</span>
+                  <span class="tech-badge">hooks</span>
+                  <span class="tech-badge">paths</span>
+                </div>
+                <p class="text-[11px] text-inkmuted mt-2 leading-relaxed">
+                  <strong class="text-ink">1,536-char combined cap:</strong> <span class="tech-badge">description</span> + <span class="tech-badge">when_to_use</span> share a 1,536-character budget for auto-discovery.
+                </p>
+              </div>
+            </div>
+
+            <!-- Copyable Forked Skill Example (7 cols) -->
+            <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+              <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+                <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+                    <span class="font-mono text-xs font-semibold text-cream">.claude/skills/pr-summary/SKILL.md (Forked Skill)</span>
+                  </div>
+                  <button type="button" data-copy-target="code-skill-md" class="copy-btn no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">
+                    Copy
+                  </button>
+                </div>
+<pre class="font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto"><code id="code-skill-md">---
+name: pr-summary
+description: Summarize a pull request with risk &amp; test coverage notes
+when_to_use: When asked to summarize a PR or inspect a large diff
+context: fork
+agent: Explore
+allowed-tools: Read, Grep, Glob, Bash(gh pr diff:*)
+---
+Inspect PR $0 using `gh pr diff $0`, verify against @checklist.md,
+and return a concise summary matching @example-good.md.</code></pre>
+              </div>
+
+              <!-- Warning: Never fork pure guideline-only skills -->
+              <div class="rounded-2xl bg-mutedred/8 border border-mutedred/25 p-4 text-xs text-inkmuted">
+                <strong class="text-mutedred font-mono uppercase tracking-wider block mb-1">× Warning: Never Fork Pure Guideline-Only Skills</strong>
+                A skill with <span class="tech-badge">context: fork</span> runs in a fresh subagent with no prior chat history. If the skill only contains style guidelines and <strong class="text-ink">no actionable task</strong>, the subagent has nothing to execute and returns an empty or useless result.
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Side-by-Side Diagram: Inline vs. Forked Skill -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Inline Skill -->
+            <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-md bg-mutedred text-white font-mono text-xs font-semibold">INLINE SKILL (Default)</span>
+                <span class="font-mono text-xs text-mutedred font-semibold">Pollutes Main Window</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink mb-3">
+                <span class="px-2.5 py-1.5 rounded-lg bg-white border border-mutedred/25">Main Context</span>
+                <span class="text-mutedred">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-white border border-mutedred/25">Reads 40 Files + Diffs</span>
+                <span class="text-mutedred">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-white border border-mutedred/25">Context Bloated</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Every intermediate file read, grep result, and verbose log stays permanently in your main conversation window.
+              </p>
+            </div>
+
+            <!-- Forked Skill -->
+            <div class="rounded-2xl bg-teal/7 border border-teal/25 p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-0.5 rounded-md bg-teal text-white font-mono text-xs font-semibold">FORKED SKILL (context: fork)</span>
+                <span class="font-mono text-xs text-teal font-semibold">Clean Main Window</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink mb-3">
+                <span class="px-2.5 py-1.5 rounded-lg bg-white border border-teal/30">Fresh Subagent</span>
+                <span class="text-teal">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-white border border-teal/30">Verbose Work Isolated</span>
+                <span class="text-teal">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-white border border-teal/30">Clean Summary Returned</span>
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Verbose logs and raw diffs stay trapped inside the subagent; only the concise final summary enters your main session.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: Personal-Variant Pattern & Skills vs. CLAUDE.md          -->
+        <!-- =============================================================== -->
+        <div id="tab-matrix" class="tab-panel hidden">
+          <!-- Personal-Variant Pattern Callout -->
+          <div class="rounded-2xl bg-slateblue/8 border border-slateblue/25 p-5 mb-6 flex flex-col sm:flex-row items-start gap-4">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-slateblue text-white flex items-center justify-center font-mono text-xs font-bold">
+              PRO
+            </div>
+            <div>
+              <h4 class="font-semibold text-ink text-sm sm:text-base mb-1">The Personal-Variant Pattern (Don't Shadow Teammates!)</h4>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Want a more detailed version of a team skill without altering the repo or breaking shared defaults? Copy <span class="tech-badge">.claude/skills/pr-summary/</span> to <span class="tech-badge">~/.claude/skills/pr-summary-detailed/</span> under a <strong class="text-ink">different name</strong>. You keep both <span class="tech-badge">/pr-summary</span> (team standard) and <span class="tech-badge">/pr-summary-detailed</span> (personal variant) cleanly separated.
+              </p>
+            </div>
+          </div>
+
+          <!-- 6-Row Skills vs. CLAUDE.md Decision Matrix -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-b border-warmborder text-[11px] font-mono uppercase tracking-wider text-inksubtle">
+                  <th class="py-2.5 pr-4 font-semibold">Scenario / Requirement</th>
+                  <th class="py-2.5 pr-4 font-semibold">Recommended Mechanism</th>
+                  <th class="py-2.5 font-semibold">Why</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-warmborder/60 text-xs sm:text-sm">
+                <tr class="hover:bg-alabaster/70">
+                  <td class="py-3 pr-4 font-medium text-ink">Always-on universal repo rules</td>
+                  <td class="py-3 pr-4"><span class="tech-badge">./CLAUDE.md</span></td>
+                  <td class="py-3 text-inkmuted">Loaded every session automatically; keep concise (&lt; ~200 lines).</td>
+                </tr>
+                <tr class="hover:bg-alabaster/70">
+                  <td class="py-3 pr-4 font-medium text-ink">On-demand multi-step procedure</td>
+                  <td class="py-3 pr-4"><span class="tech-badge">.claude/skills/&lt;name&gt;/SKILL.md</span></td>
+                  <td class="py-3 text-inkmuted">Only descriptions load upfront; full body loads on demand (saves tokens).</td>
+                </tr>
+                <tr class="hover:bg-alabaster/70">
+                  <td class="py-3 pr-4 font-medium text-ink">Side-effectful workflow (<span class="tech-badge">/deploy</span>, <span class="tech-badge">/commit</span>)</td>
+                  <td class="py-3 pr-4">Skill / Command + <span class="tech-badge">disable-model-invocation: true</span></td>
+                  <td class="py-3 text-inkmuted">Guarantees Claude never triggers deployments or commits autonomously.</td>
+                </tr>
+                <tr class="hover:bg-alabaster/70">
+                  <td class="py-3 pr-4 font-medium text-ink">File-type conventions (<span class="tech-badge">*.test.tsx</span>, <span class="tech-badge">*.tf</span>)</td>
+                  <td class="py-3 pr-4"><span class="tech-badge">.claude/rules/*.md</span> with <span class="tech-badge">paths:</span></td>
+                  <td class="py-3 text-inkmuted">Auto-activates lazily only when Claude reads matching files.</td>
+                </tr>
+                <tr class="hover:bg-alabaster/70">
+                  <td class="py-3 pr-4 font-medium text-ink">Deterministic gate (auto-lint, block secrets)</td>
+                  <td class="py-3 pr-4"><span class="tech-badge">Hooks</span> (<span class="tech-badge">PreToolUse</span> / <span class="tech-badge">PostToolUse</span>)</td>
+                  <td class="py-3 text-inkmuted">Shell-level guarantee; never relies on LLM prompt compliance.</td>
+                </tr>
+                <tr class="hover:bg-alabaster/70">
+                  <td class="py-3 pr-4 font-medium text-ink">Verbose codebase audit / PR diff analysis</td>
+                  <td class="py-3 pr-4">Skill with <span class="tech-badge">context: fork</span> + <span class="tech-badge">agent: Explore</span></td>
+                  <td class="py-3 text-inkmuted">Keeps thousands of lines of diffs/logs out of the main context window.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: PLAN MODE vs. DIRECT EXECUTION & EXPLORE SUBAGENT          -->
+    <!-- ===================================================================== -->
+    <section id="plan-mode" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Task 3.4 · Architectural Safety</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Plan Mode vs. Direct Execution &amp; <span class="font-mono text-xl sm:text-2xl">Explore</span> Subagent</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Plan Mode switches Claude to read-only analysis so you approve architecture before a single file is mutated.
+        </p>
+      </div>
+
+      <!-- 4 Ways to Enter Plan Mode Strip -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 sm:p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">4 Ways to Enter Plan Mode</span>
+          <span class="text-xs text-inkmuted"><span class="tech-badge">Ctrl+G</span> edits plan in external editor · <span class="tech-badge">Shift+Tab</span> exits without approving</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5">
+            <div class="font-mono text-xs font-bold text-terracotta mb-1">1. Shift+Tab</div>
+            <p class="text-xs text-inkmuted leading-snug">Cycles live modes: <span class="tech-badge">default</span> → <span class="tech-badge">acceptEdits</span> → <span class="tech-badge">plan</span>.</p>
+          </div>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5">
+            <div class="font-mono text-xs font-bold text-teal mb-1">2. CLI Flag</div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">claude --permission-mode plan</span> (also works with <span class="tech-badge">-p</span> headless).</p>
+          </div>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5">
+            <div class="font-mono text-xs font-bold text-slateblue mb-1">3. settings.json</div>
+            <p class="text-xs text-inkmuted leading-snug">Set <span class="tech-badge">permissions.defaultMode: "plan"</span> in <span class="tech-badge">.claude/settings.json</span>.</p>
+          </div>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5">
+            <div class="font-mono text-xs font-bold text-plum mb-1">4. /plan Prefix</div>
+            <p class="text-xs text-inkmuted leading-snug">Prefix any prompt with <span class="tech-badge">/plan</span> for a one-off read-only design pass.</p>
+          </div>
+        </div>
+
+        <!-- 3 Post-Plan Approval Choices -->
+        <div class="rounded-xl bg-cream/70 border border-warmborder px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-inkmuted">
+          <strong class="text-ink font-mono uppercase text-[11px]">3 Post-Plan Choices:</strong>
+          <span>① Approve &amp; auto-execute edits</span>
+          <span>② Approve &amp; review each edit</span>
+          <span>③ Reject &amp; keep planning</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE "PLAN MODE OR DIRECT EXECUTION?" SCENARIO CLASSIFIER -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Interactive Scenario Classifier · Sample Question 5 Spotlight</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Plan Mode or Direct Execution?</h3>
+          </div>
+          <span class="no-print text-xs font-mono text-inksubtle">Click any task to evaluate the right mode</span>
+        </div>
+
+        <!-- 6 Clickable Scenario Pills -->
+        <div class="flex flex-wrap gap-2.5 mb-6" id="scenario-pills" role="tablist" aria-label="Task Scenarios">
+          <button type="button" data-scenario="monolith" class="scenario-pill is-active px-3.5 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-medium text-ink text-left">
+            ★ Restructure monolith into microservices (45+ files)
+          </button>
+          <button type="button" data-scenario="bugfix" class="scenario-pill px-3.5 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-medium text-ink text-left">
+            Fix single-file bug with clear stack trace
+          </button>
+          <button type="button" data-scenario="cache" class="scenario-pill px-3.5 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-medium text-ink text-left">
+            Evaluate Redis vs. in-memory vs. file cache
+          </button>
+          <button type="button" data-scenario="validation" class="scenario-pill px-3.5 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-medium text-ink text-left">
+            Add one validation check or log line
+          </button>
+          <button type="button" data-scenario="migration" class="scenario-pill px-3.5 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-medium text-ink text-left">
+            Database schema migration or auth refactor
+          </button>
+          <button type="button" data-scenario="rename" class="scenario-pill px-3.5 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-medium text-ink text-left">
+            Mechanical symbol rename across 12 files
+          </button>
+        </div>
+
+        <!-- Classifier Output Card -->
+        <div class="rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h4 id="cls-title" class="font-serif text-xl font-semibold text-ink"></h4>
+            <span id="cls-badge" class="px-3 py-1 rounded-xl font-mono text-xs font-bold uppercase tracking-wider"></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-white border border-warmborder p-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-teal font-semibold mb-1.5">Why This Mode Wins</div>
+              <p id="cls-reason" class="text-sm text-inkmuted leading-relaxed"></p>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-mutedred font-semibold mb-1.5">Pitfall Avoided</div>
+              <p id="cls-pitfall" class="text-sm text-inkmuted leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explore Subagent & Combined 4-Step Workflow Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Combined Production Workflow</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5"><span class="font-mono text-lg">Explore</span> Subagent → Plan → Execute → Commit</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">Read-Only Haiku · Fast &amp; Cheap</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <!-- Step 1 -->
+          <div class="rounded-2xl bg-teal/7 border border-teal/25 p-4 relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[11px] font-bold">STEP 01</span>
+              <span class="font-mono text-[10px] text-teal font-semibold">ISOLATED</span>
+            </div>
+            <h4 class="font-semibold text-ink text-sm mb-1">1. Explore</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Built-in <strong class="text-ink">Haiku</strong> read-only subagent maps files &amp; dependencies at <span class="tech-badge">quick</span>, <span class="tech-badge">medium</span>, or <span class="tech-badge">very thorough</span> depth without bloating main context.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="rounded-2xl bg-slateblue/7 border border-slateblue/25 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-slateblue text-white font-mono text-[11px] font-bold">STEP 02</span>
+              <span class="font-mono text-[10px] text-slateblue font-semibold">READ-ONLY</span>
+            </div>
+            <h4 class="font-semibold text-ink text-sm mb-1">2. Plan</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Review architecture, interface boundaries, and migration order; refine with <span class="tech-badge">Ctrl+G</span> before touching disk.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="rounded-2xl bg-terracotta/7 border border-terracotta/25 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-terracotta text-white font-mono text-[11px] font-bold">STEP 03</span>
+              <span class="font-mono text-[10px] text-terracotta font-semibold">WRITE MODE</span>
+            </div>
+            <h4 class="font-semibold text-ink text-sm mb-1">3. Execute</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Approve the plan and switch to direct edits (auto or per-edit review) to implement cleanly against the agreed blueprint.
+            </p>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded-md bg-ink text-white font-mono text-[11px] font-bold">STEP 04</span>
+              <span class="font-mono text-[10px] text-inksubtle font-semibold">VERIFY</span>
+            </div>
+            <h4 class="font-semibold text-ink text-sm mb-1">4. Commit</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Run tests, review the final diff, and invoke your team's <span class="tech-badge">/commit</span> or <span class="tech-badge">/review</span> workflow.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: ITERATIVE REFINEMENT PLAYBOOK (TASK 3.5)                   -->
+    <!-- ===================================================================== -->
+    <section id="refinement" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Task 3.5 · Steering Output Quality</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">The Iterative Refinement Playbook</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Four high-leverage steering patterns that beat vague re-prompting every time.
+        </p>
+      </div>
+
+      <!-- 2x2 Responsive Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Play 1: Concrete Input/Output Examples -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold">PLAY 01</span>
+            <span class="font-mono text-[11px] text-inksubtle">Formatting &amp; Transforms</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Concrete Input/Output Examples</h3>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+            Show 2–3 real before/after samples instead of writing paragraphs of abstract prose describing style or edge cases.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-mutedred/7 border border-mutedred/20 p-3">
+              <div class="font-mono font-semibold text-mutedred mb-1">× Instead of...</div>
+              <p class="text-inkmuted">"Make the error logs cleaner, structured, and easier for ops to parse."</p>
+            </div>
+            <div class="rounded-xl bg-teal/7 border border-teal/25 p-3">
+              <div class="font-mono font-semibold text-teal mb-1">✓ Do this...</div>
+              <p class="text-ink">Paste 2 raw log lines + the exact target JSON schema with field names &amp; timestamps.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Play 2: Test-Driven Iteration -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">PLAY 02</span>
+            <span class="font-mono text-[11px] text-inksubtle">Verifiable Correctness</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Test-Driven Iteration (TDD)</h3>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+            Write failing tests first — explicitly covering tricky edge cases like nulls in DB migrations — then let Claude iterate until green.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-mutedred/7 border border-mutedred/20 p-3">
+              <div class="font-mono font-semibold text-mutedred mb-1">× Instead of...</div>
+              <p class="text-inkmuted">"Write the migration script and make sure it handles edge cases."</p>
+            </div>
+            <div class="rounded-xl bg-teal/7 border border-teal/25 p-3">
+              <div class="font-mono font-semibold text-teal mb-1">✓ Do this...</div>
+              <p class="text-ink">"Write failing tests for null <span class="tech-badge">deleted_at</span> &amp; duplicate emails first, then implement until <span class="tech-badge">pytest</span> passes."</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Play 3: The Interview Pattern -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-slateblue"></div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-semibold">PLAY 03</span>
+            <span class="font-mono text-[11px] text-inksubtle">Unfamiliar Domains</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">The Interview Pattern</h3>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+            When specs are fuzzy or you're in an unfamiliar domain, ask Claude to interview you with clarifying questions before writing code.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-mutedred/7 border border-mutedred/20 p-3">
+              <div class="font-mono font-semibold text-mutedred mb-1">× Instead of...</div>
+              <p class="text-inkmuted">"Build a multi-tenant webhook retry queue" (forces Claude to guess 10 assumptions).</p>
+            </div>
+            <div class="rounded-xl bg-teal/7 border border-teal/25 p-3">
+              <div class="font-mono font-semibold text-teal mb-1">✓ Do this...</div>
+              <p class="text-ink">"Ask me 5 clarifying questions about ordering, dead-lettering, and SLAs before writing any code."</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Play 4: Batch Interacting vs. Sequence Independent -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-plum"></div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded-lg bg-plum/12 text-plum font-mono text-xs font-semibold">PLAY 04</span>
+            <span class="font-mono text-[11px] text-inksubtle">Turn Management</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Batch Interacting vs. Sequence Independent</h3>
+          <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+            Bundle tightly coupled fixes in a single prompt so Claude designs them together; sequence unrelated fixes across separate turns.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-mutedred/7 border border-mutedred/20 p-3">
+              <div class="font-mono font-semibold text-mutedred mb-1">× Instead of...</div>
+              <p class="text-inkmuted">Piecemeal prompts for coupled API + type changes, OR dumping 5 unrelated bugs into one turn.</p>
+            </div>
+            <div class="rounded-xl bg-teal/7 border border-teal/25 p-3">
+              <div class="font-mono font-semibold text-teal mb-1">✓ Do this...</div>
+              <p class="text-ink"><strong class="text-ink">Batch</strong> coupled schema + serializer fixes together; <strong class="text-ink">sequence</strong> unrelated UI &amp; CI fixes cleanly.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: EXAM-STYLE FOCUS POINTS & INTERACTIVE CHECKLIST            -->
+    <!-- ===================================================================== -->
+    <section id="exam-focus" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">06 · Rapid Revision</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">8 Exam-Style Focus Points</h2>
+        </div>
+
+        <!-- Interactive Checklist Progress Indicator -->
+        <div class="no-print flex items-center gap-3 bg-white border border-warmborder rounded-2xl px-4 py-2 shadow-sm">
+          <div class="text-xs font-mono text-inkmuted">
+            Mastered: <strong id="focus-progress-text" class="text-teal">0 / 8</strong>
+          </div>
+          <div class="w-24 h-2 rounded-full bg-cream overflow-hidden">
+            <div id="focus-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Rows of 4 Clickable Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="focus-grid">
+        <!-- Point 1 -->
+        <div data-point="1" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">01</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Sample Q4: <span class="tech-badge">.claude/commands/</span></h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Team-shared slash commands belong in git-committed <span class="tech-badge">.claude/commands/</span> (or <span class="tech-badge">.claude/skills/</span>), never <span class="tech-badge">~/.claude/commands/</span>.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.2 · SCOPE</div>
+        </div>
+
+        <!-- Point 2 -->
+        <div data-point="2" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">02</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Sample Q5: Plan Mode First</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Use Plan Mode for high-blast-radius changes (e.g., restructuring a monolith across 45+ files) before making any file edits.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.4 · PLANNING</div>
+        </div>
+
+        <!-- Point 3 -->
+        <div data-point="3" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">03</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5"><span class="tech-badge">context: fork</span> Isolation</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Fork verbose skills so raw diffs &amp; logs stay in a fresh subagent; never fork pure guideline-only skills with no task.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.2 · CONTEXT</div>
+        </div>
+
+        <!-- Point 4 -->
+        <div data-point="4" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">04</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Personal-Variant Renaming</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Copy a team skill to <span class="tech-badge">~/.claude/skills/</span> under a <strong class="text-ink">different name</strong> (e.g., <span class="tech-badge">pr-summary-detailed</span>) so teammates aren't affected.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.2 · CUSTOMIZE</div>
+        </div>
+
+        <!-- Point 5 -->
+        <div data-point="5" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-mutedred/12 text-mutedred font-mono text-sm font-bold">05</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Guard Side-Effectful Commands</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Set <span class="tech-badge">disable-model-invocation: true</span> on <span class="tech-badge">/deploy</span>, <span class="tech-badge">/commit</span>, or release skills so Claude never auto-runs them.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.2 · SAFETY</div>
+        </div>
+
+        <!-- Point 6 -->
+        <div data-point="6" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">06</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5"><span class="tech-badge">Explore</span> Subagent Discovery</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Read-only Haiku subagent (<span class="tech-badge">quick</span> / <span class="tech-badge">medium</span> / <span class="tech-badge">very thorough</span>) maps codebases cheaply before Plan Mode.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.4 · DISCOVERY</div>
+        </div>
+
+        <!-- Point 7 -->
+        <div data-point="7" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amberwarm/18 text-amberwarm font-mono text-sm font-bold">07</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Skills vs. <span class="tech-badge">CLAUDE.md</span> Tokens</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <span class="tech-badge">CLAUDE.md</span> loads in full every turn; Skills only load short descriptions upfront and pull full steps on demand.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.2 · EFFICIENCY</div>
+        </div>
+
+        <!-- Point 8 -->
+        <div data-point="8" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold">08</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">The 4 Refinement Plays</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Concrete I/O examples, failing-test-first TDD, Interview Pattern for fuzzy specs, and Batch coupled vs. Sequence independent.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.5 · STEERING</div>
+        </div>
+      </div>
+      <p class="no-print text-xs text-inksubtle mt-2.5 text-right">Tip: Click any card to check off the exam focus points you have mastered.</p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/08-commands-skills-plan-mode/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/08-commands-skills-plan-mode/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 8 · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: TABS, COPY, SCENARIO CLASSIFIER & CHECKLIST         -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Safe Clipboard Helper (execCommand('copy') for iframe compatibility)
+      // -----------------------------------------------------------------------
+      function copyTextWithFeedback(text, btnEl) {
+        const original = btnEl.textContent;
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          btnEl.textContent = 'Copied!';
+        } catch (e) {
+          btnEl.textContent = 'Copy failed';
+        }
+        setTimeout(() => {
+          btnEl.textContent = original;
+        }, 1500);
+      }
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy-target');
+          const codeEl = document.getElementById(targetId);
+          if (codeEl) {
+            copyTextWithFeedback(codeEl.textContent, btn);
+          }
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive 3-Tab Explorer (Section 3: Commands & Skills)
+      // -----------------------------------------------------------------------
+      const explorerTabs = document.querySelectorAll('.explorer-tab');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function activateTab(tabId) {
+        explorerTabs.forEach((t) => {
+          const isMatch = t.getAttribute('data-tab') === tabId;
+          t.classList.toggle('is-active', isMatch);
+          t.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== tabId);
+        });
+      }
+
+      explorerTabs.forEach((tab) => {
+        tab.addEventListener('click', () => activateTab(tab.getAttribute('data-tab')));
+      });
+      activateTab('tab-review');
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive "Plan Mode or Direct Execution?" Classifier (Section 4)
+      // -----------------------------------------------------------------------
+      const SCENARIOS = {
+        monolith: {
+          title: 'Restructure monolith into microservices across 45+ files (Sample Q5)',
+          mode: 'Plan Mode',
+          badgeClass: 'bg-slateblue text-white',
+          reason: 'High blast radius with cross-cutting service boundaries, shared schemas, and multiple valid decomposition strategies. Enter Plan Mode (paired with Explore) to validate interfaces and migration order before mutating a single file.',
+          pitfall: 'Prevents half-refactored, broken builds across 45+ files and costly rollbacks caused by jumping straight into edits.'
+        },
+        bugfix: {
+          title: 'Fix single-file bug with clear stack trace',
+          mode: 'Direct Execution',
+          badgeClass: 'bg-teal text-white',
+          reason: 'Scope is already localized to one file with a deterministic root cause. Going straight to direct execution + running the unit test is faster and avoids unnecessary ceremony.',
+          pitfall: 'Avoids over-planning trivial fixes and burning extra turns on an obvious 5-line patch.'
+        },
+        cache: {
+          title: 'Evaluate Redis vs. in-memory vs. file cache',
+          mode: 'Plan Mode',
+          badgeClass: 'bg-slateblue text-white',
+          reason: 'Open-ended architectural tradeoff with multiple valid implementations, operational constraints (TTL, eviction, multi-instance state), and downstream impacts.',
+          pitfall: 'Prevents Claude from silently picking one caching layer and writing boilerplate before you agree on the tradeoff.'
+        },
+        validation: {
+          title: 'Add one validation check or log line',
+          mode: 'Direct Execution',
+          badgeClass: 'bg-teal text-white',
+          reason: 'Tiny, self-contained edit with zero architectural ambiguity and negligible blast radius. Execute directly and inspect the diff.',
+          pitfall: 'Avoids slow round-trips and friction when the intended change is already 100% specified.'
+        },
+        migration: {
+          title: 'Database schema migration or auth refactor',
+          mode: 'Plan Mode',
+          badgeClass: 'bg-slateblue text-white',
+          reason: 'Irreversible or high-risk changes affecting data integrity, backwards compatibility, and security invariants require a read-only design review first.',
+          pitfall: 'Prevents destructive schema drops, broken sessions, or subtle auth regressions from sneaking into code.'
+        },
+        rename: {
+          title: 'Mechanical symbol rename across 12 files',
+          mode: 'acceptEdits',
+          badgeClass: 'bg-terracotta text-white',
+          reason: 'Well-defined, repetitive, low-ambiguity refactor across multiple files. Using acceptEdits (via Shift+Tab) lets Claude apply uniform edits smoothly while you verify the final git diff.',
+          pitfall: 'Avoids tedious per-file approval clicks on mechanical changes while still keeping git diff as a clean safety net.'
+        }
+      };
+
+      const scenarioPills = document.querySelectorAll('.scenario-pill');
+      const clsTitle = document.getElementById('cls-title');
+      const clsBadge = document.getElementById('cls-badge');
+      const clsReason = document.getElementById('cls-reason');
+      const clsPitfall = document.getElementById('cls-pitfall');
+
+      function selectScenario(key) {
+        const data = SCENARIOS[key];
+        if (!data) return;
+
+        scenarioPills.forEach((pill) => {
+          const active = pill.getAttribute('data-scenario') === key;
+          pill.classList.toggle('is-active', active);
+          pill.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        clsTitle.textContent = data.title;
+        clsBadge.textContent = `Recommended: ${data.mode}`;
+        clsBadge.className = `px-3 py-1 rounded-xl font-mono text-xs font-bold uppercase tracking-wider ${data.badgeClass}`;
+        clsReason.textContent = data.reason;
+        clsPitfall.textContent = data.pitfall;
+      }
+
+      scenarioPills.forEach((pill) => {
+        pill.addEventListener('click', () => selectScenario(pill.getAttribute('data-scenario')));
+      });
+      selectScenario('monolith');
+
+      // -----------------------------------------------------------------------
+      // 4. Interactive 8-Point Exam Focus Checklist (Section 6)
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'ccaf_infographic_sec8_v1';
+      const focusCards = document.querySelectorAll('.focus-card');
+      const progressText = document.getElementById('focus-progress-text');
+      const progressBar = document.getElementById('focus-progress-bar');
+
+      let masteredPoints = new Set();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => masteredPoints.add(String(id)));
+        }
+      } catch (e) {
+        // Gracefully ignore storage restrictions in sandboxed iframes
+      }
+
+      function renderFocusChecklist() {
+        focusCards.forEach((card) => {
+          const id = card.getAttribute('data-point');
+          const checkBox = card.querySelector('.focus-check');
+          const isDone = masteredPoints.has(id);
+
+          card.classList.toggle('is-done', isDone);
+          if (checkBox) {
+            if (isDone) {
+              checkBox.style.backgroundColor = '#2A6F68';
+              checkBox.style.borderColor = '#2A6F68';
+              checkBox.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            } else {
+              checkBox.style.backgroundColor = 'transparent';
+              checkBox.style.borderColor = '#E6E0D4';
+              checkBox.innerHTML = '';
+            }
+          }
+        });
+
+        const count = masteredPoints.size;
+        const pct = Math.round((count / focusCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${focusCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      focusCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-point');
+          if (masteredPoints.has(id)) {
+            masteredPoints.delete(id);
+          } else {
+            masteredPoints.add(id);
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(masteredPoints)));
+          } catch (e) {
+            // Gracefully ignore storage restrictions
+          }
+          renderFocusChecklist();
+        });
+      });
+
+      renderFocusChecklist();
+    })();
+  </script>
+</body>
+</html>

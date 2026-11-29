@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 5: Tool Interface Design, Distribution &amp; Built-in Tools — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+            charcoal: '#1E1C1A',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and subtle dot grid background */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Interactive toggles, pills & filter tabs */
+    .toggle-btn,
+    .mode-pill,
+    .tool-tab,
+    .check-card {
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .toggle-btn.is-active-bad {
+      background-color: #B5534C;
+      color: #FAF8F5;
+      border-color: #B5534C;
+      box-shadow: 0 4px 12px rgba(181, 83, 76, 0.22);
+    }
+
+    .toggle-btn.is-active-good {
+      background-color: #2A6F68;
+      color: #FAF8F5;
+      border-color: #2A6F68;
+      box-shadow: 0 4px 12px rgba(42, 111, 104, 0.22);
+    }
+
+    .mode-pill.is-active,
+    .tool-tab.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+      box-shadow: 0 4px 12px rgba(25, 24, 22, 0.12);
+    }
+
+    /* Built-in tool cards hover */
+    .builtin-card {
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .builtin-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05);
+    }
+
+    /* Warm-charcoal TypeScript syntax highlighting tokens */
+    .ts-kw { color: #E28F6E; font-weight: 500; }      /* keywords */
+    .ts-type { color: #8AB4D0; }                      /* types */
+    .ts-fn { color: #E6C37A; }                        /* function names */
+    .ts-str { color: #9FD1A8; }                       /* strings */
+    .ts-num { color: #D9A1D9; }                       /* numbers / booleans */
+    .ts-cmt { color: #8C857B; font-style: italic; }   /* comments */
+
+    /* Exam checklist completed state */
+    .check-card:hover {
+      transform: translateY(-1px);
+    }
+    .check-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .check-card.is-done .check-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 9.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.4rem !important;
+      }
+      .kpi-card,
+      .builtin-card,
+      .check-card {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      pre {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Utility Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 5 · DOMAIN 2 (18% WEIGHT)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            </svg>
+            Tasks 2.1, 2.3 &amp; 2.5
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slateblue/10 text-slateblue border border-slateblue/25 font-mono text-xs font-semibold">
+            TypeScript · @anthropic-ai/sdk &amp; Agent SDK
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial glow -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amberwarm/10 blur-3xl"></div>
+
+        <div class="relative z-10">
+          <div class="max-w-4xl mb-6">
+            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+              Tool Interface Design, Distribution &amp; <span class="text-terracotta italic font-medium">Built-in Tools</span>
+            </h1>
+            <p class="text-base sm:text-lg text-inkmuted leading-relaxed">
+              Mastering the three core Domain 2 skills: writing <strong class="text-ink">disambiguating tool definitions</strong> (2.1), <strong class="text-ink">scoping tools per agent &amp; configuring <span class="tech-badge">tool_choice</span></strong> (2.3), and wielding <strong class="text-ink">Claude Code's built-in tool surface</strong> without overlap (2.5).
+            </p>
+          </div>
+
+          <!-- Real-World Analogy Callout: Commercial Kitchen Mise en Place -->
+          <div class="rounded-2xl bg-terracotta/7 border border-terracotta/25 p-5 sm:p-6 mb-7 flex flex-col md:flex-row items-start gap-4">
+            <div class="shrink-0 w-12 h-12 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+              <!-- Utensils / Kitchen Station SVG -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+                <path d="M7 2v20"></path>
+                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta">Mental Model · Real-World Analogy</span>
+                <span class="text-warmborder">•</span>
+                <h2 class="font-serif text-lg sm:text-xl font-semibold text-ink">Commercial Kitchen Mise en Place</h2>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Handing a pastry chef <strong class="text-ink">50 unlabeled utensils in a dark drawer</strong> guarantees mistakes. Giving each station <strong class="text-ink">4–5 clearly labeled, purpose-built tools</strong> (with explicit <em>"use for / never use for"</em> rules) — and giving the expediter a single tasting spoon (<span class="tech-badge">verify_fact</span>) instead of a full stove — keeps service fast, predictable, and error-free.
+              </p>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="mb-7 border-t border-warmborder/80"></div>
+
+          <!-- 5 Bold KPI Stat Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- KPI 1: Description Target -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Description Target</span>
+                <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="14" y2="17"></line>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-ink mb-1">3–4+ Sentences</div>
+              <p class="text-xs text-inkmuted leading-snug">Primary routing signal; include what, when/when-not, inputs, outputs &amp; caveats.</p>
+            </div>
+
+            <!-- KPI 2: Sweet-Spot Scope -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Sweet-Spot Scope</span>
+                <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <circle cx="12" cy="12" r="6"></circle>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-teal mb-1">4–5 Tools</div>
+              <p class="text-xs text-inkmuted leading-snug">Per subagent. 50+ upfront drops Opus 4 accuracy to 49% (74% with Tool Search).</p>
+            </div>
+
+            <!-- KPI 3: Token Overhead -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Token Overhead</span>
+                <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20V10"></path>
+                  <path d="M18 20V4"></path>
+                  <path d="M6 20v-4"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-ink mb-1">10–20K Tokens</div>
+              <p class="text-xs text-inkmuted leading-snug">Burned by 50 upfront definitions; <span class="tech-badge">input_examples</span> cost only ~20–200 tokens.</p>
+            </div>
+
+            <!-- KPI 4: Control Surface -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Control Surface</span>
+                <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14"></line>
+                  <line x1="4" y1="10" x2="4" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12" y2="3"></line>
+                  <line x1="20" y1="21" x2="20" y2="16"></line>
+                  <line x1="20" y1="12" x2="20" y2="3"></line>
+                </svg>
+              </div>
+              <div class="font-serif text-xl sm:text-2xl font-semibold text-ink mb-1">4 <span class="font-mono text-base">tool_choice</span></div>
+              <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">auto</span>, <span class="tech-badge">any</span>, forced <span class="tech-badge">tool</span>, <span class="tech-badge">none</span> + <span class="tech-badge">disable_parallel_tool_use</span>.</p>
+            </div>
+
+            <!-- KPI 5: Canonical Fallback -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Canonical Fallback</span>
+                <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-plum mb-1">Read → Write</div>
+              <p class="text-xs text-inkmuted leading-snug">Recovery loop when <span class="tech-badge">Edit</span> fails on a non-unique anchor or unread file.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: WRITING GREAT TOOL DESCRIPTIONS & NAMING (TASK 2.1)        -->
+    <!-- ===================================================================== -->
+    <section id="descriptions" class="mb-14 sm:mb-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Task 2.1 · Interface Clarity</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Writing Great Tool Descriptions &amp; Naming</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md no-print">
+          Toggle between the minimal "Bad" and 5-element "Good" TypeScript definitions to see why vague schemas cause misrouting.
+        </p>
+      </div>
+
+      <!-- Interactive Bad vs. Good TypeScript Toggle Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Interactive TypeScript Comparison · Anthropic.Tool</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5"><span class="font-mono text-lg">get_stock_price</span> — Bad vs. Good Definition</h3>
+          </div>
+
+          <!-- Bad / Good Toggle Buttons -->
+          <div class="flex flex-wrap gap-2 no-print" role="tablist" aria-label="Bad vs Good tool definition toggle">
+            <button type="button" id="btn-bad-tool" class="toggle-btn is-active-bad px-4 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-semibold">
+              × Bad (Minimal — Causes Misrouting)
+            </button>
+            <button type="button" id="btn-good-tool" class="toggle-btn px-4 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-semibold text-ink">
+              ✓ Good (5-Element + input_examples)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Code Panel (7 cols) -->
+          <div class="lg:col-span-7">
+            <!-- BAD Panel -->
+            <div id="panel-bad-tool" class="rounded-2xl bg-charcoal text-alabaster border border-mutedred/40 overflow-hidden shadow-inner">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-mutedred/15 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-mutedred"></span>
+                  <span class="font-mono text-xs text-alabaster">bad-tool-definition.ts</span>
+                </div>
+                <button type="button" data-copy="ts-bad-tool" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px]">
+                  Copy TS
+                </button>
+              </div>
+              <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto"><code id="ts-bad-tool"><span class="ts-kw">import type</span> Anthropic <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/sdk"</span>;
+
+<span class="ts-cmt">// ❌ Anti-pattern: 5-word description, no boundaries, no format hints</span>
+<span class="ts-kw">export const</span> badStockTool: Anthropic.<span class="ts-type">Tool</span> = {
+  name: <span class="ts-str">"get_stock_price"</span>,
+  description: <span class="ts-str">"Retrieves the current stock price."</span>,
+  input_schema: {
+    type: <span class="ts-str">"object"</span>,
+    properties: {
+      ticker: { type: <span class="ts-str">"string"</span> },
+    },
+    required: [<span class="ts-str">"ticker"</span>],
+  },
+};</code></pre>
+            </div>
+
+            <!-- GOOD Panel -->
+            <div id="panel-good-tool" class="hidden rounded-2xl bg-charcoal text-alabaster border border-teal/40 overflow-hidden shadow-inner">
+              <div class="flex items-center justify-between px-4 py-2.5 bg-teal/20 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+                  <span class="font-mono text-xs text-alabaster">good-tool-definition.ts</span>
+                </div>
+                <button type="button" data-copy="ts-good-tool" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px]">
+                  Copy TS
+                </button>
+              </div>
+              <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto"><code id="ts-good-tool"><span class="ts-kw">import type</span> Anthropic <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/sdk"</span>;
+
+<span class="ts-cmt">// ✅ Production-ready: 5-element description + schema-validated input_examples</span>
+<span class="ts-kw">export const</span> goodStockTool: Anthropic.<span class="ts-type">Tool</span> &amp; {
+  input_examples?: <span class="ts-type">Array</span>&lt;<span class="ts-type">Record</span>&lt;<span class="ts-type">string</span>, <span class="ts-type">unknown</span>&gt;&gt;;
+} = {
+  name: <span class="ts-str">"market_get_stock_price"</span>,
+  description: [
+    <span class="ts-str">"Retrieves the latest US equity quote (price in USD, 15-min delayed) for a single ticker."</span>,
+    <span class="ts-str">"Use when answering spot price questions for NYSE/NASDAQ equities."</span>,
+    <span class="ts-str">"Do NOT use for historical time-series (use market_get_price_history) or crypto/FX."</span>,
+    <span class="ts-str">"Returns { ticker, price_usd, as_of_iso, market_status }; excludes fundamentals &amp; P/E."</span>,
+    <span class="ts-str">"Caveat: rate-limited to 60 req/min; ticker must be uppercase symbol (e.g., 'AAPL')."</span>,
+  ].<span class="ts-fn">join</span>(<span class="ts-str">" "</span>),
+  input_schema: {
+    type: <span class="ts-str">"object"</span>,
+    properties: {
+      ticker: {
+        type: <span class="ts-str">"string"</span>,
+        description: <span class="ts-str">"Uppercase US exchange ticker symbol (e.g., 'AAPL', 'MSFT')."</span>,
+      },
+      include_after_hours: {
+        type: <span class="ts-str">"boolean"</span>,
+        description: <span class="ts-str">"Optional. Defaults to false; set true to include extended-hours quote."</span>,
+      },
+    },
+    required: [<span class="ts-str">"ticker"</span>],
+  },
+  input_examples: [
+    { ticker: <span class="ts-str">"AAPL"</span> },
+    { ticker: <span class="ts-str">"MSFT"</span>, include_after_hours: <span class="ts-num">true</span> },
+  ],
+};</code></pre>
+            </div>
+          </div>
+
+          <!-- Right: 4 Diagnostic Gaps & Sample Q2 Link (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-alabaster border border-warmborder p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="diag-badge" class="px-2.5 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold uppercase">4 Gaps in Minimal Tools</span>
+              <span class="font-mono text-[11px] text-inksubtle">Sample Q2 Link</span>
+            </div>
+            <h4 id="diag-heading" class="font-serif text-lg font-semibold text-ink">Why Minimal Definitions Cause <span class="tech-badge">get_customer</span> vs. <span class="tech-badge">lookup_order</span> Confusion</h4>
+            <ul class="space-y-2 text-xs sm:text-sm text-inkmuted leading-snug" id="diag-list">
+              <li class="flex items-start gap-2">
+                <span class="font-mono font-bold text-mutedred">1.</span>
+                <span><strong class="text-ink">No "When NOT to use" boundary:</strong> Claude guesses between overlapping neighbors (e.g., calling <span class="tech-badge">lookup_order</span> when the user only gave an email address).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-mono font-bold text-mutedred">2.</span>
+                <span><strong class="text-ink">Missing input format &amp; examples:</strong> Is <span class="tech-badge">ticker</span> <span class="tech-badge">"Apple"</span> or <span class="tech-badge">"AAPL"</span>? Is customer ID <span class="tech-badge">"C-1042"</span> or email?</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-mono font-bold text-mutedred">3.</span>
+                <span><strong class="text-ink">No output exclusions:</strong> Claude invokes the tool expecting historical charts or order line-items that the payload never returns.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-mono font-bold text-mutedred">4.</span>
+                <span><strong class="text-ink">Silent caveats:</strong> Unstated 15-min delays, currency units, or rate limits produce subtle downstream bugs.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- The 5-Element Anatomy Grid (5 Compact Cards) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-warmborder shadow-editorial p-4">
+          <div class="font-mono text-[11px] font-bold text-terracotta mb-1">01 · WHAT IT DOES</div>
+          <h4 class="font-semibold text-sm text-ink mb-1">1 Clear Action Sentence</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">State the exact operation and domain object in plain language.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmborder shadow-editorial p-4">
+          <div class="font-mono text-[11px] font-bold text-teal mb-1">02 · WHEN / WHEN NOT</div>
+          <h4 class="font-semibold text-sm text-ink mb-1">Explicit Boundaries</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">Disambiguate from neighboring tools by naming the exact alternative tool.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmborder shadow-editorial p-4">
+          <div class="font-mono text-[11px] font-bold text-slateblue mb-1">03 · INPUTS &amp; FORMATS</div>
+          <h4 class="font-semibold text-sm text-ink mb-1">Meaning &amp; Formats</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">Document formats (<span class="tech-badge">AAPL</span>, ISO dates), required vs. optional, and defaults.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmborder shadow-editorial p-4">
+          <div class="font-mono text-[11px] font-bold text-amberwarm mb-1">04 · OUTPUTS &amp; EXCLUSIONS</div>
+          <h4 class="font-semibold text-sm text-ink mb-1">What's In &amp; Left Out</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">List returned fields AND what the tool deliberately omits so Claude won't fish.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmborder shadow-editorial p-4 sm:col-span-2 lg:col-span-1">
+          <div class="font-mono text-[11px] font-bold text-plum mb-1">05 · CAVEATS &amp; EXAMPLES</div>
+          <h4 class="font-semibold text-sm text-ink mb-1"><span class="tech-badge">input_examples</span></h4>
+          <p class="text-xs text-inkmuted leading-relaxed">Rate limits, units, freshness + schema-validated examples (~20–50 simple / ~100–200 nested tokens).</p>
+        </div>
+      </div>
+
+      <!-- System Prompt Keyword Bleed Warning Box -->
+      <div class="rounded-2xl bg-amberwarm/12 border border-amberwarm/40 p-5 mb-6 flex items-start gap-3.5">
+        <div class="w-9 h-9 rounded-xl bg-amberwarm text-white flex items-center justify-center shrink-0 font-bold text-base">!</div>
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-ink">Warning · System Prompt Keyword Bleed</div>
+          <p class="text-sm text-inkmuted mt-0.5 leading-relaxed">
+            System prompt wording is <strong class="text-ink">keyword-sensitive</strong> and can silently override an otherwise well-written tool description (e.g., repeating <em>"always look up the order first"</em> makes Claude call <span class="tech-badge">lookup_order</span> even when it should call <span class="tech-badge">get_customer</span>). <strong class="text-ink">Always audit the system prompt as part of your tool-routing surface.</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Tool Naming & Decomposition (2-Column Card) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Split Over-Broad Tools -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Granularity · Split Vague Tools</span>
+          <h3 class="font-serif text-xl font-semibold text-ink mt-1 mb-4">Split Over-Broad Tools</h3>
+
+          <div class="overflow-x-auto rounded-2xl border border-warmborder">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-cream border-b border-warmborder font-mono text-[11px] uppercase text-inksubtle">
+                  <th class="py-2.5 px-3.5">Vague / Over-Broad</th>
+                  <th class="py-2.5 px-3.5">Purpose-Built Replacement</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-warmborder/70">
+                <tr>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge text-mutedred">analyze_document</span></td>
+                  <td class="py-2.5 px-3.5 space-y-1">
+                    <div><span class="tech-badge">extract_data_points</span></div>
+                    <div><span class="tech-badge">summarize_content</span></div>
+                    <div><span class="tech-badge">verify_claim_against_source</span></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge text-mutedred">fetch_url</span></td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">load_document</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge text-mutedred">analyze_content</span></td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">extract_web_results</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Avoid Endpoint Sprawl & Use Service Prefixes -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Consolidation &amp; Namespacing</span>
+            <h3 class="font-serif text-xl font-semibold text-ink mt-1 mb-3">Avoid Endpoint Sprawl &amp; Use Service Prefixes</h3>
+            <p class="text-sm text-inkmuted leading-relaxed mb-4">
+              Design <strong class="text-ink">one tool per natural subdivision of a task, not one tool per REST API call</strong>. Consolidate multi-step plumbing so the model isn't forced to juggle 3 tiny calls:
+            </p>
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5 mb-4 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <span class="tech-badge line-through text-inksubtle">list_users</span>
+                <span class="text-inksubtle">+</span>
+                <span class="tech-badge line-through text-inksubtle">list_events</span>
+                <span class="text-inksubtle">+</span>
+                <span class="tech-badge line-through text-inksubtle">create_event</span>
+                <span class="font-mono font-bold text-teal mx-1">→</span>
+                <span class="tech-badge border-teal/40 bg-teal/10 text-teal font-semibold">schedule_event</span>
+              </div>
+              <p class="text-inkmuted">Handles availability lookup + invite creation in one cohesive, low-error workflow.</p>
+            </div>
+            <div class="rounded-2xl bg-slateblue/7 border border-slateblue/25 p-3.5 text-xs">
+              <div class="font-mono font-semibold text-slateblue mb-1.5">USE SERVICE PREFIXES (MEASURABLE EVAL LIFT)</div>
+              <div class="flex flex-wrap gap-1.5 mb-1.5">
+                <span class="tech-badge">github_list_prs</span>
+                <span class="tech-badge">slack_send_message</span>
+                <span class="tech-badge">asana_search</span>
+              </div>
+              <p class="text-inkmuted">Anthropic evals show prefix vs. suffix namespacing measurably affects tool selection accuracy across multi-MCP setups.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: TOOL DISTRIBUTION, LEAST PRIVILEGE & tool_choice (2.3)     -->
+    <!-- ===================================================================== -->
+    <section id="distribution" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Task 2.3 · Least Privilege &amp; Routing</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Tool Distribution, Least Privilege &amp; <span class="font-mono text-xl sm:text-2xl font-medium">tool_choice</span></h2>
+      </div>
+
+      <!-- Visual Comparison Bar Chart: Why Fewer Tools = Better Selection -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Empirical Scaling Curve</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Why Fewer Tools = Better Selection Accuracy</h3>
+          </div>
+          <span class="font-mono text-xs text-inkmuted">Relative selection reliability &amp; token cost</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Bar 1: 4-5 Scoped Tools -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+              <span class="font-semibold text-ink">4–5 Scoped Tools per Subagent <span class="font-mono text-xs font-normal text-teal">(Sweet Spot)</span></span>
+              <span class="font-mono text-xs font-semibold text-teal">Optimal Reliability · Minimal Tokens</span>
+            </div>
+            <div class="w-full h-7 rounded-xl bg-cream overflow-hidden border border-warmborder/70">
+              <div class="h-full rounded-xl flex items-center px-3 text-white font-mono text-xs font-semibold" style="width: 94%; background-color: #2A6F68;">
+                ~94% · Fast, focused routing
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar 2: 18 Tools -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+              <span class="font-semibold text-ink">18 Tools Loaded Upfront</span>
+              <span class="font-mono text-xs font-semibold text-amberwarm">Measurable Misrouting Degradation</span>
+            </div>
+            <div class="w-full h-7 rounded-xl bg-cream overflow-hidden border border-warmborder/70">
+              <div class="h-full rounded-xl flex items-center px-3 text-white font-mono text-xs font-semibold" style="width: 72%; background-color: #D49A3A;">
+                Overlap &amp; cross-domain drift begins
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar 3: 50+ Tools Upfront -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+              <span class="font-semibold text-ink">50+ Tools Loaded Upfront</span>
+              <span class="font-mono text-xs font-semibold text-mutedred">49% Opus 4 Accuracy · 10–20K Tokens Burned</span>
+            </div>
+            <div class="w-full h-7 rounded-xl bg-cream overflow-hidden border border-warmborder/70">
+              <div class="h-full rounded-xl flex items-center px-3 text-white font-mono text-xs font-semibold" style="width: 49%; background-color: #B5534C;">
+                49% Opus 4
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar 4: 50+ Tools + Tool Search -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+              <span class="font-semibold text-ink">50+ Tools + Tool Search (Deferred Load)</span>
+              <span class="font-mono text-xs font-semibold text-slateblue">74% Accuracy · Only 3–5 Materialized / Turn</span>
+            </div>
+            <div class="w-full h-7 rounded-xl bg-cream overflow-hidden border border-warmborder/70">
+              <div class="h-full rounded-xl flex items-center px-3 text-white font-mono text-xs font-semibold" style="width: 74%; background-color: #3D5A80;">
+                74% Opus 4 (+25 pts via Tool Search)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-World Use Case (Sample Question 9): Scoped Cross-Role Tool (verify_fact) -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-plum">Real-World Use Case · Sample Question 9</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Scoped Cross-Role Tool (<span class="font-mono text-lg">verify_fact</span>) &amp; The 85/15 Split</h3>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-plum/10 border border-plum/25 font-mono text-xs font-semibold text-plum">Least Privilege + Low Latency</span>
+        </div>
+
+        <!-- 3-Node Visual Architecture Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="font-mono text-[10px] font-bold uppercase text-terracotta mb-1">NODE 1 · HUB</div>
+            <h4 class="font-semibold text-sm text-ink mb-1">Coordinator Agent</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">Routes deep investigations (the <strong class="text-ink">15% complex</strong> cases) to the Web Search specialist; never spammed by minor fact checks.</p>
+          </div>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="font-mono text-[10px] font-bold uppercase text-slateblue mb-1">NODE 2 · FULL WEB SPECIALIST</div>
+            <h4 class="font-semibold text-sm text-ink mb-1">Web Search Subagent</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">Holds full <span class="tech-badge">WebSearch</span> &amp; <span class="tech-badge">WebFetch</span> tools for open-ended multi-source research.</p>
+          </div>
+          <div class="rounded-2xl bg-teal/8 border border-teal/35 p-4">
+            <div class="font-mono text-[10px] font-bold uppercase text-teal mb-1">NODE 3 · CONSTRAINED CROSS-ROLE</div>
+            <h4 class="font-semibold text-sm text-ink mb-1">Synthesis Subagent</h4>
+            <p class="text-xs text-inkmuted leading-relaxed">Gets <strong class="text-ink">ONLY</strong> <span class="tech-badge">verify_fact</span> (never raw web tools). Handles <strong class="text-ink">85% simple fact checks</strong> locally without coordinator round-trips.</p>
+          </div>
+        </div>
+
+        <!-- Compact TypeScript AgentDefinition Snippet -->
+        <div class="rounded-2xl bg-charcoal text-alabaster border border-ink/20 overflow-hidden shadow-inner">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-terracotta/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amberwarm/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-teal/80"></span>
+              <span class="font-mono text-xs text-inksubtle ml-2">scoped-synthesis-agent.ts</span>
+            </div>
+            <button type="button" data-copy="ts-verify-fact" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px]">
+              Copy TS
+            </button>
+          </div>
+          <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto"><code id="ts-verify-fact"><span class="ts-kw">import type</span> { <span class="ts-type">AgentDefinition</span> } <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/claude-agent-sdk"</span>;
+
+<span class="ts-cmt">// Give Synthesis a single narrow tasting spoon — never the full web-search stove</span>
+<span class="ts-kw">export const</span> synthesisSubagent: <span class="ts-type">AgentDefinition</span> = {
+  description: <span class="ts-str">"Synthesizes verified research briefs into the final executive report."</span>,
+  prompt: <span class="ts-str">"Draft the report. Use verify_fact for quick single-claim checks (85%); flag deep gaps for Coordinator."</span>,
+  tools: [<span class="ts-str">"Read"</span>, <span class="ts-str">"mcp__facts__verify_fact"</span>],
+  disallowedTools: [<span class="ts-str">"WebSearch"</span>, <span class="ts-str">"WebFetch"</span>], <span class="ts-cmt">// Enforce least privilege explicitly</span>
+};</code></pre>
+        </div>
+      </div>
+
+      <!-- Interactive tool_choice Configurator -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">Interactive Configurator · @anthropic-ai/sdk</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5"><span class="font-mono text-lg">tool_choice</span> Mode &amp; Parallelism Explorer</h3>
+          </div>
+
+          <!-- Parallel Toggle Checkbox -->
+          <label class="no-print inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder cursor-pointer select-none">
+            <input type="checkbox" id="toggle-disable-parallel" class="w-4 h-4 accent-terracotta rounded cursor-pointer" />
+            <span class="font-mono text-xs font-medium text-ink">disable_parallel_tool_use: true</span>
+          </label>
+        </div>
+
+        <!-- 4 Clickable Mode Pills -->
+        <div class="flex flex-wrap gap-2 mb-5 no-print" role="tablist" aria-label="tool_choice modes">
+          <button type="button" data-mode="auto" class="mode-pill is-active px-4 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-semibold">auto (default)</button>
+          <button type="button" data-mode="any" class="mode-pill px-4 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-semibold">any</button>
+          <button type="button" data-mode="tool" class="mode-pill px-4 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-semibold">forced tool</button>
+          <button type="button" data-mode="none" class="mode-pill px-4 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-semibold">none</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: Live Summary Card (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-alabaster border border-warmborder p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="tc-badge" class="px-2.5 py-1 rounded-lg bg-teal text-white font-mono text-xs font-semibold">type: "auto"</span>
+                <span id="tc-thinking" class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-teal/12 text-teal font-semibold">✓ Extended Thinking OK</span>
+              </div>
+              <h4 id="tc-title" class="font-serif text-xl font-semibold text-ink mb-2">Model Decides Freely</h4>
+              <p id="tc-behavior" class="text-sm text-inkmuted leading-relaxed mb-4">
+                Claude chooses whether to call zero, one, or multiple tools—or simply reply in plain text if it already knows the answer.
+              </p>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-3.5">
+              <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-terracotta mb-1">Best Use Case</div>
+              <p id="tc-usecase" class="text-xs text-ink leading-relaxed">
+                Standard conversational &amp; agentic loops where the model should only invoke tools when external data or actions are needed.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Live TypeScript Code Snippet (7 cols) -->
+          <div class="lg:col-span-7 rounded-2xl bg-charcoal text-alabaster border border-ink/20 overflow-hidden shadow-inner flex flex-col">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+              <span class="font-mono text-xs text-inksubtle">tool-choice-config.ts</span>
+              <button type="button" data-copy="ts-tool-choice" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px]">
+                Copy TS
+              </button>
+            </div>
+            <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto flex-1"><code id="ts-tool-choice"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Exam-Critical Constraints Callout Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-mutedred/8 border border-mutedred/30 p-5">
+          <div class="font-mono text-[11px] font-bold uppercase text-mutedred mb-1">Constraint 01 · Extended Thinking</div>
+          <h4 class="font-semibold text-sm text-ink mb-1.5"><span class="tech-badge">any</span> &amp; Forced <span class="tech-badge">tool</span> Incompatible</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">
+            Cannot be combined with extended thinking — <strong class="text-ink">only <span class="tech-badge">auto</span> and <span class="tech-badge">none</span> work</strong> when thinking is enabled.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/35 p-5">
+          <div class="font-mono text-[11px] font-bold uppercase text-ink mb-1">Constraint 02 · Prompt Caching</div>
+          <h4 class="font-semibold text-sm text-ink mb-1.5">Cache Invalidation Boundary</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">
+            Changing <span class="tech-badge">tool_choice</span> between turns <strong class="text-ink">invalidates cached message blocks</strong> (tool definitions &amp; system prompt remain cached).
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-slateblue/8 border border-slateblue/25 p-5">
+          <div class="font-mono text-[11px] font-bold uppercase text-slateblue mb-1">Constraint 03 · Parallel Toggle</div>
+          <h4 class="font-semibold text-sm text-ink mb-1.5">No Retroactive Effect</h4>
+          <p class="text-xs text-inkmuted leading-relaxed">
+            <span class="tech-badge">disable_parallel_tool_use: true</span> must be set on the <strong class="text-ink">request that generates the <span class="tech-badge">tool_use</span> block</strong> — never retroactively.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: BUILT-IN TOOLS CHEAT-SHEET & CODEBASE WORKFLOWS (2.5)      -->
+    <!-- ===================================================================== -->
+    <section id="builtins" class="mb-14 sm:mb-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Task 2.5 · Claude Code Tool Surface</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Built-in Tools Cheat-Sheet &amp; Codebase Workflows</h2>
+        </div>
+
+        <!-- Interactive Category Filter Tabs -->
+        <div class="flex flex-wrap gap-2 no-print" id="builtin-tabs" role="tablist" aria-label="Built-in tools category filter">
+          <button type="button" data-cat="all" class="tool-tab is-active px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-medium">All (11)</button>
+          <button type="button" data-cat="files" class="tool-tab px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-medium">Files</button>
+          <button type="button" data-cat="search" class="tool-tab px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-medium">Search</button>
+          <button type="button" data-cat="execweb" class="tool-tab px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-medium">Execution &amp; Web</button>
+          <button type="button" data-cat="orch" class="tool-tab px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-medium">Orchestration</button>
+        </div>
+      </div>
+
+      <!-- 11 Built-in Tool Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8" id="builtin-grid">
+        <!-- 1. Read -->
+        <article data-cat="files" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-bold">Read</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Files</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Inspecting source files, images, PDFs, or notebooks before editing.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Searching across many files (use <span class="tech-badge">Grep</span>/<span class="tech-badge">Glob</span>) or shelling out <span class="tech-badge">cat</span>.</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: Use <span class="tech-badge">offset</span> / <span class="tech-badge">limit</span> for oversize files.
+          </div>
+        </article>
+
+        <!-- 2. Write -->
+        <article data-cat="files" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-bold">Write</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Files</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Creating brand-new files or doing a full rewrite after <span class="tech-badge">Edit</span> fails.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Making small targeted edits to large existing files (wastes output tokens).</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Fallback: Overwrites existing files only after prior <span class="tech-badge">Read</span>.
+          </div>
+        </article>
+
+        <!-- 3. Edit -->
+        <article data-cat="files" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-bold">Edit</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Files</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Surgical string replacements in an existing file you have already read.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Anchor text isn't unique without <span class="tech-badge">replace_all: true</span> or file is unread.</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Fallback: <span class="tech-badge">Read</span> → <span class="tech-badge">Write</span> (or <span class="tech-badge">replace_all: true</span>).
+          </div>
+        </article>
+
+        <!-- 4. NotebookEdit -->
+        <article data-cat="files" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-bold">NotebookEdit</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Files</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Replacing, inserting, or deleting cells in Jupyter <span class="tech-badge">.ipynb</span> notebooks.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Editing raw notebook JSON with <span class="tech-badge">Edit</span> (breaks cell metadata/escaping).</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: Targets cell IDs/indices cleanly without corrupting JSON.
+          </div>
+        </article>
+
+        <!-- 5. Grep -->
+        <article data-cat="search" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-bold">Grep</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Search</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Searching file <strong class="text-ink">contents</strong> via ripgrep regex (symbols, usages, error strings).</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Matching filenames/paths (use <span class="tech-badge">Glob</span>) or invoking <span class="tech-badge">grep</span> via Bash.</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: Ripgrep engine; respects <span class="tech-badge">.gitignore</span>; supports <span class="tech-badge">multiline: true</span>.
+          </div>
+        </article>
+
+        <!-- 6. Glob -->
+        <article data-cat="search" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-bold">Glob</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Search</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Discovering files by <strong class="text-ink">path/name pattern</strong> (e.g., <span class="tech-badge">src/**/*.test.ts</span>).</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Searching inside file contents (use <span class="tech-badge">Grep</span>) or running <span class="tech-badge">find</span> in Bash.</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: 100-result cap, mtime-sorted, ignores <span class="tech-badge">.gitignore</span>.
+          </div>
+        </article>
+
+        <!-- 7. Bash -->
+        <article data-cat="execweb" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-bold">Bash</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Execution &amp; Web</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Running tests, builds, git commands, linters, or package managers.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Dedicated file/search tools exist (<span class="tech-badge">Read</span>, <span class="tech-badge">Edit</span>, <span class="tech-badge">Grep</span>, <span class="tech-badge">Glob</span>).</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: 2-min default / 10-min max · 30K char cap · <span class="tech-badge">run_in_background: true</span>.
+          </div>
+        </article>
+
+        <!-- 8. WebFetch -->
+        <article data-cat="execweb" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-bold">WebFetch</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Execution &amp; Web</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Reading a known public URL's docs or reference page into markdown.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Needing auth/cookies, exact raw HTML, or discovering unknown URLs.</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: 15-min cache; lossy HTML→text summarization.
+          </div>
+        </article>
+
+        <!-- 9. WebSearch -->
+        <article data-cat="execweb" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-bold">WebSearch</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Execution &amp; Web</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Finding up-to-date docs, CVEs, or post-cutoff facts across the web.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Setting both <span class="tech-badge">allowed_domains</span> &amp; <span class="tech-badge">blocked_domains</span> (mutually exclusive).</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Limits: Up to 8 backend searches; <span class="tech-badge">allowed_domains</span> OR <span class="tech-badge">blocked_domains</span> only.
+          </div>
+        </article>
+
+        <!-- 10. Agent -->
+        <article data-cat="orch" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-plum/12 text-plum font-mono text-xs font-bold">Agent</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Orchestration</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-2"><strong class="text-ink">Use when:</strong> Delegating isolated multi-step research or parallel review to a subagent.</p>
+            <p class="text-xs text-inkmuted mb-3"><strong class="text-mutedred">Avoid when:</strong> Single-file lookup (overhead) or granting <span class="tech-badge">Agent</span>/<span class="tech-badge">Task</span> to subagents.</p>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Note: Canonical exam name is <span class="tech-badge">Task</span>; renamed <span class="tech-badge">Agent</span> in v2.1.63+.
+          </div>
+        </article>
+
+        <!-- 11. Task* -->
+        <article data-cat="orch" class="builtin-card bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between md:col-span-2 lg:col-span-2">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-plum/12 text-plum font-mono text-xs font-bold">Task* (TaskCreate / TaskList / TaskUpdate / TodoWrite)</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-inksubtle">Orchestration</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-inkmuted mb-3">
+              <p><strong class="text-ink">Use when:</strong> Tracking multi-step plans, dependencies, and completion state across long sessions or multi-agent work.</p>
+              <p><strong class="text-mutedred">Avoid when:</strong> Trivial 1-step edits where task-graph bookkeeping adds pure token overhead.</p>
+            </div>
+          </div>
+          <div class="pt-2.5 border-t border-warmborder/70 text-[11px] font-mono text-inkmuted">
+            Hooks: Emits <span class="tech-badge">TaskCreated</span> &amp; <span class="tech-badge">TaskCompleted</span> lifecycle events for observability.
+          </div>
+        </article>
+      </div>
+
+      <!-- 2-Column Canonical Workflow Patterns -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: The Edit Failure Recovery Loop -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Canonical Pattern 01</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 mb-4">The <span class="font-mono text-lg">Edit</span> Failure Recovery Loop</h3>
+
+          <div class="space-y-2.5 mb-4">
+            <div class="rounded-xl bg-mutedred/8 border border-mutedred/25 p-3 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-mutedred text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <div class="text-xs sm:text-sm text-inkmuted"><strong class="text-ink"><span class="tech-badge">Edit</span> fails</strong> on a non-unique anchor string or an unread file.</div>
+            </div>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-slateblue text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div class="text-xs sm:text-sm text-inkmuted"><strong class="text-ink"><span class="tech-badge">Read</span> the full file</strong> to inspect surrounding context and verify all matches.</div>
+            </div>
+            <div class="rounded-xl bg-teal/8 border border-teal/25 p-3 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-teal text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div class="text-xs sm:text-sm text-inkmuted"><strong class="text-ink"><span class="tech-badge">Write</span> full updated content</strong> (or pass <span class="tech-badge">replace_all: true</span> if every occurrence should change).</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-cream/70 border border-warmborder p-3 text-xs text-inkmuted">
+            <strong class="text-ink">Real-World Analogy:</strong> Like IDE "Find &amp; Replace" refusing to guess when <span class="tech-badge">port: 8080</span> appears 4 times in a config file — you open the full file to replace safely.
+          </div>
+        </div>
+
+        <!-- Right: Incremental Codebase Exploration -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-slateblue"></div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">Canonical Pattern 02</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1 mb-4">Incremental Codebase Exploration</h3>
+
+          <div class="space-y-2.5 mb-4">
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-slateblue text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <div class="text-xs sm:text-sm text-inkmuted"><strong class="text-ink"><span class="tech-badge">Glob</span> / <span class="tech-badge">Grep</span> for entry points</strong> — map filenames and key symbols without reading whole directories.</div>
+            </div>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-teal text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div class="text-xs sm:text-sm text-inkmuted"><strong class="text-ink"><span class="tech-badge">Read</span> targeted files</strong> to follow imports and trace data flow selectively.</div>
+            </div>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 flex items-start gap-3">
+              <span class="w-6 h-6 rounded-lg bg-terracotta text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div class="text-xs sm:text-sm text-inkmuted"><strong class="text-ink">Enumerate exported names &amp; <span class="tech-badge">Grep</span> each usage</strong> — find every caller cleanly.</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-cream/70 border border-warmborder p-3 text-xs text-inkmuted">
+            <strong class="text-ink">Golden Rule:</strong> Never dump an entire repository into context — explore on demand so attention stays razor-sharp.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: EXAM-STYLE FOCUS POINTS & INTERACTIVE MASTERY CHECKLIST    -->
+    <!-- ===================================================================== -->
+    <section id="checklist" class="mb-14 sm:mb-16">
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Exam Focus &amp; Verification</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">6-Point Section 5 Mastery Checklist</h2>
+          </div>
+
+          <!-- Progress Pill -->
+          <div class="no-print flex items-center gap-3 bg-alabaster border border-warmborder rounded-2xl px-4 py-2">
+            <div class="text-xs font-mono text-inkmuted">
+              Mastered: <strong id="sec5-progress-text" class="text-teal">0 / 6</strong>
+            </div>
+            <div class="w-28 h-2 rounded-full bg-cream overflow-hidden">
+              <div id="sec5-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="sec5-checklist-grid">
+          <div data-check="1" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h3 class="check-title font-semibold text-sm text-ink mb-1">1. Misrouting &amp; Keyword Bleed</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">Diagnose description-driven misrouting &amp; system prompt keyword bleed (<span class="tech-badge">get_customer</span> vs. <span class="tech-badge">lookup_order</span>).</p>
+            </div>
+          </div>
+
+          <div data-check="2" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h3 class="check-title font-semibold text-sm text-ink mb-1">2. Split Vague &amp; Consolidate Sprawl</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">Split vague tools (<span class="tech-badge">analyze_document</span>) &amp; consolidate endpoint sprawl (<span class="tech-badge">schedule_event</span>) with service prefixes.</p>
+            </div>
+          </div>
+
+          <div data-check="3" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h3 class="check-title font-semibold text-sm text-ink mb-1">3. Scoping &amp; <span class="tech-badge">verify_fact</span> Pattern</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">Scope subagents to 4–5 tools, use Tool Search for 50+, and apply the constrained <span class="tech-badge">verify_fact</span> cross-role pattern.</p>
+            </div>
+          </div>
+
+          <div data-check="4" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h3 class="check-title font-semibold text-sm text-ink mb-1">4. <span class="tech-badge">tool_choice</span> &amp; 3 Constraints</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">Pick the right mode (<span class="tech-badge">auto</span>/<span class="tech-badge">any</span>/<span class="tech-badge">tool</span>/<span class="tech-badge">none</span>) and recall Extended Thinking, Caching, and Parallel toggle rules.</p>
+            </div>
+          </div>
+
+          <div data-check="5" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h3 class="check-title font-semibold text-sm text-ink mb-1">5. Built-in Tool Selection</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">Pick <span class="tech-badge">Grep</span> (content regex) vs. <span class="tech-badge">Glob</span> (file paths) vs. <span class="tech-badge">Read</span>/<span class="tech-badge">Write</span>/<span class="tech-badge">Edit</span> vs. <span class="tech-badge">Bash</span> without overlap.</p>
+            </div>
+          </div>
+
+          <div data-check="6" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h3 class="check-title font-semibold text-sm text-ink mb-1">6. Recovery Loop &amp; Exploration</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">Apply the <span class="tech-badge">Edit</span> non-unique anchor fallback (<span class="tech-badge">Read</span> → <span class="tech-badge">Write</span> or <span class="tech-badge">replace_all: true</span>) and incremental exploration.</p>
+            </div>
+          </div>
+        </div>
+        <p class="no-print text-xs text-inksubtle mt-3 text-right">Tip: Click any checklist card to save your Section 5 study progress locally.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: FOOTER                                                     -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/05-tool-design/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/05-tool-design/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Visual Summary · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: BAD/GOOD TOGGLE, tool_choice, FILTER, COPY & CHECK  -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Interactive Bad vs. Good Tool Definition Toggle (Section 2)
+      // -----------------------------------------------------------------------
+      const btnBad = document.getElementById('btn-bad-tool');
+      const btnGood = document.getElementById('btn-good-tool');
+      const panelBad = document.getElementById('panel-bad-tool');
+      const panelGood = document.getElementById('panel-good-tool');
+      const diagBadge = document.getElementById('diag-badge');
+      const diagHeading = document.getElementById('diag-heading');
+      const diagList = document.getElementById('diag-list');
+
+      const BAD_DIAG_HTML = [
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-mutedred">1.</span><span><strong class="text-ink">No "When NOT to use" boundary:</strong> Claude guesses between overlapping neighbors (e.g., calling <span class="tech-badge">lookup_order</span> when the user only gave an email address).</span></li>',
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-mutedred">2.</span><span><strong class="text-ink">Missing input format &amp; examples:</strong> Is <span class="tech-badge">ticker</span> <span class="tech-badge">"Apple"</span> or <span class="tech-badge">"AAPL"</span>? Is customer ID <span class="tech-badge">"C-1042"</span> or email?</span></li>',
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-mutedred">3.</span><span><strong class="text-ink">No output exclusions:</strong> Claude invokes the tool expecting historical charts or order line-items that the payload never returns.</span></li>',
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-mutedred">4.</span><span><strong class="text-ink">Silent caveats:</strong> Unstated 15-min delays, currency units, or rate limits produce subtle downstream bugs.</span></li>'
+      ].join('');
+
+      const GOOD_DIAG_HTML = [
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-teal">✓</span><span><strong class="text-ink">Explicit negative boundary:</strong> Directs historical queries to <span class="tech-badge">market_get_price_history</span> and excludes crypto/FX—eliminating neighbor confusion.</span></li>',
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-teal">✓</span><span><strong class="text-ink">Schema-validated <span class="tech-badge">input_examples</span>:</strong> Shows exact casing (<span class="tech-badge">"AAPL"</span>) and optional boolean usage at ~25 tokens.</span></li>',
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-teal">✓</span><span><strong class="text-ink">Clear outputs &amp; exclusions:</strong> Lists exact returned keys and explicitly notes fundamentals &amp; P/E are excluded.</span></li>',
+        '<li class="flex items-start gap-2"><span class="font-mono font-bold text-teal">✓</span><span><strong class="text-ink">Operational caveats up front:</strong> 15-min quote delay, USD units, and 60 req/min rate limit prevent misuse.</span></li>'
+      ].join('');
+
+      function setToolView(mode) {
+        if (mode === 'bad') {
+          btnBad.classList.add('is-active-bad');
+          btnBad.classList.remove('text-ink');
+          btnGood.classList.remove('is-active-good');
+          btnGood.classList.add('text-ink');
+          panelBad.classList.remove('hidden');
+          panelGood.classList.add('hidden');
+          diagBadge.textContent = '4 Gaps in Minimal Tools';
+          diagBadge.className = 'px-2.5 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold uppercase';
+          diagHeading.innerHTML = 'Why Minimal Definitions Cause <span class="tech-badge">get_customer</span> vs. <span class="tech-badge">lookup_order</span> Confusion';
+          diagList.innerHTML = BAD_DIAG_HTML;
+        } else {
+          btnGood.classList.add('is-active-good');
+          btnGood.classList.remove('text-ink');
+          btnBad.classList.remove('is-active-bad');
+          btnBad.classList.add('text-ink');
+          panelGood.classList.remove('hidden');
+          panelBad.classList.add('hidden');
+          diagBadge.textContent = 'All 5 Elements Present';
+          diagBadge.className = 'px-2.5 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-[11px] font-semibold uppercase';
+          diagHeading.innerHTML = 'Why This Definition Routes Cleanly on the First Turn';
+          diagList.innerHTML = GOOD_DIAG_HTML;
+        }
+      }
+
+      if (btnBad && btnGood) {
+        btnBad.addEventListener('click', () => setToolView('bad'));
+        btnGood.addEventListener('click', () => setToolView('good'));
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive tool_choice Configurator (Section 3)
+      // -----------------------------------------------------------------------
+      const TC_MODES = {
+        auto: {
+          badge: 'type: "auto"',
+          badgeColor: '#2A6F68',
+          thinkingOk: true,
+          title: 'Model Decides Freely (Default)',
+          behavior: 'Claude chooses whether to call zero, one, or multiple tools—or simply reply in plain text if it already knows the answer.',
+          usecase: 'Standard conversational & agentic loops where the model should only invoke tools when external data or actions are needed.'
+        },
+        any: {
+          badge: 'type: "any"',
+          badgeColor: '#D97757',
+          thinkingOk: false,
+          title: 'Must Call At Least One Tool',
+          behavior: 'Forces Claude to emit at least one tool_use block from the provided tools array, never answering with plain text alone.',
+          usecase: 'Structured routers or triage agents that must dispatch to one of several specialized handlers (e.g., billing vs. support vs. escalate).'
+        },
+        tool: {
+          badge: 'type: "tool"',
+          badgeColor: '#3D5A80',
+          thinkingOk: false,
+          title: 'Force a Specific Named Tool',
+          behavior: 'Guarantees Claude invokes the exact named tool (e.g., extract_invoice) conforming to its JSON input_schema.',
+          usecase: 'Schema-validated structured extraction or mandatory workflow steps where a specific tool call is required on this turn.'
+        },
+        none: {
+          badge: 'type: "none"',
+          badgeColor: '#7A4E7A',
+          thinkingOk: true,
+          title: 'Disable All Tool Calling',
+          behavior: 'Prevents Claude from calling any tools on this turn while keeping tool definitions in context (so prior tool results remain intelligible).',
+          usecase: 'Final synthesis turn after tool budgets are exhausted or when you want a pure natural-language explanation without side effects.'
+        }
+      };
+
+      let currentTcMode = 'auto';
+      const modePills = document.querySelectorAll('.mode-pill');
+      const parallelToggle = document.getElementById('toggle-disable-parallel');
+      const tcBadge = document.getElementById('tc-badge');
+      const tcThinking = document.getElementById('tc-thinking');
+      const tcTitle = document.getElementById('tc-title');
+      const tcBehavior = document.getElementById('tc-behavior');
+      const tcUsecase = document.getElementById('tc-usecase');
+      const tcCode = document.getElementById('ts-tool-choice');
+
+      function renderToolChoice() {
+        const meta = TC_MODES[currentTcMode];
+        const disableParallel = parallelToggle && parallelToggle.checked;
+
+        modePills.forEach((p) => {
+          p.classList.toggle('is-active', p.getAttribute('data-mode') === currentTcMode);
+        });
+
+        tcBadge.textContent = meta.badge;
+        tcBadge.style.backgroundColor = meta.badgeColor;
+
+        if (meta.thinkingOk) {
+          tcThinking.textContent = '✓ Extended Thinking OK';
+          tcThinking.className = 'font-mono text-[11px] px-2 py-0.5 rounded-md bg-teal/12 text-teal font-semibold';
+        } else {
+          tcThinking.textContent = '× Incompatible w/ Extended Thinking';
+          tcThinking.className = 'font-mono text-[11px] px-2 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-semibold';
+        }
+
+        tcTitle.textContent = meta.title;
+        tcBehavior.textContent = meta.behavior;
+        tcUsecase.textContent = meta.usecase;
+
+        // Build clean syntax-highlighted TypeScript snippet
+        let toolChoiceLines = [];
+        if (currentTcMode === 'tool') {
+          toolChoiceLines.push(`    type: <span class="ts-str">"tool"</span>,`);
+          toolChoiceLines.push(`    name: <span class="ts-str">"extract_invoice"</span>,`);
+        } else {
+          toolChoiceLines.push(`    type: <span class="ts-str">"${currentTcMode}"</span>,`);
+        }
+
+        if (disableParallel && currentTcMode !== 'none') {
+          toolChoiceLines.push(`    disable_parallel_tool_use: <span class="ts-num">true</span>, <span class="ts-cmt">// Max 1 tool_use block this turn</span>`);
+        } else if (disableParallel && currentTcMode === 'none') {
+          toolChoiceLines.push(`    <span class="ts-cmt">// Note: disable_parallel_tool_use is not applicable when type is "none"</span>`);
+        }
+
+        const thinkingComment = meta.thinkingOk
+          ? `<span class="ts-cmt">// Compatible with extended thinking</span>`
+          : `<span class="ts-cmt">// ⚠️ Do NOT enable extended thinking with type: "${currentTcMode}"</span>`;
+
+        tcCode.innerHTML = [
+          `<span class="ts-kw">import</span> Anthropic <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/sdk"</span>;`,
+          ``,
+          `<span class="ts-kw">const</span> client = <span class="ts-kw">new</span> <span class="ts-type">Anthropic</span>();`,
+          ``,
+          thinkingComment,
+          `<span class="ts-kw">const</span> response = <span class="ts-kw">await</span> client.messages.<span class="ts-fn">create</span>({`,
+          `  model: <span class="ts-str">"claude-sonnet-4-5"</span>,`,
+          `  max_tokens: <span class="ts-num">1024</span>,`,
+          `  tools: [extractInvoiceTool, lookupOrderTool],`,
+          `  tool_choice: {`,
+          ...toolChoiceLines,
+          `  },`,
+          `  messages: [{ role: <span class="ts-str">"user"</span>, content: <span class="ts-str">"Extract totals from invoice #4421."</span> }],`,
+          `});`
+        ].join('\n');
+      }
+
+      modePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentTcMode = pill.getAttribute('data-mode');
+          renderToolChoice();
+        });
+      });
+      if (parallelToggle) {
+        parallelToggle.addEventListener('change', renderToolChoice);
+      }
+      renderToolChoice();
+
+      // -----------------------------------------------------------------------
+      // 3. Built-in Tools Category Filter Tabs (Section 4)
+      // -----------------------------------------------------------------------
+      const toolTabs = document.querySelectorAll('#builtin-tabs .tool-tab');
+      const builtinCards = document.querySelectorAll('#builtin-grid .builtin-card');
+
+      toolTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.getAttribute('data-cat');
+          toolTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+
+          builtinCards.forEach((card) => {
+            const cardCat = card.getAttribute('data-cat');
+            if (cat === 'all' || cardCat === cat) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. One-Click Copy Buttons (iframe-safe via document.execCommand)
+      // -----------------------------------------------------------------------
+      const copyButtons = document.querySelectorAll('.copy-btn');
+      copyButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const codeId = btn.getAttribute('data-copy');
+          const codeEl = document.getElementById(codeId);
+          if (!codeEl) return;
+
+          const textToCopy = codeEl.innerText || codeEl.textContent || '';
+          const textarea = document.createElement('textarea');
+          textarea.value = textToCopy;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          let copied = false;
+          try {
+            copied = document.execCommand('copy');
+          } catch (err) {
+            copied = false;
+          }
+          document.body.removeChild(textarea);
+
+          const originalLabel = btn.textContent;
+          btn.textContent = copied ? 'Copied ✓' : 'Select & Copy';
+          setTimeout(() => {
+            btn.textContent = originalLabel;
+          }, 1600);
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 5. Interactive 6-Point Mastery Checklist (localStorage persisted)
+      // -----------------------------------------------------------------------
+      const CHECKLIST_KEY = 'ccaf_sec5_checklist_v1';
+      const checkCards = document.querySelectorAll('#sec5-checklist-grid .check-card');
+      const progressText = document.getElementById('sec5-progress-text');
+      const progressBar = document.getElementById('sec5-progress-bar');
+
+      let completedChecks = new Set();
+
+      try {
+        const saved = localStorage.getItem(CHECKLIST_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => completedChecks.add(String(id)));
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+
+      function renderChecklist() {
+        checkCards.forEach((card) => {
+          const id = card.getAttribute('data-check');
+          const box = card.querySelector('.check-box');
+          const isDone = completedChecks.has(id);
+
+          if (isDone) {
+            card.classList.add('is-done');
+            if (box) {
+              box.style.backgroundColor = '#2A6F68';
+              box.style.borderColor = '#2A6F68';
+              box.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            }
+          } else {
+            card.classList.remove('is-done');
+            if (box) {
+              box.style.backgroundColor = '#FFFFFF';
+              box.style.borderColor = '#E6E0D4';
+              box.innerHTML = '';
+            }
+          }
+        });
+
+        const count = completedChecks.size;
+        const pct = Math.round((count / checkCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${checkCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      checkCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-check');
+          if (completedChecks.has(id)) {
+            completedChecks.delete(id);
+          } else {
+            completedChecks.add(id);
+          }
+          try {
+            localStorage.setItem(CHECKLIST_KEY, JSON.stringify(Array.from(completedChecks)));
+          } catch (e) {
+            // Ignore storage errors
+          }
+          renderChecklist();
+        });
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

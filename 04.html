@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 4: Hooks, Task Decomposition &amp; Sessions — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+            charcoal: '#1E1C1A',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and subtle dot grid background */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Interactive lifecycle pills & tabs */
+    .hook-pill,
+    .code-tab,
+    .workflow-row,
+    .stale-btn {
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .hook-pill.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+      box-shadow: 0 4px 12px rgba(25, 24, 22, 0.12);
+    }
+
+    .code-tab.is-active {
+      background-color: #1E1C1A;
+      color: #FAF8F5;
+      border-color: #1E1C1A;
+    }
+
+    .workflow-row.is-active {
+      background-color: #FAF8F5;
+      box-shadow: inset 3px 0 0 #D97757;
+    }
+
+    .stale-btn.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+      box-shadow: 0 6px 16px rgba(25, 24, 22, 0.1);
+    }
+    .stale-btn.is-active .stale-sub {
+      color: #D8D1C5;
+    }
+
+    /* Warm-charcoal TypeScript syntax highlighting tokens */
+    .ts-kw { color: #E28F6E; font-weight: 500; }      /* keywords: import, const, async, return */
+    .ts-type { color: #8AB4D0; }                      /* types: HookCallback, Record, string */
+    .ts-fn { color: #E6C37A; }                        /* function names */
+    .ts-str { color: #9FD1A8; }                       /* strings */
+    .ts-num { color: #D9A1D9; }                       /* numbers / booleans */
+    .ts-cmt { color: #8C857B; font-style: italic; }   /* comments */
+    .ts-prop { color: #EFEAE2; }                      /* properties */
+
+    /* Exam checklist completed state */
+    .check-card {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+    .check-card:hover {
+      transform: translateY(-1px);
+    }
+    .check-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .check-card.is-done .check-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 9.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.4rem !important;
+      }
+      .kpi-card,
+      .check-card {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      pre {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 4 · HOOKS, DECOMPOSITION &amp; SESSIONS
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            DOMAIN 1 (27% WEIGHT) · TASKS 1.5, 1.6, 1.7
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slateblue/10 text-slateblue border border-slateblue/25 font-mono text-xs font-semibold">
+            TypeScript · @anthropic-ai/claude-agent-sdk
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial glow -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-terracotta/7 blur-3xl"></div>
+
+        <div class="relative z-10">
+          <div class="max-w-4xl mb-6">
+            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+              Agent SDK Hooks, Task Decomposition &amp; <span class="text-terracotta italic font-medium">Session Management</span>
+            </h1>
+            <p class="text-base sm:text-lg text-inkmuted leading-relaxed">
+              Turning a probabilistic chatbot into a controllable, debuggable production system through <strong class="text-ink">deterministic lifecycle gates</strong>, <strong class="text-ink">right-sized task splitting</strong>, and <strong class="text-ink">disciplined session state</strong>.
+            </p>
+          </div>
+
+          <!-- Mental Model Callout Box: The Commercial Flight Control System -->
+          <div class="rounded-2xl bg-terracotta/7 border border-terracotta/25 p-5 sm:p-6 mb-7 flex flex-col md:flex-row items-start gap-4">
+            <div class="shrink-0 w-12 h-12 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+              <!-- Flight Control / Compass SVG -->
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta">Mental Model · Real-World Analogy</span>
+                <span class="text-warmborder">•</span>
+                <h2 class="font-serif text-lg sm:text-xl font-semibold text-ink">The Commercial Flight Control System</h2>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                <strong class="text-ink">Hooks</strong> are physical safety interlocks (landing gear literally cannot retract while weight-on-wheels is active — no matter what the pilot asks).
+                <strong class="text-ink">Decomposition</strong> is knowing when to follow a fixed pre-flight checklist (<strong class="text-ink">prompt chaining</strong>) vs. dynamically rerouting around an unpredicted storm cell (<strong class="text-ink">adaptive orchestrator-workers</strong>).
+                <strong class="text-ink">Sessions</strong> are the black-box flight recorder and simulator branches (<strong class="text-ink">forking</strong> to test alternate routes without corrupting the live flight).
+              </p>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="mb-7 border-t border-warmborder/80"></div>
+
+          <!-- 5 Bold KPI Stat Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- KPI 1: Interception -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Interception</span>
+                <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-ink mb-1">Pre / Post Hooks</div>
+              <p class="text-xs text-inkmuted leading-snug">Deterministic TS callbacks or shell gates; zero failure rate for P0 rules.</p>
+            </div>
+
+            <!-- KPI 2: Precedence -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Precedence</span>
+                <svg class="w-4 h-4 text-mutedred" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                </svg>
+              </div>
+              <div class="font-mono text-sm sm:text-base font-bold text-mutedred mb-1 leading-tight">deny &gt; defer &gt; ask &gt; allow</div>
+              <p class="text-xs text-inkmuted leading-snug">When multiple hooks fire, a single <span class="tech-badge">deny</span> always blocks execution.</p>
+            </div>
+
+            <!-- KPI 3: Decomposition -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Decomposition</span>
+                <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="6" y1="3" x2="6" y2="15"></line>
+                  <circle cx="18" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <path d="M18 9a9 9 0 0 1-9 9"></path>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-ink mb-1">Chain vs. Adaptive</div>
+              <p class="text-xs text-inkmuted leading-snug">Fixed predictable pipeline vs. runtime orchestrator-workers.</p>
+            </div>
+
+            <!-- KPI 4: Anti-Dilution -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Anti-Dilution</span>
+                <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+              </div>
+              <div class="font-serif text-2xl font-semibold text-ink mb-1">2-Pass PR Review</div>
+              <p class="text-xs text-inkmuted leading-snug">Forked per-file parallel passes + 1 cross-file synthesis pass.</p>
+            </div>
+
+            <!-- KPI 5: State Control -->
+            <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">State Control</span>
+                <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+              </div>
+              <div class="font-mono text-lg sm:text-xl font-bold text-plum mb-1">-c / -r / --fork</div>
+              <p class="text-xs text-inkmuted leading-snug">Resume, branch from baseline, or summarize &amp; restart fresh.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: DETERMINISTIC HOOKS REFERENCE (TASK 1.5)                   -->
+    <!-- ===================================================================== -->
+    <section id="hooks" class="mb-14 sm:mb-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Task 1.5 · Deterministic Control</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Deterministic Hooks Reference</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md no-print">
+          Click any lifecycle event pill below to inspect when it fires, its production use case, analogy, and SDK support notes.
+        </p>
+      </div>
+
+      <!-- Interactive Hook Lifecycle Explorer -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">INTERACTIVE HOOK LIFECYCLE EXPLORER</span>
+          <span class="text-xs font-mono text-teal bg-teal/10 px-2.5 py-1 rounded-lg">10 Core Lifecycle Events</span>
+        </div>
+
+        <!-- Clickable Event Pills -->
+        <div class="flex flex-wrap gap-2 mb-5" id="hook-pills-container" role="tablist" aria-label="Agent SDK Hook Lifecycle Events">
+          <button type="button" data-hook="SessionStart" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">SessionStart</button>
+          <button type="button" data-hook="UserPromptSubmit" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">UserPromptSubmit</button>
+          <button type="button" data-hook="PreToolUse" class="hook-pill is-active px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">PreToolUse</button>
+          <button type="button" data-hook="PostToolUse" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">PostToolUse</button>
+          <button type="button" data-hook="PostToolUseFailure" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">PostToolUseFailure</button>
+          <button type="button" data-hook="PostToolBatch" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">PostToolBatch</button>
+          <button type="button" data-hook="SubagentStartStop" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">SubagentStart / Stop</button>
+          <button type="button" data-hook="PrePostCompact" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">PreCompact / PostCompact</button>
+          <button type="button" data-hook="StopFailure" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">Stop / StopFailure</button>
+          <button type="button" data-hook="TaskCreatedCompleted" class="hook-pill px-3 py-1.5 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">TaskCreated / Completed</button>
+        </div>
+
+        <!-- Detail Inspector Card -->
+        <div class="rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span id="hook-badge" class="px-2.5 py-1 rounded-lg bg-terracotta text-white font-mono text-xs font-semibold">PreToolUse</span>
+              <h3 id="hook-title" class="font-serif text-xl font-semibold text-ink">Deterministic Gate Before Execution</h3>
+            </div>
+            <span id="hook-sdk-note" class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white border border-warmborder text-inkmuted">TS SDK &amp; Python SDK + settings.json</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <div class="rounded-xl bg-white border border-warmborder p-4">
+              <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-inksubtle mb-1">When It Fires</div>
+              <p id="hook-when" class="text-xs sm:text-sm text-ink leading-relaxed">
+                Immediately after Claude emits a <span class="tech-badge">tool_use</span> block and <em>before</em> the runtime executes the tool.
+              </p>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-4">
+              <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-teal mb-1">Typical Production Use</div>
+              <p id="hook-use" class="text-xs sm:text-sm text-ink leading-relaxed">
+                Block refunds &gt; $500, enforce customer verification, strip dangerous shell flags, or mutate arguments via <span class="tech-badge">updatedInput</span>.
+              </p>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-4">
+              <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-terracotta mb-1">Real-World Analogy</div>
+              <p id="hook-analogy" class="text-xs sm:text-sm text-ink leading-relaxed">
+                Airport TSA security checkpoint — inspects luggage before you ever board the plane, and tells you exactly what to remove.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Anatomy & Rules Strip (3 Compact Cards) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+        <!-- Card 1: Registration & Matchers -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta mb-2">
+            <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+            Registration &amp; Matchers
+          </div>
+          <h3 class="font-serif text-lg font-semibold text-ink mb-2">Where Hooks Live &amp; How They Match</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-inkmuted leading-relaxed">
+            <li><strong class="text-ink">2 Ways:</strong> Programmatic <span class="tech-badge">options.hooks</span> in TS SDK, or shell commands in <span class="tech-badge">.claude/settings.json</span>.</li>
+            <li><strong class="text-ink">Matchers:</strong> <span class="tech-badge">"*"</span> (all), <span class="tech-badge">"Edit|Write"</span> (pipe), <span class="tech-badge">"^mcp__memory__"</span> (JS regex).</li>
+            <li><strong class="text-ink">Crucial Rule:</strong> Matchers test <strong class="text-ink">tool name ONLY</strong> — always filter <span class="tech-badge">file_path</span> or arguments inside your handler.</li>
+          </ul>
+        </div>
+
+        <!-- Card 2: Shell Exit Codes & Precedence -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred mb-2">
+            <span class="w-2 h-2 rounded-full bg-mutedred"></span>
+            Exit Codes &amp; Precedence
+          </div>
+          <h3 class="font-serif text-lg font-semibold text-ink mb-2">Shell Contracts &amp; Tie-Breaking</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-inkmuted leading-relaxed">
+            <li><strong class="text-ink">Exit 0:</strong> Success — runtime parses JSON printed to <span class="tech-badge">stdout</span>.</li>
+            <li><strong class="text-ink">Exit 2:</strong> <strong class="text-mutedred">Blocking error</strong> — <span class="tech-badge">stderr</span> is fed back to Claude and blocks <span class="tech-badge">PreToolUse</span>.</li>
+            <li><strong class="text-ink">Other non-zero:</strong> Non-blocking warning.</li>
+            <li><strong class="text-ink">Precedence:</strong> <span class="tech-badge">deny &gt; defer &gt; ask &gt; allow</span>.</li>
+          </ul>
+        </div>
+
+        <!-- Card 3: Input & 2-Layer Output -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue mb-2">
+            <span class="w-2 h-2 rounded-full bg-slateblue"></span>
+            Input &amp; 2-Layer Output
+          </div>
+          <h3 class="font-serif text-lg font-semibold text-ink mb-2">What Goes In &amp; What Comes Out</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-inkmuted leading-relaxed">
+            <li><strong class="text-ink">Input:</strong> <span class="tech-badge">session_id</span>, <span class="tech-badge">cwd</span>, <span class="tech-badge">hook_event_name</span> (+ <span class="tech-badge">tool_name</span>, <span class="tech-badge">tool_input</span>, <span class="tech-badge">tool_response</span>).</li>
+            <li><strong class="text-ink">Top-Level Output:</strong> <span class="tech-badge">systemMessage</span>, <span class="tech-badge">continue</span>, <span class="tech-badge">additionalContext</span>.</li>
+            <li><strong class="text-ink"><span class="tech-badge">hookSpecificOutput</span>:</strong> <span class="tech-badge">permissionDecision</span>, <span class="tech-badge">permissionDecisionReason</span>, <span class="tech-badge">updatedInput</span>, <span class="tech-badge">updatedToolOutput</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Tabbed TypeScript Code Examples -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">TypeScript SDK Examples</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Production Hook Patterns in TypeScript</h3>
+          </div>
+
+          <!-- Tab Switcher -->
+          <div class="flex flex-wrap gap-2 no-print" role="tablist">
+            <button type="button" data-tab="post" class="code-tab is-active px-3.5 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">
+              1. PostToolUse: Normalize Timestamps
+            </button>
+            <button type="button" data-tab="pre" class="code-tab px-3.5 py-2 rounded-xl border border-warmborder bg-alabaster font-mono text-xs font-medium text-ink">
+              2. PreToolUse: Block Refunds &gt; $500
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: PostToolUse Normalize Timestamps -->
+        <div id="code-panel-post" class="space-y-4">
+          <div class="rounded-2xl bg-teal/8 border border-teal/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              <strong class="text-teal font-mono uppercase text-[11px] mr-1.5">Analogy · Airport Universal Clock Converter:</strong>
+              Heterogeneous MCP servers return Unix epoch seconds (<span class="tech-badge">1741785600</span>), millisecond integers (<span class="tech-badge">1741785600000</span>), and ISO strings. Normalize them in <span class="tech-badge">PostToolUse</span> via <span class="tech-badge">updatedToolOutput</span> <em>before</em> Claude ever sees raw bytes.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-charcoal text-alabaster border border-ink/20 overflow-hidden shadow-inner">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-terracotta/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amberwarm/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-teal/80"></span>
+                <span class="font-mono text-xs text-inksubtle ml-2">normalize-mcp-timestamps.ts</span>
+              </div>
+              <button type="button" data-copy="ts-post-hook" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px] transition-colors">
+                Copy TS
+              </button>
+            </div>
+            <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto"><code id="ts-post-hook"><span class="ts-kw">import</span> { query, <span class="ts-kw">type</span> <span class="ts-type">HookCallback</span> } <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/claude-agent-sdk"</span>;
+
+<span class="ts-cmt">// Recursively convert Unix seconds, ms integers, or date strings into ISO 8601</span>
+<span class="ts-kw">function</span> <span class="ts-fn">toIsoTimestamp</span>(value: <span class="ts-type">unknown</span>): <span class="ts-type">unknown</span> {
+  <span class="ts-kw">if</span> (<span class="ts-kw">typeof</span> value === <span class="ts-str">"number"</span>) {
+    <span class="ts-kw">if</span> (value &gt;= <span class="ts-num">1e9</span> &amp;&amp; value &lt; <span class="ts-num">1e11</span>) <span class="ts-kw">return</span> <span class="ts-kw">new</span> <span class="ts-type">Date</span>(value * <span class="ts-num">1000</span>).<span class="ts-fn">toISOString</span>(); <span class="ts-cmt">// epoch seconds</span>
+    <span class="ts-kw">if</span> (value &gt;= <span class="ts-num">1e12</span> &amp;&amp; value &lt; <span class="ts-num">1e14</span>) <span class="ts-kw">return</span> <span class="ts-kw">new</span> <span class="ts-type">Date</span>(value).<span class="ts-fn">toISOString</span>();        <span class="ts-cmt">// epoch ms</span>
+  }
+  <span class="ts-kw">if</span> (<span class="ts-kw">typeof</span> value === <span class="ts-str">"string"</span> &amp;&amp; <span class="ts-str">/^\d{4}-\d{2}-\d{2}/</span>.<span class="ts-fn">test</span>(value)) {
+    <span class="ts-kw">const</span> parsed = <span class="ts-type">Date</span>.<span class="ts-fn">parse</span>(value);
+    <span class="ts-kw">if</span> (!<span class="ts-type">Number</span>.<span class="ts-fn">isNaN</span>(parsed)) <span class="ts-kw">return</span> <span class="ts-kw">new</span> <span class="ts-type">Date</span>(parsed).<span class="ts-fn">toISOString</span>();
+  }
+  <span class="ts-kw">return</span> value;
+}
+
+<span class="ts-kw">const</span> <span class="ts-fn">normalizeTimestamps</span>: <span class="ts-type">HookCallback</span> = <span class="ts-kw">async</span> (input) =&gt; {
+  <span class="ts-kw">if</span> (input.hook_event_name !== <span class="ts-str">"PostToolUse"</span>) <span class="ts-kw">return</span> {};
+
+  <span class="ts-kw">const</span> raw = input.tool_response <span class="ts-kw">as</span> <span class="ts-type">Record</span>&lt;<span class="ts-type">string</span>, <span class="ts-type">unknown</span>&gt; | <span class="ts-type">undefined</span>;
+  <span class="ts-kw">if</span> (!raw || <span class="ts-kw">typeof</span> raw !== <span class="ts-str">"object"</span>) <span class="ts-kw">return</span> {};
+
+  <span class="ts-kw">const</span> normalized = <span class="ts-type">Object</span>.<span class="ts-fn">fromEntries</span>(
+    <span class="ts-type">Object</span>.<span class="ts-fn">entries</span>(raw).<span class="ts-fn">map</span>(([k, v]) =&gt; [
+      k,
+      <span class="ts-str">/(at|time|date|timestamp)$/i</span>.<span class="ts-fn">test</span>(k) ? <span class="ts-fn">toIsoTimestamp</span>(v) : v,
+    ])
+  );
+
+  <span class="ts-kw">return</span> {
+    hookSpecificOutput: {
+      hookEventName: <span class="ts-str">"PostToolUse"</span>,
+      updatedToolOutput: <span class="ts-type">JSON</span>.<span class="ts-fn">stringify</span>(normalized), <span class="ts-cmt">// Claude sees clean ISO 8601 only</span>
+    },
+  };
+};
+
+<span class="ts-kw">for await</span> (<span class="ts-kw">const</span> msg <span class="ts-kw">of</span> <span class="ts-fn">query</span>({
+  prompt: <span class="ts-str">"Compare order timestamps across billing and shipping MCP servers."</span>,
+  options: {
+    hooks: {
+      PostToolUse: [{ matcher: <span class="ts-str">"^mcp__"</span>, hooks: [normalizeTimestamps] }],
+    },
+  },
+})) {
+  <span class="ts-cmt">// stream agent output...</span>
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- TAB 2: PreToolUse Block Refunds > $500 -->
+        <div id="code-panel-pre" class="hidden space-y-4">
+          <div class="rounded-2xl bg-terracotta/8 border border-terracotta/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              <strong class="text-terracotta font-mono uppercase text-[11px] mr-1.5">Analogy · Bank Vault Dual-Key Interlock:</strong>
+              The <span class="tech-badge">permissionDecisionReason</span> is the magic ingredient — instead of a blunt error that causes Claude to retry endlessly, it tells Claude the <em>exact</em> policy threshold and the escalation tool to call next.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-charcoal text-alabaster border border-ink/20 overflow-hidden shadow-inner">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-terracotta/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amberwarm/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-teal/80"></span>
+                <span class="font-mono text-xs text-inksubtle ml-2">refund-guard-hook.ts</span>
+              </div>
+              <button type="button" data-copy="ts-pre-hook" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px] transition-colors">
+                Copy TS
+              </button>
+            </div>
+            <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto"><code id="ts-pre-hook"><span class="ts-kw">import</span> { query, <span class="ts-kw">type</span> <span class="ts-type">HookCallback</span> } <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/claude-agent-sdk"</span>;
+
+<span class="ts-kw">const</span> MAX_AUTO_REFUND_USD = <span class="ts-num">500</span>;
+
+<span class="ts-kw">const</span> <span class="ts-fn">refundGuard</span>: <span class="ts-type">HookCallback</span> = <span class="ts-kw">async</span> (input) =&gt; {
+  <span class="ts-kw">if</span> (input.hook_event_name !== <span class="ts-str">"PreToolUse"</span>) <span class="ts-kw">return</span> {};
+
+  <span class="ts-kw">const</span> toolInput = input.tool_input <span class="ts-kw">as</span> { amount?: <span class="ts-type">number</span>; order_id?: <span class="ts-type">string</span> };
+  <span class="ts-kw">const</span> amount = <span class="ts-type">Number</span>(toolInput?.amount ?? <span class="ts-num">0</span>);
+
+  <span class="ts-kw">if</span> (amount &gt; MAX_AUTO_REFUND_USD) {
+    <span class="ts-kw">return</span> {
+      hookSpecificOutput: {
+        hookEventName: <span class="ts-str">"PreToolUse"</span>,
+        permissionDecision: <span class="ts-str">"deny"</span>,
+        <span class="ts-cmt">// Instructive denial prevents retry loops and routes cleanly to escalation</span>
+        permissionDecisionReason:
+          <span class="ts-str">`Refund of $${amount} exceeds the $${MAX_AUTO_REFUND_USD} automated cap. `</span> +
+          <span class="ts-str">`Do not retry process_refund. Call mcp__support__create_escalation `</span> +
+          <span class="ts-str">`with order_id, amount, and root cause instead.`</span>,
+      },
+    };
+  }
+
+  <span class="ts-kw">return</span> {
+    hookSpecificOutput: {
+      hookEventName: <span class="ts-str">"PreToolUse"</span>,
+      permissionDecision: <span class="ts-str">"allow"</span>,
+    },
+  };
+};
+
+<span class="ts-kw">for await</span> (<span class="ts-kw">const</span> msg <span class="ts-kw">of</span> <span class="ts-fn">query</span>({
+  prompt: <span class="ts-str">"Issue a $740 refund for duplicate charge on order ORD-9821."</span>,
+  options: {
+    hooks: {
+      PreToolUse: [
+        { matcher: <span class="ts-str">"^mcp__billing__process_refund$"</span>, hooks: [refundGuard] },
+      ],
+    },
+  },
+})) {
+  <span class="ts-cmt">// stream agent output...</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hook vs. Prompt Decision Table -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Decision Matrix</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Hook vs. System Prompt</h3>
+          </div>
+          <div class="rounded-xl bg-terracotta/10 border border-terracotta/25 px-4 py-2 text-xs sm:text-sm font-medium text-ink">
+            <strong class="text-terracotta">Rule of Thumb:</strong> If violating it is a <strong class="text-ink">P0 incident</strong>, it goes in a hook.
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-warmborder">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-cream border-b border-warmborder font-mono text-[11px] uppercase text-inksubtle">
+                <th class="py-3 px-4">Requirement</th>
+                <th class="py-3 px-4">Concrete Example</th>
+                <th class="py-3 px-4 text-right">Mechanism</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder/70">
+              <tr>
+                <td class="py-3 px-4 font-medium text-ink">Hard regulatory rule</td>
+                <td class="py-3 px-4 text-inkmuted">"Never log SSNs or credit card numbers"</td>
+                <td class="py-3 px-4 text-right"><span class="px-2.5 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook (Pre/Post)</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-medium text-ink">Data shape contract</td>
+                <td class="py-3 px-4 text-inkmuted">"All timestamps must be ISO 8601 UTC"</td>
+                <td class="py-3 px-4 text-right"><span class="px-2.5 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook (PostToolUse)</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-medium text-ink">Audit trail</td>
+                <td class="py-3 px-4 text-inkmuted">"Record every tool call with session_id &amp; timestamp"</td>
+                <td class="py-3 px-4 text-right"><span class="px-2.5 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook (Pre/Post)</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-medium text-ink">Per-call quota / cost cap</td>
+                <td class="py-3 px-4 text-inkmuted">"Block refunds &gt; $500 or &gt; 20 API calls/run"</td>
+                <td class="py-3 px-4 text-right"><span class="px-2.5 py-0.5 rounded-md bg-teal/12 text-teal font-mono text-xs font-semibold">Hook (PreToolUse)</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-medium text-ink">Soft style preference</td>
+                <td class="py-3 px-4 text-inkmuted">"Prefer 2-space indentation and early returns"</td>
+                <td class="py-3 px-4 text-right"><span class="px-2.5 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-xs font-semibold">Prompt</span></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-medium text-ink">Persona / tone</td>
+                <td class="py-3 px-4 text-inkmuted">"Be concise, direct, and avoid emojis"</td>
+                <td class="py-3 px-4 text-right"><span class="px-2.5 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-xs font-semibold">Prompt</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: TASK DECOMPOSITION STRATEGIES (TASK 1.6)                   -->
+    <!-- ===================================================================== -->
+    <section id="decomposition" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Task 1.6 · Right-Sized Splitting</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Task Decomposition Strategies</h2>
+      </div>
+
+      <!-- Side-by-Side Comparison: Prompt Chaining vs. Adaptive Decomposition -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Left: Prompt Chaining -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-slateblue"></div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">Sequential · Predictable</span>
+            <span class="tech-badge">Fixed N-Step Pipeline</span>
+          </div>
+          <h3 class="font-serif text-2xl font-semibold text-ink mb-2">Prompt Chaining</h3>
+          <p class="text-sm text-inkmuted leading-relaxed mb-4">
+            Break a known workflow into fixed sequential LLM calls, trading a little latency for much higher per-step accuracy. Insert <strong class="text-ink">programmatic gates</strong> between steps to fail fast before wasting downstream tokens (e.g., <em>generate outline → check rubric gate → write full doc</em>).
+          </p>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4 text-xs text-inkmuted">
+            <strong class="text-slateblue font-mono uppercase text-[10px] block mb-1">Real-World Analogy · Automotive Assembly Line</strong>
+            Every chassis moves through stamping → welding → paint → QA inspection in an exact, repeatable order. If paint fails inspection, it never reaches final assembly.
+          </div>
+        </div>
+
+        <!-- Right: Dynamic Adaptive Decomposition -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Runtime Discovery · Dynamic</span>
+            <span class="tech-badge">Orchestrator-Workers</span>
+          </div>
+          <h3 class="font-serif text-2xl font-semibold text-ink mb-2">Dynamic Adaptive Decomposition</h3>
+          <p class="text-sm text-inkmuted leading-relaxed mb-4">
+            When subtasks <strong class="text-ink">cannot be known up front</strong>, a central orchestrator LLM inspects the input, discovers what work is needed at runtime, spawns workers via <span class="tech-badge">Task</span>/subagents (tracked by <span class="tech-badge">SubagentStart</span>/<span class="tech-badge">SubagentStop</span>), and synthesizes results.
+          </p>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4 text-xs text-inkmuted">
+            <strong class="text-terracotta font-mono uppercase text-[10px] block mb-1">Real-World Analogy · Hospital ER Triage &amp; Specialist Dispatch</strong>
+            You can't pre-script which specialists a patient needs before examining them. Triage diagnoses first, dispatches radiology or cardiology dynamically, and adjusts as lab results arrive.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Workflow Decision Matrix (7 Shapes) -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Interactive Pattern Selector</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">7 Workflow Shapes Decision Matrix</h3>
+          </div>
+          <span class="text-xs text-inkmuted no-print">Click any workflow row to highlight its exam trigger &amp; trade-off.</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-warmborder">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm" id="workflow-table">
+            <thead>
+              <tr class="bg-cream border-b border-warmborder font-mono text-[11px] uppercase text-inksubtle">
+                <th class="py-3 px-4">Workflow Shape</th>
+                <th class="py-3 px-4">When to Choose</th>
+                <th class="py-3 px-4">Concrete Real-World Example</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder/70">
+              <tr class="workflow-row is-active cursor-pointer" data-wf="0">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">1. Prompt Chaining</td>
+                <td class="py-3 px-4 text-inkmuted">Subtasks are fixed, sequential, and verifiable with intermediate gates.</td>
+                <td class="py-3 px-4 text-ink">Draft RFC outline → validate sections gate → write full spec → translate.</td>
+              </tr>
+              <tr class="workflow-row cursor-pointer" data-wf="1">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">2. Parallelization (Sectioning)</td>
+                <td class="py-3 px-4 text-inkmuted">Independent subtasks can run simultaneously to cut latency &amp; avoid dilution.</td>
+                <td class="py-3 px-4 text-ink">Per-file PR code review across 40 changed files using forked sessions.</td>
+              </tr>
+              <tr class="workflow-row cursor-pointer" data-wf="2">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">3. Parallelization (Voting)</td>
+                <td class="py-3 px-4 text-inkmuted">Same input evaluated from multiple angles or prompts for higher confidence.</td>
+                <td class="py-3 px-4 text-ink">3 independent prompts auditing a smart contract for security flaws.</td>
+              </tr>
+              <tr class="workflow-row cursor-pointer" data-wf="3">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">4. Routing</td>
+                <td class="py-3 px-4 text-inkmuted">Distinct input categories require specialized prompts, tools, or model tiers.</td>
+                <td class="py-3 px-4 text-ink">Support classifier dispatching billing vs. tech-bug vs. refund tickets.</td>
+              </tr>
+              <tr class="workflow-row cursor-pointer" data-wf="4">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">5. Orchestrator-Workers (Adaptive)</td>
+                <td class="py-3 px-4 text-inkmuted">Subtasks can't be predicted up front; must be discovered at runtime.</td>
+                <td class="py-3 px-4 text-ink">"Add tests to a legacy codebase" — map, discover hidden deps, re-queue.</td>
+              </tr>
+              <tr class="workflow-row cursor-pointer" data-wf="5">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">6. Evaluator-Optimizer</td>
+                <td class="py-3 px-4 text-inkmuted">Clear rubric exists and iterative critique demonstrably improves output.</td>
+                <td class="py-3 px-4 text-ink">SQL query generator + EXPLAIN plan critic iterating until latency &lt; 50ms.</td>
+              </tr>
+              <tr class="workflow-row cursor-pointer" data-wf="6">
+                <td class="py-3 px-4 font-semibold text-ink whitespace-nowrap">7. Full Agent Loop</td>
+                <td class="py-3 px-4 text-inkmuted">Open-ended problem requiring autonomous multi-turn environment feedback.</td>
+                <td class="py-3 px-4 text-ink">Debugging a flaky CI test failure by reading logs, editing code, and re-running.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Worked Real-World TypeScript Example: 40-File PR Code Review -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Worked TypeScript Example · Avoiding Attention Dilution</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">40-File PR Code Review (2-Pass Architecture)</h3>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-mutedred/8 border border-mutedred/25 text-xs text-ink">
+            <strong class="text-mutedred font-mono">Why not 1 prompt?</strong> Stuffing 40 files causes skimming &amp; silent missed bugs.
+          </span>
+        </div>
+
+        <!-- 2-Phase Visual Pipeline Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="font-mono text-[11px] font-bold text-slateblue mb-1">PHASE 1 · PARALLEL FORKED PER-FILE PASSES</div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Fork from a shared <span class="tech-badge">baselineSid</span> (<span class="tech-badge">forkSession: true</span>) with <span class="tech-badge">Promise.all</span> so each file gets full, undiluted attention with read-only tools (<span class="tech-badge">Read</span>, <span class="tech-badge">Grep</span>) and <span class="tech-badge">maxTurns: 8</span>.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="font-mono text-[11px] font-bold text-teal mb-1">PHASE 2 · CROSS-FILE INTEGRATION SYNTHESIS</div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Resume <span class="tech-badge">baselineSid</span> once with all aggregated per-file JSON findings to catch <strong class="text-ink">API contract drift, type mismatches, and missing call-site updates</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- TypeScript Code Block -->
+        <div class="rounded-2xl bg-charcoal text-alabaster border border-ink/20 overflow-hidden shadow-inner mb-6">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-terracotta/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amberwarm/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-teal/80"></span>
+              <span class="font-mono text-xs text-inksubtle ml-2">two-pass-pr-review.ts</span>
+            </div>
+            <button type="button" data-copy="ts-pr-review" class="copy-btn no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-alabaster font-mono text-[11px] transition-colors">
+              Copy TS
+            </button>
+          </div>
+          <pre class="p-4 sm:p-5 font-mono text-xs leading-relaxed overflow-x-auto"><code id="ts-pr-review"><span class="ts-kw">import</span> { query } <span class="ts-kw">from</span> <span class="ts-str">"@anthropic-ai/claude-agent-sdk"</span>;
+
+<span class="ts-kw">async function</span> <span class="ts-fn">collectResult</span>(stream: <span class="ts-type">AsyncIterable</span>&lt;<span class="ts-type">any</span>&gt;): <span class="ts-type">Promise</span>&lt;<span class="ts-type">string</span>&gt; {
+  <span class="ts-kw">let</span> finalText = <span class="ts-str">""</span>;
+  <span class="ts-kw">for await</span> (<span class="ts-kw">const</span> msg <span class="ts-kw">of</span> stream) {
+    <span class="ts-kw">if</span> (msg.type === <span class="ts-str">"result"</span> &amp;&amp; <span class="ts-kw">typeof</span> msg.result === <span class="ts-str">"string"</span>) {
+      finalText = msg.result;
+    }
+  }
+  <span class="ts-kw">return</span> finalText;
+}
+
+<span class="ts-cmt">// Phase 1: Isolated, forked review for a single changed file (zero attention dilution)</span>
+<span class="ts-kw">async function</span> <span class="ts-fn">reviewFile</span>(path: <span class="ts-type">string</span>, baselineSid: <span class="ts-type">string</span>): <span class="ts-type">Promise</span>&lt;<span class="ts-type">string</span>&gt; {
+  <span class="ts-kw">return</span> <span class="ts-fn">collectResult</span>(
+    <span class="ts-fn">query</span>({
+      prompt: <span class="ts-str">`Review ${path} for bugs, edge cases, and exported contract changes. Return compact JSON.`</span>,
+      options: {
+        resume: baselineSid,
+        forkSession: <span class="ts-num">true</span>,               <span class="ts-cmt">// Branch without mutating baseline or re-paying CLAUDE.md</span>
+        allowedTools: [<span class="ts-str">"Read"</span>, <span class="ts-str">"Grep"</span>], <span class="ts-cmt">// Strictly read-only per-file workers</span>
+        maxTurns: <span class="ts-num">8</span>,
+      },
+    })
+  );
+}
+
+<span class="ts-kw">export async function</span> <span class="ts-fn">reviewPullRequest</span>(changedFiles: <span class="ts-type">string</span>[], baselineSid: <span class="ts-type">string</span>) {
+  <span class="ts-cmt">// Run all per-file reviews in parallel</span>
+  <span class="ts-kw">const</span> perFileFindings = <span class="ts-kw">await</span> <span class="ts-type">Promise</span>.<span class="ts-fn">all</span>(
+    changedFiles.<span class="ts-fn">map</span>((path) =&gt; <span class="ts-fn">reviewFile</span>(path, baselineSid))
+  );
+
+  <span class="ts-cmt">// Phase 2: Single cross-file integration pass on the original baseline</span>
+  <span class="ts-kw">return</span> <span class="ts-fn">collectResult</span>(
+    <span class="ts-fn">query</span>({
+      prompt: [
+        <span class="ts-str">"Synthesize these per-file JSON findings. Flag cross-file API contract drift,"</span>,
+        <span class="ts-str">"type mismatches, and missing call-site updates:"</span>,
+        <span class="ts-type">JSON</span>.<span class="ts-fn">stringify</span>(perFileFindings),
+      ].<span class="ts-fn">join</span>(<span class="ts-str">"\n"</span>),
+      options: {
+        resume: baselineSid,
+        allowedTools: [<span class="ts-str">"Read"</span>, <span class="ts-str">"Grep"</span>],
+      },
+    })
+  );
+}</code></pre>
+        </div>
+
+        <!-- Contrasting Callout: Open-Ended Adaptive Variant -->
+        <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/35 p-5 flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-amberwarm text-white flex items-center justify-center shrink-0 font-bold text-sm font-mono">VS</div>
+          <div>
+            <div class="font-mono text-xs font-semibold uppercase tracking-wider text-ink">Contrast: Open-Ended Adaptive Variant</div>
+            <h4 class="font-serif text-lg font-semibold text-ink mt-0.5 mb-1">"Add tests to a legacy codebase" → Orchestrator-Workers (NOT Chaining)</h4>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Unlike a 40-file PR where the file list is known up front, testing a legacy repo requires the agent to <strong class="text-ink">map structure → find untested modules → prioritize backlog → discover a hidden DB/auth dependency at runtime → re-queue prerequisite fixtures</strong>. Never force runtime discovery into a rigid prompt chain.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: SESSION STATE, RESUMPTION & FORKING (TASK 1.7)             -->
+    <!-- ===================================================================== -->
+    <section id="sessions" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Task 1.7 · Continuity &amp; Hygiene</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Session State, Resumption &amp; Forking</h2>
+      </div>
+
+      <!-- Quick-Reference Comparison Table + #1 Debugging Trap -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <!-- Table (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slateblue">CLI &amp; TypeScript SDK Reference</span>
+          <h3 class="font-serif text-xl font-semibold text-ink mt-0.5 mb-4">Session Controls at a Glance</h3>
+
+          <div class="overflow-x-auto rounded-2xl border border-warmborder">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-cream border-b border-warmborder font-mono text-[11px] uppercase text-inksubtle">
+                  <th class="py-2.5 px-3.5">Action</th>
+                  <th class="py-2.5 px-3.5">CLI Command</th>
+                  <th class="py-2.5 px-3.5">TypeScript SDK</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-warmborder/70">
+                <tr>
+                  <td class="py-2.5 px-3.5 font-medium text-ink">Most recent in cwd</td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">claude -c</span></td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">continue: true</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-medium text-ink">Specific session</td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">claude -r "auth-refactor"</span></td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">resume: "&lt;id&gt;"</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-medium text-ink">Branch from session</td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">claude -r "&lt;id&gt;" --fork-session</span></td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">resume, forkSession: true</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-medium text-ink">Fresh conversation</td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">claude</span></td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">query({ prompt })</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3.5 font-medium text-ink">One-shot (no disk write)</td>
+                  <td class="py-2.5 px-3.5 text-inksubtle font-mono text-xs">— (TS SDK only)</td>
+                  <td class="py-2.5 px-3.5"><span class="tech-badge">persistSession: false</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- #1 Debugging Trap Card (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-mutedred"></div>
+          <div>
+            <div class="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-mutedred mb-2">
+              <span class="w-2 h-2 rounded-full bg-mutedred"></span>
+              #1 Debugging Trap
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Sessions Are Scoped by CWD Slug</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-4">
+              Claude stores transcripts on disk using the working directory path with all non-alphanumeric characters replaced by <span class="tech-badge">-</span>:
+            </p>
+            <div class="rounded-xl bg-charcoal text-alabaster p-3 font-mono text-[11px] leading-relaxed overflow-x-auto mb-4">
+              ~/.claude/projects/<span class="text-amberwarm">&lt;cwd-slug&gt;</span>/<span class="text-emerald-300">&lt;session-id&gt;</span>.jsonl
+            </div>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              <strong class="text-ink">Why <span class="tech-badge">--resume</span> fails silently:</strong> If you start a session in <span class="tech-badge">/repo</span> and later run <span class="tech-badge">claude -r</span> from <span class="tech-badge">/repo/packages/api</span>, the slug differs and Claude cannot find the session file!
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-warmborder/70 text-xs font-mono text-inksubtle">
+            Always verify <span class="tech-badge">cwd</span> matches the original session directory.
+          </div>
+        </div>
+      </div>
+
+      <!-- forkSession: true Visual Diagram & Use Cases -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-6">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-plum text-white font-mono text-[10px] font-semibold uppercase">Analogy · Git Branching for Agent Memory</span>
+              <span class="tech-badge">forkSession: true</span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink mb-2">Branch Without Re-Paying Baseline Tokens</h3>
+            <p class="text-sm text-inkmuted leading-relaxed mb-4">
+              Forking clones a session from a shared checkpoint so the original baseline remains completely untouched and you avoid re-loading <span class="tech-badge">CLAUDE.md</span>, repo structure, or PR diffs for every branch.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono font-semibold text-plum mb-0.5">Use Case 1 · A/B DB Tuning</div>
+                <p class="text-inkmuted">Fork after profiling to compare a SQL CTE rewrite vs. a new composite index cleanly.</p>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono font-semibold text-teal mb-0.5">Use Case 2 · Parallel PR Review</div>
+                <p class="text-inkmuted">Fork N read-only file reviewers from one shared PR context baseline.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Git-Branch Diagram -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-5">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-inksubtle mb-3">SESSION LINEAGE DIAGRAM</div>
+            <div class="rounded-xl bg-white border-2 border-ink p-3 mb-3 flex items-center justify-between">
+              <div>
+                <div class="font-mono text-xs font-bold text-ink">baselineSid (Preserved Untouched)</div>
+                <div class="text-xs text-inkmuted">CLAUDE.md loaded · Profiling / PR diff read</div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-cream font-mono text-[10px] text-ink">MAIN</span>
+            </div>
+            <div class="pl-5 border-l-2 border-plum/50 space-y-3">
+              <div class="rounded-xl bg-white border border-plum/40 p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-xs font-semibold text-plum">↳ Fork A · SQL Rewrite</div>
+                  <div class="text-[11px] text-inkmuted"><span class="tech-badge">forkSession: true</span> · Isolated edits &amp; benchmark</div>
+                </div>
+                <span class="font-mono text-[10px] text-plum">Branch 1</span>
+              </div>
+              <div class="rounded-xl bg-white border border-teal/40 p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-mono text-xs font-semibold text-teal">↳ Fork B · Composite Index</div>
+                  <div class="text-[11px] text-inkmuted"><span class="tech-badge">forkSession: true</span> · Isolated migration &amp; benchmark</div>
+                </div>
+                <span class="font-mono text-[10px] text-teal">Branch 2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Stale-Context Decision Tree -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Interactive Decision Tree</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Resume, Fork, Inform, or Restart Fresh?</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-inkmuted no-print">Pick a production scenario to get the CCA-F architect's verdict.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Left: 4 Scenario Buttons (6 cols) -->
+          <div class="lg:col-span-6 grid grid-cols-1 gap-2.5" id="stale-scenarios">
+            <button type="button" data-stale="disk" class="stale-btn is-active text-left rounded-2xl border border-warmborder bg-alabaster p-4">
+              <div class="font-semibold text-sm">1. Files changed on disk since last Read</div>
+              <div class="stale-sub text-xs text-inkmuted mt-0.5">A teammate merged a PR or you manually edited files outside Claude.</div>
+            </button>
+            <button type="button" data-stale="messy" class="stale-btn text-left rounded-2xl border border-warmborder bg-alabaster p-4">
+              <div class="font-semibold text-sm">2. Long messy session with dead-end tool outputs</div>
+              <div class="stale-sub text-xs text-inkmuted mt-0.5">Context window is cluttered with failed builds, stack traces, and abandoned ideas.</div>
+            </button>
+            <button type="button" data-stale="clean" class="stale-btn text-left rounded-2xl border border-warmborder bg-alabaster p-4">
+              <div class="font-semibold text-sm">3. Same cwd, clean state, continuing work</div>
+              <div class="stale-sub text-xs text-inkmuted mt-0.5">Picking up right where you paused 20 minutes ago on the same feature.</div>
+            </button>
+            <button type="button" data-stale="branch" class="stale-btn text-left rounded-2xl border border-warmborder bg-alabaster p-4">
+              <div class="font-semibold text-sm">4. Exploring two competing fixes from a baseline</div>
+              <div class="stale-sub text-xs text-inkmuted mt-0.5">Both approaches share the same expensive context discovery phase.</div>
+            </button>
+          </div>
+
+          <!-- Right: Architect's Verdict Panel (6 cols) -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle">Architect's Verdict</span>
+                <span id="stale-badge" class="px-2.5 py-1 rounded-lg bg-amberwarm text-white font-mono text-xs font-semibold">INFORM AGENT OF CHANGES</span>
+              </div>
+              <h4 id="stale-title" class="font-serif text-2xl font-semibold text-ink mb-2">Resume &amp; Explicitly List Modified Files</h4>
+              <p id="stale-reason" class="text-sm text-inkmuted leading-relaxed mb-4">
+                Resumed sessions still hold old <span class="tech-badge">Read</span> tool results in their transcript. Claude will reason from stale file contents unless you explicitly tell it which files changed on disk and ask it to re-read them (or start fresh if the delta is large).
+              </p>
+            </div>
+            <div class="rounded-xl bg-white border border-warmborder p-3.5">
+              <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-teal mb-1">Recommended Command / SDK Option</div>
+              <div id="stale-cmd" class="font-mono text-xs text-ink">claude -r "&lt;id&gt;" → "Note: auth.ts and routes.ts changed on disk; re-read before editing."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: EXAM PASS CRITERIA & INTERACTIVE MASTERY CHECKLIST         -->
+    <!-- ===================================================================== -->
+    <section id="checklist" class="mb-14 sm:mb-16">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Verification &amp; Mastery</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Exam Pass Criteria &amp; Interactive Mastery Checklist</h2>
+      </div>
+
+      <!-- Pass Criterion Banner -->
+      <div class="rounded-3xl bg-ink text-alabaster p-6 sm:p-7 mb-6 shadow-editorial flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-terracotta">CCA-F Pass Criterion · Diagnostic Reflex</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold mt-1">
+            Look at any production workflow and instantly call:
+          </h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-xs text-amberwarm">"Hook problem, not prompt"</span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-xs text-emerald-300">"Chaining, not adaptive"</span>
+          <span class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-xs text-sky-300">"Stale session — summarize &amp; restart"</span>
+        </div>
+      </div>
+
+      <!-- 6-Point Interactive Mastery Checklist -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Self-Check · Section 4 Mastery</span>
+            <h3 class="font-serif text-2xl font-semibold text-ink mt-0.5">6-Point Mastery Checklist</h3>
+          </div>
+
+          <!-- Progress Pill -->
+          <div class="no-print flex items-center gap-3 bg-alabaster border border-warmborder rounded-2xl px-4 py-2">
+            <div class="text-xs font-mono text-inkmuted">
+              Mastered: <strong id="sec4-progress-text" class="text-teal">0 / 6</strong>
+            </div>
+            <div class="w-28 h-2 rounded-full bg-cream overflow-hidden">
+              <div id="sec4-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="sec4-checklist-grid">
+          <div data-check="1" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">1. P0 Gate vs. Prompt Judgment</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I enforce financial, security, and compliance rules with <span class="tech-badge">PreToolUse</span> + an instructive <span class="tech-badge">permissionDecisionReason</span>, reserving prompts for style/tone.</p>
+            </div>
+          </div>
+
+          <div data-check="2" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">2. PostToolUse Data Normalization</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I use <span class="tech-badge">updatedToolOutput</span> in <span class="tech-badge">PostToolUse</span> to normalize heterogeneous MCP formats (e.g., epoch seconds/ms → ISO 8601) before Claude sees raw bytes.</p>
+            </div>
+          </div>
+
+          <div data-check="3" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">3. Matchers, Precedence &amp; Exit Codes</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I know matchers test tool name only, precedence is <span class="tech-badge">deny &gt; defer &gt; ask &gt; allow</span>, and shell exit code <span class="tech-badge">2</span> blocks with <span class="tech-badge">stderr</span>.</p>
+            </div>
+          </div>
+
+          <div data-check="4" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">4. Chaining vs. Adaptive Decomposition</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I choose prompt chaining + gates for fixed sequential steps, and orchestrator-workers when subtasks must be discovered at runtime.</p>
+            </div>
+          </div>
+
+          <div data-check="5" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">5. 2-Pass Code Review Pattern</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I prevent attention dilution with parallel <span class="tech-badge">forkSession: true</span> + <span class="tech-badge">Promise.all</span> per-file reviews followed by a single cross-file synthesis pass.</p>
+            </div>
+          </div>
+
+          <div data-check="6" class="check-card cursor-pointer rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+            <span class="check-box no-print mt-0.5 w-5 h-5 rounded-md border border-warmborder bg-white flex items-center justify-center text-white shrink-0 transition-colors" aria-hidden="true"></span>
+            <div>
+              <h4 class="check-title font-semibold text-sm text-ink mb-1">6. CWD Slug &amp; Stale-Context Hygiene</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">I know sessions live under <span class="tech-badge">&lt;cwd-slug&gt;</span> and when to resume (<span class="tech-badge">-r</span>), fork (<span class="tech-badge">--fork-session</span>), inform of disk changes, or summarize &amp; restart fresh.</p>
+            </div>
+          </div>
+        </div>
+        <p class="no-print text-xs text-inksubtle mt-3 text-right">Tip: Click any checklist card to save your Section 4 study progress locally.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/04-hooks-decomposition-sessions/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/04-hooks-decomposition-sessions/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 4 · Editorial Infographic (TypeScript Edition)
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: HOOK EXPLORER, CODE TABS, COPY, VERDICT & CHECKLIST -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Interactive Hook Lifecycle Explorer
+      // -----------------------------------------------------------------------
+      const HOOK_EVENTS = {
+        SessionStart: {
+          badge: 'SessionStart',
+          color: '#3D5A80',
+          title: 'Session Bootstrap & Environment Injection',
+          sdkNote: 'TS SDK callback · Python uses .claude/settings.json shell hook',
+          when: 'Once when a new or resumed Claude session initializes before the first user turn.',
+          use: 'Inject live git branch, environment metadata, or tenant policy via additionalContext, and open audit log streams.',
+          analogy: 'Pilot pre-flight briefing: loading weather, runway status, and flight plan before engines start.'
+        },
+        UserPromptSubmit: {
+          badge: 'UserPromptSubmit',
+          color: '#3D5A80',
+          title: 'Pre-Inference Prompt Inspection',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'Right after the user submits a prompt, before it is sent to the Claude model.',
+          use: 'Redact PII/secrets from user input, attach dynamic RAG snippets, or reject out-of-policy prompts early.',
+          analogy: 'Mailroom X-ray scanner checking incoming letters before they reach the executive desk.'
+        },
+        PreToolUse: {
+          badge: 'PreToolUse',
+          color: '#D97757',
+          title: 'Deterministic Gate Before Execution',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'Immediately after Claude emits a tool_use block and before the runtime executes the tool.',
+          use: 'Block refunds > $500, enforce customer verification, block destructive shell commands, or rewrite inputs via updatedInput.',
+          analogy: 'Airport TSA security checkpoint — inspects luggage before boarding and tells you exactly what to fix.'
+        },
+        PostToolUse: {
+          badge: 'PostToolUse',
+          color: '#2A6F68',
+          title: 'Response Sanitization & Normalization',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'Immediately after a tool succeeds and before its raw output is appended to Claude’s context.',
+          use: 'Normalize heterogeneous MCP timestamps to ISO 8601, scrub secrets/SSNs, or trim huge payloads via updatedToolOutput.',
+          analogy: 'Airport universal clock converter translating every airline’s local time into one UTC display.'
+        },
+        PostToolUseFailure: {
+          badge: 'PostToolUseFailure',
+          color: '#B5534C',
+          title: 'Structured Failure Recovery',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'Whenever a tool call throws an exception or returns an execution error.',
+          use: 'Log structured telemetry, classify retryable vs. fatal errors, and inject actionable recovery hints for Claude.',
+          analogy: 'Cockpit fault annunciation panel telling the crew whether to reset a breaker or divert.'
+        },
+        PostToolBatch: {
+          badge: 'PostToolBatch',
+          color: '#2A6F68',
+          title: 'Batch-Level Aggregation Gate',
+          sdkNote: 'TS SDK & settings.json',
+          when: 'After all parallel tool calls emitted in a single assistant turn have completed.',
+          use: 'Summarize batch metrics, enforce cross-call invariants, or append a unified state snapshot once per turn.',
+          analogy: 'Customs officer stamping a group manifest once every passenger in the tour bus clears inspection.'
+        },
+        SubagentStartStop: {
+          badge: 'SubagentStart / Stop',
+          color: '#7A4E7A',
+          title: 'Subagent Lifecycle Telemetry',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'When the coordinator spawns a worker subagent (Start) and when that subagent finishes (Stop).',
+          use: 'Track token budgets, enforce concurrency limits, and log causal parent→child traces in adaptive orchestrator-workers.',
+          analogy: 'Air traffic control logging every dispatched rescue helicopter’s takeoff and landing.'
+        },
+        PrePostCompact: {
+          badge: 'PreCompact / PostCompact',
+          color: '#D49A3A',
+          title: 'Context Compaction Guardrails',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'Right before (PreCompact) and right after (PostCompact) the SDK compresses a long conversation window.',
+          use: 'Snapshot critical state/plan invariants to disk before compaction and re-inject must-keep facts immediately afterward.',
+          analogy: 'Backing up the ship’s navigation coordinates before archiving old logbooks.'
+        },
+        StopFailure: {
+          badge: 'Stop / StopFailure',
+          color: '#B5534C',
+          title: 'Completion Verification & Run Guard',
+          sdkNote: 'TS SDK & Python SDK + settings.json',
+          when: 'When the agent attempts to finish its turn (Stop) or terminates abnormally due to an error/limit (StopFailure).',
+          use: 'Verify tests pass before allowing completion (or force another turn), and alert on-call when a run aborts unexpectedly.',
+          analogy: 'Final tower sign-off: the plane cannot park at the gate until the shutdown checklist is verified.'
+        },
+        TaskCreatedCompleted: {
+          badge: 'TaskCreated / Completed',
+          color: '#3D5A80',
+          title: 'Task Graph Observability',
+          sdkNote: 'TS SDK & settings.json',
+          when: 'Whenever a tracked work item/task is created or marked completed during decomposed multi-step execution.',
+          use: 'Sync agent task progress to Jira/Linear, drive UI progress bars, and verify no subtask was silently dropped.',
+          analogy: 'Warehouse barcode scanner pinging the dispatch board as each pallet is picked and packed.'
+        }
+      };
+
+      const hookPills = document.querySelectorAll('.hook-pill');
+      const hookBadge = document.getElementById('hook-badge');
+      const hookTitle = document.getElementById('hook-title');
+      const hookSdkNote = document.getElementById('hook-sdk-note');
+      const hookWhen = document.getElementById('hook-when');
+      const hookUse = document.getElementById('hook-use');
+      const hookAnalogy = document.getElementById('hook-analogy');
+
+      function selectHook(key) {
+        const meta = HOOK_EVENTS[key];
+        if (!meta) return;
+
+        hookPills.forEach((pill) => {
+          pill.classList.toggle('is-active', pill.getAttribute('data-hook') === key);
+        });
+
+        if (hookBadge) {
+          hookBadge.textContent = meta.badge;
+          hookBadge.style.backgroundColor = meta.color;
+        }
+        if (hookTitle) hookTitle.textContent = meta.title;
+        if (hookSdkNote) hookSdkNote.textContent = meta.sdkNote;
+        if (hookWhen) hookWhen.textContent = meta.when;
+        if (hookUse) hookUse.textContent = meta.use;
+        if (hookAnalogy) hookAnalogy.textContent = meta.analogy;
+      }
+
+      hookPills.forEach((pill) => {
+        pill.addEventListener('click', () => selectHook(pill.getAttribute('data-hook')));
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive TypeScript Code Tabs (Section 2)
+      // -----------------------------------------------------------------------
+      const codeTabs = document.querySelectorAll('.code-tab');
+      const panelPost = document.getElementById('code-panel-post');
+      const panelPre = document.getElementById('code-panel-pre');
+
+      codeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          codeTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+          if (target === 'post') {
+            panelPost.classList.remove('hidden');
+            panelPre.classList.add('hidden');
+          } else {
+            panelPost.classList.add('hidden');
+            panelPre.classList.remove('hidden');
+          }
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. One-Click Copy Buttons (iframe-safe via document.execCommand)
+      // -----------------------------------------------------------------------
+      const copyButtons = document.querySelectorAll('.copy-btn');
+      copyButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const codeId = btn.getAttribute('data-copy');
+          const codeEl = document.getElementById(codeId);
+          if (!codeEl) return;
+
+          const textToCopy = codeEl.innerText || codeEl.textContent || '';
+          const textarea = document.createElement('textarea');
+          textarea.value = textToCopy;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          let copied = false;
+          try {
+            copied = document.execCommand('copy');
+          } catch (err) {
+            copied = false;
+          }
+          document.body.removeChild(textarea);
+
+          const originalLabel = btn.textContent;
+          btn.textContent = copied ? 'Copied ✓' : 'Select & Copy';
+          setTimeout(() => {
+            btn.textContent = originalLabel;
+          }, 1600);
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. Interactive Workflow Matrix Row Highlighting (Section 3)
+      // -----------------------------------------------------------------------
+      const workflowRows = document.querySelectorAll('.workflow-row');
+      workflowRows.forEach((row) => {
+        row.addEventListener('click', () => {
+          workflowRows.forEach((r) => r.classList.remove('is-active'));
+          row.classList.add('is-active');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 5. Interactive Stale-Context Decision Tree (Section 4)
+      // -----------------------------------------------------------------------
+      const STALE_VERDICTS = {
+        disk: {
+          badge: 'INFORM AGENT OF CHANGES',
+          color: '#D49A3A',
+          title: 'Resume & Explicitly List Modified Files',
+          reason: 'Resumed sessions still hold old Read tool outputs in their transcript. Claude will reason from stale file contents unless you explicitly tell it which files changed on disk and ask it to re-read them (or start fresh if the delta is huge).',
+          cmd: 'claude -r "<id>" → "Note: auth.ts and routes.ts changed on disk; re-read before editing."'
+        },
+        messy: {
+          badge: 'SUMMARIZE & RESTART FRESH',
+          color: '#B5534C',
+          title: 'Extract a Clean Summary & Start a New Session',
+          reason: 'Dead-end stack traces, failed builds, and abandoned approaches poison attention and waste input tokens on every future turn. Ask Claude for a concise handoff summary (decisions made + open TODOs), then paste it into a brand-new session.',
+          cmd: 'New query({ prompt: "Continuing from summary: <decisions + file paths + next step>" })'
+        },
+        clean: {
+          badge: 'RESUME SESSION (-r / -c)',
+          color: '#2A6F68',
+          title: 'Resume Directly in the Same CWD',
+          reason: 'When the working directory matches and files on disk are unchanged, resuming preserves all verified reasoning and avoids re-paying discovery tokens. Always double-check your cwd slug matches the original session.',
+          cmd: 'CLI: claude -c  |  TS SDK: query({ prompt, options: { resume: sessionId } })'
+        },
+        branch: {
+          badge: 'FORK SESSION (forkSession: true)',
+          color: '#7A4E7A',
+          title: 'Fork Competing Branches from One Shared Baseline',
+          reason: 'Forking clones the baseline checkpoint so you can test Approach A vs. Approach B independently without mutating the original session or re-paying tokens to reload CLAUDE.md and profiling context.',
+          cmd: 'CLI: claude -r "<id>" --fork-session  |  TS SDK: { resume: baseId, forkSession: true }'
+        }
+      };
+
+      const staleButtons = document.querySelectorAll('.stale-btn');
+      const staleBadge = document.getElementById('stale-badge');
+      const staleTitle = document.getElementById('stale-title');
+      const staleReason = document.getElementById('stale-reason');
+      const staleCmd = document.getElementById('stale-cmd');
+
+      function selectStaleScenario(key) {
+        const meta = STALE_VERDICTS[key];
+        if (!meta) return;
+
+        staleButtons.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-stale') === key);
+        });
+
+        if (staleBadge) {
+          staleBadge.textContent = meta.badge;
+          staleBadge.style.backgroundColor = meta.color;
+        }
+        if (staleTitle) staleTitle.textContent = meta.title;
+        if (staleReason) staleReason.textContent = meta.reason;
+        if (staleCmd) staleCmd.textContent = meta.cmd;
+      }
+
+      staleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => selectStaleScenario(btn.getAttribute('data-stale')));
+      });
+
+      // -----------------------------------------------------------------------
+      // 6. Interactive 6-Point Mastery Checklist (localStorage persisted)
+      // -----------------------------------------------------------------------
+      const CHECKLIST_KEY = 'ccaf_sec4_checklist_v1';
+      const checkCards = document.querySelectorAll('#sec4-checklist-grid .check-card');
+      const progressText = document.getElementById('sec4-progress-text');
+      const progressBar = document.getElementById('sec4-progress-bar');
+
+      let completedChecks = new Set();
+
+      try {
+        const saved = localStorage.getItem(CHECKLIST_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => completedChecks.add(String(id)));
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+
+      function renderChecklist() {
+        checkCards.forEach((card) => {
+          const id = card.getAttribute('data-check');
+          const box = card.querySelector('.check-box');
+          const isDone = completedChecks.has(id);
+
+          if (isDone) {
+            card.classList.add('is-done');
+            if (box) {
+              box.style.backgroundColor = '#2A6F68';
+              box.style.borderColor = '#2A6F68';
+              box.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            }
+          } else {
+            card.classList.remove('is-done');
+            if (box) {
+              box.style.backgroundColor = '#FFFFFF';
+              box.style.borderColor = '#E6E0D4';
+              box.innerHTML = '';
+            }
+          }
+        });
+
+        const count = completedChecks.size;
+        const pct = Math.round((count / checkCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${checkCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      checkCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-check');
+          if (completedChecks.has(id)) {
+            completedChecks.delete(id);
+          } else {
+            completedChecks.add(id);
+          }
+          try {
+            localStorage.setItem(CHECKLIST_KEY, JSON.stringify(Array.from(completedChecks)));
+          } catch (e) {
+            // Ignore storage errors
+          }
+          renderChecklist();
+        });
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

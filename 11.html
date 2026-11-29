@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 11 — Structured Output, Batch Processing &amp; Multi-Pass Review</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Code & Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base warm-editorial styling and subtle terracotta dot-grid background */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Dark code / JSON block styling */
+    .code-panel {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #1E1C1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2B;
+    }
+
+    /* Interactive Tab / Filter Pill active state */
+    .editorial-tab {
+      transition: all 160ms ease;
+    }
+    .editorial-tab.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+    }
+
+    /* SLA quick-select button active state */
+    .sla-btn {
+      transition: all 150ms ease;
+    }
+    .sla-btn.is-active {
+      background-color: #3D5A80;
+      color: #FAF8F5;
+      border-color: #3D5A80;
+    }
+
+    /* Custom range slider styling */
+    input[type='range'].sla-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #E6E0D4;
+      outline: none;
+    }
+    input[type='range'].sla-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #3D5A80;
+      border: 3px solid #FAF8F5;
+      box-shadow: 0 2px 6px rgba(25, 24, 22, 0.25);
+      cursor: pointer;
+    }
+    input[type='range'].sla-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #3D5A80;
+      border: 3px solid #FAF8F5;
+      box-shadow: 0 2px 6px rgba(25, 24, 22, 0.25);
+      cursor: pointer;
+    }
+
+    /* Card hover elevation */
+    .lift-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .lift-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        margin-bottom: 1.5rem !important;
+      }
+      .kpi-card,
+      .lift-card,
+      .trap-card,
+      .pattern-card,
+      .matrix-row {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      /* Ensure all exam trap verdicts and matrix rows are visible when printed */
+      .trap-verdict {
+        display: block !important;
+      }
+      .matrix-row {
+        display: table-row !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 11 · DOMAIN 4 (20% WEIGHT)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            PILLARS 4.3 · 4.5 · 4.6
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accents -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-teal/7 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-plum/6 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            Structured Output, <span class="text-slateblue italic font-medium">Batch Processing</span> &amp; Multi-Pass Review
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            Core architectural principle: <strong class="text-ink">match the technique to the workload's latency, reliability, and attention-budget constraints</strong> — using grammar-constrained schemas for parseability, asynchronous batches for cost-efficient bulk work, and independent review passes for high-stakes accuracy.
+          </p>
+
+          <!-- 3 Pillar Quick-Jump Anchor Pills -->
+          <div class="flex flex-wrap gap-2.5">
+            <a href="#pillar-4-3" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+              4.3 Structured Output (<span class="font-mono text-xs">tool_use</span>)
+            </a>
+            <a href="#pillar-4-5" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-slateblue"></span>
+              4.5 Message Batches API
+            </a>
+            <a href="#pillar-4-6" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-plum"></span>
+              4.6 Multi-Instance &amp; Multi-Pass Review
+            </a>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 5 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Schema Guarantee</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">strict: true</div>
+            <p class="text-xs text-inkmuted leading-snug">Grammar-constrained JSON; eliminates syntax errors (not semantic errors).</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Batch Discount</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">50% Off</div>
+            <p class="text-xs text-inkmuted leading-snug">Input &amp; output tokens; up to 24h window, no latency SLA.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Batch Capacity</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">100K / 256 MB</div>
+            <p class="text-xs text-inkmuted leading-snug">Max requests or size per batch; 29-day result retention.</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Review Rule</span>
+              <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">Fresh Context</div>
+            <p class="text-xs text-inkmuted leading-snug">Independent reviewer catches bugs self-review &amp; extended thinking miss.</p>
+          </div>
+
+          <!-- KPI 5 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Multi-File Split</span>
+              <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">Per-File + Cross</div>
+            <p class="text-xs text-inkmuted leading-snug">Local passes + integration pass prevent attention dilution.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: PILLAR 1 (DOMAIN 4.3) — STRUCTURED OUTPUT VIA tool_use     -->
+    <!-- ===================================================================== -->
+    <section id="pillar-4-3" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-teal">02 · Pillar 1 · Domain 4.3</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Structured Output via <span class="font-mono text-2xl text-teal">tool_use</span> &amp; JSON Schemas</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Use grammar-constrained tool schemas to guarantee valid JSON shape — then design fields to prevent hallucination.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-8">
+        <!-- Analogy Callout Box: Die-Cut Form vs Blank Notepad -->
+        <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/30 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-amberwarm text-white flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+              <line x1="9" y1="11" x2="15" y2="11"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberwarm">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">The Die-Cut Form vs. Blank Notepad</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Prompting <em class="text-ink">"respond with JSON only"</em> is handing someone a <strong class="text-ink">blank notepad</strong> — eventually they'll add stray prose, markdown fences (<span class="tech-badge">```json</span>), smart quotes, or trailing commas that crash <span class="tech-badge">JSON.parse()</span>. Using <span class="tech-badge">tool_use</span> with <span class="tech-badge">"strict": true</span> (or <span class="tech-badge">output_config.format</span> Structured Outputs) is a <strong class="text-ink">die-cut form</strong> that constrains token generation to valid, schema-compliant JSON.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive tool_choice Mode Explorer -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-ink">Interactive <span class="font-mono text-lg text-teal">tool_choice</span> Mode Explorer</h3>
+              <p class="text-xs text-inksubtle mt-0.5">Select a mode to inspect its exact API payload, model behavior, and production use case.</p>
+            </div>
+            <!-- 4 Clickable Tabs -->
+            <div class="no-print flex flex-wrap gap-1.5" role="tablist" aria-label="tool_choice mode selector">
+              <button type="button" data-tc="auto" class="editorial-tab is-active px-3.5 py-1.5 rounded-xl border border-warmborder font-mono text-xs font-semibold bg-alabaster text-ink">auto</button>
+              <button type="button" data-tc="any" class="editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder font-mono text-xs font-semibold bg-alabaster text-ink">any</button>
+              <button type="button" data-tc="tool" class="editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder font-mono text-xs font-semibold bg-alabaster text-ink">tool (forced)</button>
+              <button type="button" data-tc="none" class="editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder font-mono text-xs font-semibold bg-alabaster text-ink">none</button>
+            </div>
+          </div>
+
+          <!-- Live Detail Panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <!-- Left: JSON Snippet (5 cols) -->
+            <div class="lg:col-span-5 code-panel rounded-2xl p-5 flex flex-col justify-between shadow-editorial">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span id="tc-badge" class="px-2.5 py-0.5 rounded-md bg-teal/25 text-[#8BE0D6] font-mono text-[11px] font-semibold uppercase">DEFAULT MODE</span>
+                  <span class="font-mono text-[11px] text-inksubtle">Messages API</span>
+                </div>
+                <pre id="tc-code" class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap text-[#F3EFE8]">{
+  "tool_choice": {
+    "type": "auto"
+  }
+}</pre>
+              </div>
+              <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-[#C5BDB1]">
+                Pair with <span class="font-mono text-amberwarm">"strict": true</span> on tool definitions for grammar-guaranteed JSON.
+              </div>
+            </div>
+
+            <!-- Right: Behavior & Real-World Use Case (7 cols) -->
+            <div class="lg:col-span-7 rounded-2xl bg-alabaster border border-warmborder p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div>
+                  <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle mb-1">Model Behavior</div>
+                  <p id="tc-behavior" class="text-sm text-ink leading-relaxed font-medium">
+                    Claude decides autonomously whether to invoke zero, one, or multiple tools, or reply in plain conversational text.
+                  </p>
+                </div>
+                <div class="border-t border-warmborder/80 pt-3">
+                  <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal mb-1">Best Real-World Use Case</div>
+                  <p id="tc-usecase" class="text-sm text-inkmuted leading-relaxed">
+                    General-purpose chat assistants and flexible agents where some user prompts need a database lookup and others just need a direct explanation.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Callout Badge: disable_parallel_tool_use -->
+              <div class="rounded-xl bg-amberwarm/12 border border-amberwarm/30 px-4 py-3 flex items-start gap-2.5">
+                <span class="shrink-0 mt-0.5 text-amberwarm font-bold text-sm">⚡</span>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  <strong class="text-ink">Single-Payload Guardrail:</strong> Set <span class="tech-badge">"disable_parallel_tool_use": true</span> inside <span class="tech-badge">tool_choice</span> whenever downstream extraction code expects <strong class="text-ink">exactly one</strong> structured payload per turn.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Schema Design Pattern Cards (2x2 Grid) -->
+        <div>
+          <div class="mb-4">
+            <h3 class="font-serif text-xl font-semibold text-ink">4 Production Schema Design Patterns</h3>
+            <p class="text-xs text-inksubtle mt-0.5">Design schemas to absorb messy real-world documents instead of forcing Claude to invent values.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Pattern 1 -->
+            <div class="pattern-card lift-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">01 · ANTI-HALLUCINATION</span>
+                <span class="tech-badge">["string", "null"]</span>
+              </div>
+              <h4 class="font-semibold text-ink text-base mb-1.5">Optional / Nullable Fields</h4>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Make any field that might be absent in the source document nullable (e.g., <span class="tech-badge">issue_date</span> or <span class="tech-badge">tax_id</span>). Requiring a missing field pressures Claude to fabricate plausible-looking values.
+              </p>
+            </div>
+
+            <!-- Pattern 2 -->
+            <div class="pattern-card lift-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue">02 · ESCAPE HATCH</span>
+                <span class="tech-badge">"other" + category_other</span>
+              </div>
+              <h4 class="font-semibold text-ink text-base mb-1.5">Extensible Enums</h4>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Pair a closed enum with an <span class="tech-badge">"other"</span> option plus a nullable <span class="tech-badge">category_other</span> string. Handles unexpected document classes gracefully without breaking downstream parsers.
+              </p>
+            </div>
+
+            <!-- Pattern 3 -->
+            <div class="pattern-card lift-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberwarm">03 · HITL ROUTING</span>
+                <span class="tech-badge">"unclear"</span>
+              </div>
+              <h4 class="font-semibold text-ink text-base mb-1.5">Ambiguity Signal</h4>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Include an explicit <span class="tech-badge">"unclear"</span> value in classification enums so Claude can flag genuinely ambiguous inputs for human triage instead of guessing silently.
+              </p>
+            </div>
+
+            <!-- Pattern 4 -->
+            <div class="pattern-card lift-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-plum">04 · ARITHMETIC CHECK</span>
+                <span class="tech-badge">stated + calculated</span>
+              </div>
+              <h4 class="font-semibold text-ink text-base mb-1.5">Self-Validating Fields</h4>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Extract both <span class="tech-badge">stated_total</span> and <span class="tech-badge">calculated_total</span> alongside line items. Post-processing code immediately flags arithmetic mismatches that strict schemas cannot detect.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column JSON Schema Subset (Avoiding 400 Errors) -->
+        <div>
+          <div class="mb-4">
+            <h3 class="font-serif text-xl font-semibold text-ink">JSON Schema Subset for <span class="font-mono text-lg text-teal">strict: true</span> (Avoiding 400 Errors)</h3>
+            <p class="text-xs text-inksubtle mt-0.5">Grammar compilation supports a clean subset of JSON Schema — unsupported keywords fail with HTTP 400 at request time.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Supported -->
+            <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-teal">
+                  <span class="w-5 h-5 rounded-md bg-teal text-white inline-flex items-center justify-center text-[11px]">✓</span>
+                  Supported Keywords
+                </span>
+                <span class="font-mono text-[11px] text-teal">Safe for Grammar</span>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="tech-badge">primitives / object / array / null</span>
+                <span class="tech-badge">primitive enum</span>
+                <span class="tech-badge">const</span>
+                <span class="tech-badge">limited anyOf / allOf</span>
+                <span class="tech-badge">internal $ref / $def</span>
+                <span class="tech-badge">default</span>
+                <span class="tech-badge">required</span>
+                <span class="tech-badge">additionalProperties: false</span>
+                <span class="tech-badge">format: date / date-time / email / uri / uuid</span>
+                <span class="tech-badge">minItems: 0 or 1</span>
+                <span class="tech-badge">basic regex (quantifiers, char classes, groups)</span>
+              </div>
+            </div>
+
+            <!-- Unsupported -->
+            <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-mutedred">
+                  <span class="w-5 h-5 rounded-md bg-mutedred text-white inline-flex items-center justify-center text-[11px]">×</span>
+                  Unsupported (Triggers 400)
+                </span>
+                <span class="font-mono text-[11px] text-mutedred">Validate in Code Instead</span>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">external $ref</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">recursive schemas</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">complex types in enum</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">minimum / maximum / multipleOf</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">minLength / maxLength</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">additionalProperties != false</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-white border border-mutedred/25 font-mono text-ink">regex backreferences / lookarounds / \b</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlighted Warning Banner: Syntax vs Semantics -->
+        <div class="rounded-2xl bg-mutedred/8 border border-mutedred/30 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-mutedred text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+            ≠
+          </div>
+          <div>
+            <h4 class="font-semibold text-ink text-base mb-1">What <span class="tech-badge">tool_use</span> Does NOT Solve — Syntax vs. Semantics</h4>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Strict schemas guarantee <strong class="text-ink">parseability, not truth</strong>. An invoice where line items sum to <span class="tech-badge">$812</span> while <span class="tech-badge">stated_total: $1,200</span> passes strict schema validation with zero errors. Catch semantic bugs using <strong class="text-ink">app-level validators</strong>, <strong class="text-ink">validation-retry loops (4.4)</strong>, or an <strong class="text-ink">independent review pass (4.6)</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: PILLAR 2 (DOMAIN 4.5) — MESSAGE BATCHES API & SLA STRATEGY -->
+    <!-- ===================================================================== -->
+    <section id="pillar-4-5" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-slateblue">03 · Pillar 2 · Domain 4.5</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Message Batches API &amp; SLA Strategy</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Cut token costs in half for non-blocking bulk workloads — while respecting the 24-hour processing window.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-8">
+        <!-- Analogy Callout Box: Overnight Cargo Freight vs Same-Day Bike Courier -->
+        <div class="rounded-2xl bg-slateblue/8 border border-slateblue/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-slateblue text-white flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1" y="3" width="15" height="13"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">Overnight Cargo Freight vs. Same-Day Bike Courier</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              The Synchronous Messages API is a <strong class="text-ink">bike courier</strong> built for a developer staring at a screen. The Message Batches API is <strong class="text-ink">overnight cargo freight</strong> — <strong class="text-ink">50% cheaper</strong> and capable of hauling <strong class="text-ink">100,000 requests</strong> at once, but with <strong class="text-ink">no arrival-time guarantee within its 24-hour window</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Compact Sync vs Batches API Comparison Table -->
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-3">Synchronous Messages API vs. Message Batches API</h3>
+          <div class="overflow-x-auto rounded-2xl border border-warmborder">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-cream/80 border-b border-warmborder">
+                  <th class="py-3 px-4 font-mono text-xs uppercase tracking-wider text-inksubtle">Dimension</th>
+                  <th class="py-3 px-4 font-mono text-xs uppercase tracking-wider text-ink">Synchronous Messages API</th>
+                  <th class="py-3 px-4 font-mono text-xs uppercase tracking-wider text-slateblue">Message Batches API</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-warmborder/70">
+                <tr class="bg-white">
+                  <td class="py-3 px-4 font-semibold text-ink">Pricing</td>
+                  <td class="py-3 px-4 text-inkmuted">Standard token rates</td>
+                  <td class="py-3 px-4 text-ink font-medium"><span class="text-teal font-semibold">50% off</span> input &amp; output (e.g., Sonnet 4.6: <span class="tech-badge">$1.50 / $7.50 per MTok</span>)</td>
+                </tr>
+                <tr class="bg-alabaster/60">
+                  <td class="py-3 px-4 font-semibold text-ink">Latency</td>
+                  <td class="py-3 px-4 text-inkmuted">Seconds (real-time)</td>
+                  <td class="py-3 px-4 text-inkmuted">Up to <strong class="text-ink">24h</strong> (most finish &lt;1h, <strong class="text-mutedred">no latency SLA</strong>)</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="py-3 px-4 font-semibold text-ink">Max Batch Size</td>
+                  <td class="py-3 px-4 text-inksubtle font-mono text-xs">n/a (single request)</td>
+                  <td class="py-3 px-4 text-inkmuted"><strong class="text-ink">100,000 requests</strong> or <strong class="text-ink">256 MB</strong> per batch</td>
+                </tr>
+                <tr class="bg-alabaster/60">
+                  <td class="py-3 px-4 font-semibold text-ink">Tool Use</td>
+                  <td class="py-3 px-4 text-inkmuted">Full multi-turn agentic loop</td>
+                  <td class="py-3 px-4 text-inkmuted">Tools definable (single-shot extraction), <strong class="text-mutedred">NO mid-request multi-turn execution</strong></td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="py-3 px-4 font-semibold text-ink">Streaming</td>
+                  <td class="py-3 px-4 text-teal font-medium">Yes</td>
+                  <td class="py-3 px-4 text-mutedred font-medium">No</td>
+                </tr>
+                <tr class="bg-alabaster/60">
+                  <td class="py-3 px-4 font-semibold text-ink">Prompt Caching</td>
+                  <td class="py-3 px-4 text-inkmuted">Yes (deterministic hits)</td>
+                  <td class="py-3 px-4 text-inkmuted">Best-effort — pair with <span class="tech-badge">1h cache</span> for higher hit rates</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="py-3 px-4 font-semibold text-ink">Result Retention</td>
+                  <td class="py-3 px-4 text-inksubtle font-mono text-xs">n/a (inline response)</td>
+                  <td class="py-3 px-4 text-inkmuted"><strong class="text-ink">29 days</strong> (JSONL download)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Side-by-Side: Use Batch API vs Keep Synchronous -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Use Batch API -->
+          <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-teal text-white flex items-center justify-center font-bold text-sm">✓</span>
+                <h4 class="font-serif text-lg font-semibold text-ink">Use Message Batches API</h4>
+              </div>
+              <span class="font-mono text-[11px] font-semibold uppercase text-teal">Async · 50% Savings</span>
+            </div>
+            <ul class="space-y-2 text-sm text-inkmuted">
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Overnight tech-debt reports</strong> &amp; weekly codebase audits.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Regression test generation</strong> &amp; moderation backlogs.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Bulk prompt evaluations</strong> across thousands of test cases.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">100-doc single-shot <span class="tech-badge">tool_use</span> extraction</strong> (no live tool execution needed).</span></li>
+            </ul>
+          </div>
+
+          <!-- Keep Synchronous -->
+          <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-mutedred text-white flex items-center justify-center font-bold text-sm">!</span>
+                <h4 class="font-serif text-lg font-semibold text-ink">Keep Synchronous API</h4>
+              </div>
+              <span class="font-mono text-[11px] font-semibold uppercase text-mutedred">Blocking / Interactive</span>
+            </div>
+            <ul class="space-y-2 text-sm text-inkmuted">
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span><strong class="text-ink">Blocking pre-merge CI checks</strong> — devs wait on PR feedback (<strong class="text-ink">Sample Question 11</strong>).</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span><strong class="text-ink">Interactive chat</strong> &amp; real-time user-facing assistants.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span><strong class="text-ink">Multi-turn agentic tool loops</strong> requiring live MCP/API calls mid-run.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span><span><strong class="text-ink">Streaming UX</strong> where tokens must render progressively.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive SLA Cadence Calculator -->
+        <div class="rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue">Interactive Tool</span>
+              <h3 class="font-serif text-xl font-semibold text-ink">SLA Submission Cadence Calculator</h3>
+            </div>
+            <div class="font-mono text-xs bg-white border border-warmborder rounded-xl px-3.5 py-2 text-ink">
+              Formula: <strong class="text-slateblue">Submission Delay + 24h Max Processing &le; N</strong>
+            </div>
+          </div>
+
+          <!-- Quick-select buttons + Range slider -->
+          <div class="no-print flex flex-wrap items-center gap-2 mb-4" role="group" aria-label="Business SLA hours">
+            <span class="text-xs font-mono text-inksubtle mr-1">Business SLA (N):</span>
+            <button type="button" data-sla="24" class="sla-btn px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-semibold text-ink">24h</button>
+            <button type="button" data-sla="26" class="sla-btn px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-semibold text-ink">26h</button>
+            <button type="button" data-sla="28" class="sla-btn px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-semibold text-ink">28h</button>
+            <button type="button" data-sla="30" class="sla-btn is-active px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-semibold text-ink">30h</button>
+            <button type="button" data-sla="36" class="sla-btn px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-semibold text-ink">36h</button>
+            <button type="button" data-sla="48" class="sla-btn px-3 py-1.5 rounded-xl border border-warmborder bg-white font-mono text-xs font-semibold text-ink">48h</button>
+          </div>
+
+          <div class="no-print mb-5">
+            <input
+              type="range"
+              id="sla-range"
+              min="24"
+              max="48"
+              step="2"
+              value="30"
+              class="sla-slider w-full"
+              aria-label="Adjust business SLA in hours"
+            />
+            <div class="flex justify-between text-[11px] font-mono text-inksubtle mt-1">
+              <span>24h (Strict)</span>
+              <span>30h</span>
+              <span>36h</span>
+              <span>48h (Relaxed)</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Output Card -->
+          <div id="sla-output-box" class="rounded-2xl bg-white border border-warmborder p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="sla-status-pill" class="px-2.5 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold uppercase">BATCH VIABLE</span>
+                <span id="sla-math" class="font-mono text-xs text-inksubtle">6h max delay + 24h max batch = 30h</span>
+              </div>
+              <div id="sla-recommendation" class="font-serif text-lg sm:text-xl font-semibold text-ink">
+                Submit batches every 4–6 hours (leaves buffer for polling &amp; retries).
+              </div>
+              <p id="sla-note" class="text-xs text-inkmuted">
+                With a 30-hour SLA, queuing documents for up to 4–6 hours still guarantees completion inside 30h even if a batch hits the full 24h worst case.
+              </p>
+            </div>
+            <div class="shrink-0 text-left sm:text-right">
+              <div class="text-[11px] font-mono uppercase text-inksubtle">Max Queue Buffer</div>
+              <div id="sla-buffer-big" class="font-serif text-3xl font-bold text-slateblue">6h</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- custom_id & Failure Recovery Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- custom_id Card (6 cols) -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-ink">Correlation Key: <span class="text-terracotta">custom_id</span></span>
+              <span class="tech-badge">1–64 chars [a-zA-Z0-9_-]</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed mb-3">
+              Batch output order is <strong class="text-ink">NOT guaranteed</strong>. Your <span class="tech-badge">custom_id</span> is the ONLY reliable way to join JSONL results back to source records.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-teal/8 border border-teal/25 p-3">
+                <div class="font-mono text-[11px] font-semibold text-teal mb-1">✓ Good (Meaningful)</div>
+                <div class="font-mono text-xs text-ink break-all">doc_42891-v3-2026q1</div>
+              </div>
+              <div class="rounded-xl bg-mutedred/8 border border-mutedred/25 p-3">
+                <div class="font-mono text-[11px] font-semibold text-mutedred mb-1">× Bad (Positional)</div>
+                <div class="font-mono text-xs text-ink break-all">req_001</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Result Statuses & Selective Resubmission (6 cols) -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-5 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-xs font-semibold uppercase tracking-wider text-ink mb-2.5">4 Result Statuses &amp; Selective Recovery</div>
+              <div class="flex flex-wrap gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-teal text-white font-mono text-xs font-semibold">succeeded</span>
+                <span class="px-2.5 py-1 rounded-lg bg-mutedred text-white font-mono text-xs font-semibold">errored</span>
+                <span class="px-2.5 py-1 rounded-lg bg-inksubtle text-white font-mono text-xs font-semibold">canceled</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amberwarm text-white font-mono text-xs font-semibold">expired</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              <strong class="text-ink">Recovery Workflow:</strong> Parse JSONL → filter non-<span class="tech-badge">succeeded</span> items → inspect error cause (e.g., chunk oversized docs hitting context limits) → resubmit <strong class="text-ink">ONLY the failed <span class="tech-badge">custom_id</span>s</strong> instead of re-running the whole batch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: PILLAR 3 (DOMAIN 4.6) — MULTI-INSTANCE & MULTI-PASS REVIEW -->
+    <!-- ===================================================================== -->
+    <section id="pillar-4-6" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-plum">04 · Pillar 3 · Domain 4.6</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Multi-Instance &amp; Multi-Pass Review Architecture</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Eliminate confirmation bias and attention dilution with fresh reviewer contexts and two-stage file passes.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-8">
+        <!-- Analogy Callout Box: Proofreading Your Own Essay vs A Fresh Editor -->
+        <div class="rounded-2xl bg-plum/8 border border-plum/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-plum text-white flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-plum">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">Proofreading Your Own Essay vs. A Fresh Editor</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              A model that retains its generation reasoning is anchored to its own assumptions — just like an author reading <em class="text-ink">what they meant to write</em> instead of what's actually on the page. Handing the finished artifact to a <strong class="text-ink">fresh independent instance</strong> breaks that anchoring instantly.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Visual Architecture Pattern Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Pattern Card 1: Self-Review Trap vs Independent Reviewer -->
+          <div class="lift-card rounded-3xl bg-alabaster border border-warmborder p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-plum/15 text-plum font-mono text-[11px] font-semibold uppercase mb-3">Pattern 01 · Fresh Context</span>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-3">The Self-Review Trap vs. Independent Reviewer</h3>
+
+              <div class="space-y-2.5">
+                <div class="rounded-xl bg-mutedred/8 border border-mutedred/25 p-3.5">
+                  <div class="font-mono text-[11px] font-semibold text-mutedred mb-1">× Same-Session Self-Review</div>
+                  <p class="text-xs text-inkmuted leading-relaxed">Retained generation reasoning causes confirmation bias — misses subtle logic &amp; security bugs <strong class="text-ink">even with Extended Thinking</strong>.</p>
+                </div>
+                <div class="rounded-xl bg-teal/8 border border-teal/25 p-3.5">
+                  <div class="font-mono text-[11px] font-semibold text-teal mb-1">✓ Independent Fresh Instance</div>
+                  <p class="text-xs text-inkmuted leading-relaxed">Clean context window receives only the diff/artifact + explicit rubric. Inspects cold and catches flaws the author rationalized away.</p>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-warmborder/70 font-mono text-[11px] text-inksubtle">
+              Rule: Never trust a generator to grade its own homework.
+            </div>
+          </div>
+
+          <!-- Pattern Card 2: Per-File Local Passes + Cross-File Integration Pass -->
+          <div class="lift-card rounded-3xl bg-alabaster border border-warmborder p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-slateblue/15 text-slateblue font-mono text-[11px] font-semibold uppercase mb-3">Pattern 02 · Attention Budget</span>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-3">Per-File Local + Cross-File Integration</h3>
+
+              <!-- 2-Stage Visual Flow Diagram -->
+              <div class="space-y-2">
+                <div class="rounded-xl bg-white border border-warmborder p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-mono text-[11px] font-semibold text-slateblue">STAGE 1 · N LOCAL PASSES</span>
+                    <span class="tech-badge">1 file / call</span>
+                  </div>
+                  <p class="text-xs text-inkmuted leading-relaxed">Each changed file gets full attention budget with zero cross-file noise — prevents missed bugs in large 14-file PRs.</p>
+                </div>
+
+                <div class="flex justify-center text-inksubtle">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="6 14 12 20 18 14"></polyline></svg>
+                </div>
+
+                <div class="rounded-xl bg-white border border-warmborder p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-mono text-[11px] font-semibold text-terracotta">STAGE 2 · 1 INTEGRATION PASS</span>
+                    <span class="tech-badge">Cross-File</span>
+                  </div>
+                  <p class="text-xs text-inkmuted leading-relaxed">Synthesizes summaries &amp; interfaces to catch <strong class="text-ink">contract mismatches</strong>, broken imports, and contradictory findings.</p>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-warmborder/70 font-mono text-[11px] text-inksubtle">
+              Solves single-pass attention dilution on big diffs.
+            </div>
+          </div>
+
+          <!-- Pattern Card 3: Confidence-Annotated Verification Passes -->
+          <div class="lift-card rounded-3xl bg-alabaster border border-warmborder p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-terracotta/15 text-terracotta font-mono text-[11px] font-semibold uppercase mb-3">Pattern 03 · Calibrated Routing</span>
+              <h3 class="font-serif text-xl font-semibold text-ink mb-3">Confidence-Annotated Verification Passes</h3>
+              <p class="text-xs text-inkmuted leading-relaxed mb-3">
+                A dedicated secondary verification pass emits per-finding <span class="tech-badge">confidence</span> + quoted evidence for calibrated HITL routing:
+              </p>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between rounded-xl bg-white border border-warmborder px-3 py-2">
+                  <span class="px-2 py-0.5 rounded-md bg-mutedred text-white font-mono text-[11px] font-semibold">high</span>
+                  <span class="text-xs font-medium text-ink">Auto-block merge / alert</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl bg-white border border-warmborder px-3 py-2">
+                  <span class="px-2 py-0.5 rounded-md bg-amberwarm text-white font-mono text-[11px] font-semibold">medium</span>
+                  <span class="text-xs font-medium text-ink">Route to human triage</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl bg-white border border-warmborder px-3 py-2">
+                  <span class="px-2 py-0.5 rounded-md bg-inksubtle text-white font-mono text-[11px] font-semibold">low</span>
+                  <span class="text-xs font-medium text-ink">Log silently (suppress noise)</span>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-warmborder/70 font-mono text-[11px] text-inksubtle">
+              Keeps developer signal-to-noise ratio high.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: INTERACTIVE DECISION MATRIX                                -->
+    <!-- ===================================================================== -->
+    <section id="decision-matrix" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Architecture Selection</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Interactive Decision Matrix — Which Technique for Which Job?</h2>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="no-print flex flex-wrap gap-1.5" role="group" aria-label="Filter decision matrix">
+          <button type="button" data-filter="all" class="matrix-filter editorial-tab is-active px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">All (6)</button>
+          <button type="button" data-filter="structured" class="matrix-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">Structured Output</button>
+          <button type="button" data-filter="batch" class="matrix-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">Batch vs Sync</button>
+          <button type="button" data-filter="review" class="matrix-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">Code Review</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-cream/80 border-b border-warmborder">
+                <th class="py-3.5 px-5 font-mono text-xs uppercase tracking-wider text-inksubtle">Production Scenario</th>
+                <th class="py-3.5 px-5 font-mono text-xs uppercase tracking-wider text-ink">Recommended Architecture</th>
+                <th class="py-3.5 px-5 font-mono text-xs uppercase tracking-wider text-inksubtle">Architectural Rationale</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder/70" id="matrix-body">
+              <tr data-cat="batch review" class="matrix-row bg-white hover:bg-alabaster/70 transition-colors">
+                <td class="py-4 px-5 font-semibold text-ink">1. Blocking Pre-Merge PR Check</td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-semibold">Synchronous API + Per-File / Integration Review</span>
+                </td>
+                <td class="py-4 px-5 text-inkmuted">Developers wait on merge gates (Batch has no SLA); split passes prevent attention dilution across multi-file diffs.</td>
+              </tr>
+
+              <tr data-cat="batch" class="matrix-row bg-alabaster/40 hover:bg-alabaster/80 transition-colors">
+                <td class="py-4 px-5 font-semibold text-ink">2. Overnight Tech-Debt / Weekly Audit</td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">Message Batches API (50% Savings)</span>
+                </td>
+                <td class="py-4 px-5 text-inkmuted">Non-blocking bulk workload easily tolerates the 24h window while cutting token spend in half.</td>
+              </tr>
+
+              <tr data-cat="structured batch" class="matrix-row bg-white hover:bg-alabaster/70 transition-colors">
+                <td class="py-4 px-5 font-semibold text-ink">3. 100-Invoice Overnight Extraction</td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">Batch API + Single-Shot tool_use (strict: true) + calculated_total</span>
+                </td>
+                <td class="py-4 px-5 text-inkmuted">Single-shot schema extraction works in Batch (no mid-request tool loop); <span class="tech-badge">calculated_total</span> flags arithmetic errors post-hoc.</td>
+              </tr>
+
+              <tr data-cat="structured" class="matrix-row bg-alabaster/40 hover:bg-alabaster/80 transition-colors">
+                <td class="py-4 px-5 font-semibold text-ink">4. Unknown Document Type Triage</td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amberwarm/18 text-ink font-mono text-xs font-semibold">tool_choice: {"type":"any"} + disable_parallel_tool_use: true</span>
+                </td>
+                <td class="py-4 px-5 text-inkmuted">Forces Claude to pick exactly ONE matching extraction schema (invoice vs. receipt vs. contract) without emitting plain text or dual calls.</td>
+              </tr>
+
+              <tr data-cat="batch" class="matrix-row bg-white hover:bg-alabaster/70 transition-colors">
+                <td class="py-4 px-5 font-semibold text-ink">5. Multi-Turn Research Agent</td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-mutedred/12 text-mutedred font-mono text-xs font-semibold">Synchronous API Only</span>
+                </td>
+                <td class="py-4 px-5 text-inkmuted">Batch API cannot pause mid-request to execute live search/MCP tools and feed <span class="tech-badge">tool_result</span> turns back in.</td>
+              </tr>
+
+              <tr data-cat="review" class="matrix-row bg-alabaster/40 hover:bg-alabaster/80 transition-colors">
+                <td class="py-4 px-5 font-semibold text-ink">6. High-Stakes Code Generation QA</td>
+                <td class="py-4 px-5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-plum/12 text-plum font-mono text-xs font-semibold">Independent Fresh Reviewer Instance</span>
+                </td>
+                <td class="py-4 px-5 text-inkmuted">A clean context window eliminates the generator's retained-reasoning bias and catches logic/security bugs self-review misses.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: EXAM-STYLE FOCUS POINTS & TRAP DETECTOR                    -->
+    <!-- ===================================================================== -->
+    <section id="traps" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-mutedred">06 · Exam Readiness</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Exam-Style Focus Points &amp; Trap Detector</h2>
+        </div>
+
+        <!-- Reveal All / Hide All Toggle -->
+        <button
+          type="button"
+          id="toggle-all-traps-btn"
+          class="no-print inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ink hover:bg-inkmuted text-white text-xs font-medium transition-colors self-start sm:self-auto"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="toggle-all-traps-label">Reveal All Answers</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="traps-grid">
+        <!-- Trap 1 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 01 · SAMPLE Q11</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.5</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Batches usually finish in &lt;1 hour, so use Batch API for pre-merge CI with a timeout fallback."
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: FALSE (Sample Q11)</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Batch has <strong class="text-ink">no latency SLA</strong> (up to 24h). Blocking developer workflows like pre-merge CI <strong class="text-ink">MUST stay synchronous</strong>.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 2 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 02 · SCHEMA LIMITS</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.3</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "We enabled <span class="tech-badge">strict: true</span> on <span class="tech-badge">extract_invoice</span>, so line items are guaranteed to sum to <span class="tech-badge">stated_total</span>."
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: FALSE</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Strict schemas only eliminate <strong class="text-ink">syntax and type errors</strong> — never semantic or arithmetic errors. Add programmatic validation + <span class="tech-badge">calculated_total</span>.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 3 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 03 · AGENTIC BATCH</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.5</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Run our multi-turn MCP support agent through the Batch API overnight to cut costs 50%."
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: FALSE</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Batch API <strong class="text-ink">cannot pause mid-request</strong> to execute tools and inject <span class="tech-badge">tool_result</span> messages back into the conversation.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 4 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 04 · NULLABLE FIELDS</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.3</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Make every invoice field <span class="tech-badge">required</span> so Claude doesn't skip anything."
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: FALSE</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Requiring optionally-present fields <strong class="text-ink">forces hallucination</strong> when the source lacks data. Use <span class="tech-badge">["string", "null"]</span> instead.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 5 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 05 · SELF-REVIEW</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.6</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Use Extended Thinking in the same turn to let Claude thoroughly review its own generated code."
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: WEAK / TRAP</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Retained generation reasoning creates <strong class="text-ink">confirmation bias</strong>. Spawn an <strong class="text-ink">independent fresh reviewer instance</strong> with a clean context window.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 6 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 06 · SLA MATH</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.5</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Our SLA is 24 hours, so we can batch every 4 hours and safely meet it."
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: FALSE</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                <strong class="text-ink">4h wait + 24h max batch = 28h &gt; 24h</strong>. A strict 24-hour SLA cannot be guaranteed by the Batch API alone — use Synchronous API.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 7: FOOTER                                                     -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/11-structured-output-and-batch/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/11-structured-output-and-batch/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Visual Summary · Section 11 Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: tool_choice, SLA CALCULATOR, MATRIX & TRAP DETECTOR -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Interactive tool_choice Mode Explorer (Domain 4.3)
+      // -----------------------------------------------------------------------
+      const TOOL_CHOICE_MODES = {
+        auto: {
+          badge: 'DEFAULT MODE',
+          code: '{\n  "tool_choice": {\n    "type": "auto"\n  }\n}',
+          behavior:
+            'Claude decides autonomously whether to invoke zero, one, or multiple tools, or reply in plain conversational text.',
+          usecase:
+            'General-purpose chat assistants and flexible agents where some user prompts need a database lookup and others just need a direct explanation.'
+        },
+        any: {
+          badge: 'FORCE ANY TOOL',
+          code: '{\n  "tool_choice": {\n    "type": "any",\n    "disable_parallel_tool_use": true\n  }\n}',
+          behavior:
+            'Claude MUST call at least one of the provided tools (cannot reply with plain text). Adding disable_parallel_tool_use guarantees exactly one tool call.',
+          usecase:
+            'Unknown document-type multi-schema extraction: supply extract_invoice, extract_receipt, and extract_contract tools and let Claude pick the matching schema.'
+        },
+        tool: {
+          badge: 'FORCE SPECIFIC TOOL',
+          code: '{\n  "tool_choice": {\n    "type": "tool",\n    "name": "extract_invoice",\n    "disable_parallel_tool_use": true\n  }\n}',
+          behavior:
+            'Claude MUST invoke the exact named tool and emit arguments strictly conforming to its JSON schema.',
+          usecase:
+            'Guaranteed structured extraction before downstream enrichment (e.g., always run extract_invoice before calling lookup_vendor_db).'
+        },
+        none: {
+          badge: 'DISABLE TOOLS FOR TURN',
+          code: '{\n  "tool_choice": {\n    "type": "none"\n  }\n}',
+          behavior:
+            'Claude is prevented from calling any tools for this turn and must respond in plain text, even while tool definitions remain in the request.',
+          usecase:
+            'Final synthesis or summarization turn in an agent loop — disables further tool calls cleanly without stripping tool definitions or invalidating prompt cache.'
+        }
+      };
+
+      const tcTabs = document.querySelectorAll('[data-tc]');
+      const tcBadge = document.getElementById('tc-badge');
+      const tcCode = document.getElementById('tc-code');
+      const tcBehavior = document.getElementById('tc-behavior');
+      const tcUsecase = document.getElementById('tc-usecase');
+
+      function selectToolChoice(modeKey) {
+        const data = TOOL_CHOICE_MODES[modeKey];
+        if (!data) return;
+
+        tcTabs.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-tc') === modeKey);
+        });
+
+        if (tcBadge) tcBadge.textContent = data.badge;
+        if (tcCode) tcCode.textContent = data.code;
+        if (tcBehavior) tcBehavior.textContent = data.behavior;
+        if (tcUsecase) tcUsecase.textContent = data.usecase;
+      }
+
+      tcTabs.forEach((btn) => {
+        btn.addEventListener('click', () => selectToolChoice(btn.getAttribute('data-tc')));
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive SLA Cadence Calculator (Domain 4.5)
+      // -----------------------------------------------------------------------
+      const slaButtons = document.querySelectorAll('[data-sla]');
+      const slaRange = document.getElementById('sla-range');
+      const slaStatusPill = document.getElementById('sla-status-pill');
+      const slaMath = document.getElementById('sla-math');
+      const slaRec = document.getElementById('sla-recommendation');
+      const slaNote = document.getElementById('sla-note');
+      const slaBufferBig = document.getElementById('sla-buffer-big');
+
+      function updateSlaCalculator(hours) {
+        const n = Number(hours);
+        const maxDelay = Math.max(0, n - 24);
+
+        // Sync slider and quick-select buttons
+        if (slaRange && Number(slaRange.value) !== n) {
+          slaRange.value = String(n);
+        }
+        slaButtons.forEach((btn) => {
+          btn.classList.toggle('is-active', Number(btn.getAttribute('data-sla')) === n);
+        });
+
+        if (slaBufferBig) {
+          slaBufferBig.textContent = maxDelay + 'h';
+          slaBufferBig.className =
+            maxDelay === 0
+              ? 'font-serif text-3xl font-bold text-mutedred'
+              : 'font-serif text-3xl font-bold text-slateblue';
+        }
+
+        if (slaMath) {
+          slaMath.textContent = maxDelay + 'h max delay + 24h max batch = ' + n + 'h';
+        }
+
+        if (n <= 24) {
+          if (slaStatusPill) {
+            slaStatusPill.textContent = 'CANNOT GUARANTEE SLA';
+            slaStatusPill.className =
+              'px-2.5 py-0.5 rounded-md bg-mutedred/15 text-mutedred font-mono text-[11px] font-semibold uppercase';
+          }
+          if (slaRec) {
+            slaRec.textContent = 'Use Synchronous Messages API — Batch alone cannot guarantee a 24h SLA.';
+          }
+          if (slaNote) {
+            slaNote.textContent =
+              'Because batch processing itself can take up to 24h with no latency SLA, any queueing, polling, or retry overhead immediately breaches a strict 24h commitment.';
+          }
+        } else if (n <= 26) {
+          if (slaStatusPill) {
+            slaStatusPill.textContent = 'TIGHT BUFFER';
+            slaStatusPill.className =
+              'px-2.5 py-0.5 rounded-md bg-amberwarm/20 text-ink font-mono text-[11px] font-semibold uppercase';
+          }
+          if (slaRec) {
+            slaRec.textContent = 'Submit batches every 1–2 hours (very tight margin).';
+          }
+          if (slaNote) {
+            slaNote.textContent =
+              'Frequent submissions keep queue delay under 2h so even a 24h worst-case batch completes within ' + n + 'h.';
+          }
+        } else if (n <= 28) {
+          if (slaStatusPill) {
+            slaStatusPill.textContent = 'BATCH VIABLE';
+            slaStatusPill.className =
+              'px-2.5 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold uppercase';
+          }
+          if (slaRec) {
+            slaRec.textContent = 'Submit batches every 2–4 hours.';
+          }
+          if (slaNote) {
+            slaNote.textContent =
+              'Leaves up to ' + maxDelay + 'h for queueing and polling before the 24h maximum batch processing window.';
+          }
+        } else if (n <= 32) {
+          if (slaStatusPill) {
+            slaStatusPill.textContent = 'BATCH VIABLE';
+            slaStatusPill.className =
+              'px-2.5 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold uppercase';
+          }
+          if (slaRec) {
+            slaRec.textContent = 'Submit batches every 4–6 hours (leaves buffer for polling & retries).';
+          }
+          if (slaNote) {
+            slaNote.textContent =
+              'With a ' + n + '-hour SLA, queuing documents for up to 4–6 hours still guarantees completion inside ' + n + 'h even if a batch hits the full 24h worst case.';
+          }
+        } else if (n <= 38) {
+          if (slaStatusPill) {
+            slaStatusPill.textContent = 'COMFORTABLE BUFFER';
+            slaStatusPill.className =
+              'px-2.5 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold uppercase';
+          }
+          if (slaRec) {
+            slaRec.textContent = 'Submit batches every 8–12 hours (e.g., twice daily).';
+          }
+          if (slaNote) {
+            slaNote.textContent =
+              'Generous ' + maxDelay + 'h queue window allows larger consolidated batches and clean selective resubmission of failed custom_ids.';
+          }
+        } else {
+          if (slaStatusPill) {
+            slaStatusPill.textContent = 'IDEAL FOR NIGHTLY BATCH';
+            slaStatusPill.className =
+              'px-2.5 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold uppercase';
+          }
+          if (slaRec) {
+            slaRec.textContent = 'Submit once daily (every 12–24 hours) with full retry headroom.';
+          }
+          if (slaNote) {
+            slaNote.textContent =
+              'With ' + maxDelay + 'h of buffer, a single nightly batch job captures full 50% cost savings with ample time to re-run any errored items.';
+          }
+        }
+      }
+
+      slaButtons.forEach((btn) => {
+        btn.addEventListener('click', () => updateSlaCalculator(btn.getAttribute('data-sla')));
+      });
+      if (slaRange) {
+        slaRange.addEventListener('input', (e) => updateSlaCalculator(e.target.value));
+      }
+      updateSlaCalculator(30);
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive Decision Matrix Filter
+      // -----------------------------------------------------------------------
+      const matrixFilters = document.querySelectorAll('.matrix-filter');
+      const matrixRows = document.querySelectorAll('#matrix-body .matrix-row');
+
+      matrixFilters.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-filter');
+          matrixFilters.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+          matrixRows.forEach((row) => {
+            const cats = (row.getAttribute('data-cat') || '').split(' ');
+            const show = selected === 'all' || cats.includes(selected);
+            row.style.display = show ? '' : 'none';
+          });
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. Interactive Exam Trap Detector (Click-to-Reveal + Reveal All Toggle)
+      // -----------------------------------------------------------------------
+      const trapCards = document.querySelectorAll('#traps-grid .trap-card');
+      const toggleAllBtn = document.getElementById('toggle-all-traps-btn');
+      const toggleAllLabel = document.getElementById('toggle-all-traps-label');
+
+      function updateToggleAllLabel() {
+        if (!toggleAllLabel) return;
+        const allOpen = Array.from(trapCards).every((card) => {
+          const verdict = card.querySelector('.trap-verdict');
+          return verdict && !verdict.classList.contains('hidden');
+        });
+        toggleAllLabel.textContent = allOpen ? 'Hide All' : 'Reveal All Answers';
+      }
+
+      function setCardReveal(card, show) {
+        const verdict = card.querySelector('.trap-verdict');
+        const btn = card.querySelector('.trap-toggle-btn');
+        if (!verdict || !btn) return;
+        if (show) {
+          verdict.classList.remove('hidden');
+          btn.textContent = 'Hide Exam Verdict';
+        } else {
+          verdict.classList.add('hidden');
+          btn.textContent = 'Reveal Exam Verdict';
+        }
+      }
+
+      trapCards.forEach((card) => {
+        const btn = card.querySelector('.trap-toggle-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const verdict = card.querySelector('.trap-verdict');
+          const isHidden = verdict ? verdict.classList.contains('hidden') : true;
+          setCardReveal(card, isHidden);
+          updateToggleAllLabel();
+        });
+      });
+
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          const anyHidden = Array.from(trapCards).some((card) => {
+            const verdict = card.querySelector('.trap-verdict');
+            return verdict && verdict.classList.contains('hidden');
+          });
+          trapCards.forEach((card) => setCardReveal(card, anyHidden));
+          updateToggleAllLabel();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

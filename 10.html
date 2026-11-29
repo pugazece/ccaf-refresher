@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 10: Prompt Engineering — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Code & Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base warm-editorial styling and dot grid background */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Dark code / JSON block styling */
+    .code-panel {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #1E1C1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2B;
+    }
+
+    /* Interactive Rewrite Tab active state */
+    .rewrite-tab {
+      transition: all 160ms ease;
+    }
+    .rewrite-tab.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+    }
+
+    /* Interactive Workflow Checklist completed state */
+    .step-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .step-card:hover {
+      transform: translateY(-2px);
+    }
+    .step-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .step-card.is-done .step-title {
+      color: #2A6F68;
+    }
+
+    /* Trap card reveal animation */
+    .trap-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .trap-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        margin-bottom: 1.5rem !important;
+      }
+      .kpi-card,
+      .step-card,
+      .trap-card,
+      .severity-card,
+      .usecase-card,
+      .rewrite-item {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      /* Ensure all interactive panels & verdicts are visible when printed */
+      .rewrite-item {
+        display: grid !important;
+        margin-bottom: 0.75rem !important;
+      }
+      .trap-verdict {
+        display: block !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slateblue/12 text-slateblue border border-slateblue/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-slateblue"></span>
+            SECTION 10 · PROMPT ENGINEERING
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            DOMAIN 4 (20% WEIGHT) · 4.1, 4.2 &amp; 4.4
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accent -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-slateblue/7 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-terracotta/5 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            Prompt Engineering: <span class="text-terracotta italic font-medium">Explicit Criteria</span>, Few-Shot &amp; Validation Loops
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            How to move a Claude feature from <strong class="text-ink">demo-quality</strong> to <strong class="text-ink">production-quality</strong> by closing the semantic gap that strict JSON schemas alone cannot solve.
+            <span class="text-sm text-inksubtle block sm:inline mt-1 sm:mt-0">(Domain 4.3 <span class="tech-badge">tool_use</span> + JSON schemas is covered in Section 11.)</span>
+          </p>
+
+          <!-- 3 Core Pillars Navigation Pills -->
+          <div class="flex flex-wrap gap-2.5">
+            <a href="#pillar-1" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+              Explicit Criteria (4.1)
+            </a>
+            <a href="#pillar-2" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+              Few-Shot Examples (4.2)
+            </a>
+            <a href="#pillar-3" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-slateblue"></span>
+              Validation &amp; Retry Loops (4.4)
+            </a>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 5 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Few-Shot Count</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">2–4 Examples</div>
+            <p class="text-xs text-inkmuted leading-snug">Sweet spot for few-shot. Fewer than 2 fails to set a pattern; &gt;4 wastes tokens &amp; overfits.</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Example Structure</span>
+              <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">3-Part Anatomy</div>
+            <p class="text-xs text-inkmuted leading-snug">Input + Reasoning + Output. Reasoning teaches judgment over plausible alternatives.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Rule Polarity</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">Report / Skip</div>
+            <p class="text-xs text-inkmuted leading-snug">Every production rule defines both what counts as a positive AND what to ignore.</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Error Split</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">Syntax vs Semantic</div>
+            <p class="text-xs text-inkmuted leading-snug">Tool schemas fix JSON syntax; validation-retry loops fix arithmetic &amp; logic errors.</p>
+          </div>
+
+          <!-- KPI 5 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Trust Guard</span>
+              <svg class="w-4 h-4 text-mutedred" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">Disable → Rebuild</div>
+            <p class="text-xs text-inkmuted leading-snug">Turn off noisy high-FP categories immediately so they don't erode trust in good alerts.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: PILLAR 1 — EXPLICIT CRITERIA OVER VAGUE INSTRUCTIONS (4.1) -->
+    <!-- ===================================================================== -->
+    <section id="pillar-1" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Pillar 1 · Domain 4.1</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Explicit Criteria over Vague Instructions</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Replace subjective, uncheckable adjectives ("conservative", "high-confidence") with mechanically verifiable rules.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-8">
+        <!-- Memorable Analogy Banner (Amberwarm) -->
+        <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/30 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-amberwarm text-white flex items-center justify-center shadow-sm">
+            <!-- Luggage / Security Analogy Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberwarm">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">The Airport Security Analogy</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Telling a TSA agent <em class="text-ink">"be conservative and flag suspicious bags"</em> is uncheckable and poorly calibrated. Giving a categorical rule (<strong class="text-ink">"Flag liquids &gt; 100ml; skip empty bottles"</strong>) is mechanically verifiable. Similarly, asking Claude to <span class="tech-badge">"only report high-confidence findings"</span> fails because LLMs are often <strong class="text-ink">confidently wrong on hard cases</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Vague vs. Specific Rewrites Explorer -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-ink">Vague vs. Specific Rewrites Explorer</h3>
+              <p class="text-xs text-inksubtle mt-0.5">Compare real-world prompts before and after adding categorical Report / Skip criteria.</p>
+            </div>
+            <!-- Interactive Tabs -->
+            <div class="no-print flex flex-wrap gap-1.5" role="tablist" aria-label="Rewrite case selector">
+              <button type="button" data-rewrite="comments" class="rewrite-tab is-active px-3 py-1.5 rounded-xl border border-warmborder text-xs font-medium bg-alabaster text-ink">Code Comments</button>
+              <button type="button" data-rewrite="security" class="rewrite-tab px-3 py-1.5 rounded-xl border border-warmborder text-xs font-medium bg-alabaster text-ink">Security Review</button>
+              <button type="button" data-rewrite="support" class="rewrite-tab px-3 py-1.5 rounded-xl border border-warmborder text-xs font-medium bg-alabaster text-ink">Support Escalation</button>
+              <button type="button" data-rewrite="confidence" class="rewrite-tab px-3 py-1.5 rounded-xl border border-warmborder text-xs font-medium bg-alabaster text-ink">Confidence Filter</button>
+              <button type="button" data-rewrite="all" class="rewrite-tab px-3 py-1.5 rounded-xl border border-warmborder text-xs font-mono font-medium bg-cream text-inkmuted">Show All 4</button>
+            </div>
+          </div>
+
+          <div class="space-y-4" id="rewrites-container">
+            <!-- Case 1: Code Comments -->
+            <div data-rewrite-panel="comments" class="rewrite-item grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred">× Vague Prompt · Code Comments</span>
+                  <span class="text-[11px] font-mono text-mutedred/80">High False Positives</span>
+                </div>
+                <p class="font-mono text-sm text-ink bg-white/80 rounded-xl p-3 border border-mutedred/15">
+                  "Check that comments are accurate."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it fails: Triggers endless nitpicks on brief, informal, or slightly terse comments that devs ignore.</p>
+              </div>
+              <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">✓ Specific Rule · Code Comments</span>
+                  <span class="text-[11px] font-mono text-teal/80">Verifiable Boundary</span>
+                </div>
+                <p class="font-mono text-sm text-ink bg-white/85 rounded-xl p-3 border border-teal/15 leading-relaxed">
+                  "<strong>Report:</strong> Flag only when claimed behavior contradicts actual code.<br />
+                  <strong>Skip:</strong> Vague, stylistically outdated, or under-detailed comments."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it works: Draws a sharp line between factual contradiction and harmless brevity.</p>
+              </div>
+            </div>
+
+            <!-- Case 2: Security Review -->
+            <div data-rewrite-panel="security" class="rewrite-item hidden grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred">× Vague Prompt · Security Review</span>
+                  <span class="text-[11px] font-mono text-mutedred/80">Noisy Alerts</span>
+                </div>
+                <p class="font-mono text-sm text-ink bg-white/80 rounded-xl p-3 border border-mutedred/15">
+                  "Find security issues."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it fails: Flags fake API keys in unit tests, benign asserts, and theoretical hardening ideas.</p>
+              </div>
+              <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">✓ Specific Rule · Security Review</span>
+                  <span class="text-[11px] font-mono text-teal/80">Scoped Inventory</span>
+                </div>
+                <p class="font-mono text-xs sm:text-sm text-ink bg-white/85 rounded-xl p-3 border border-teal/15 leading-relaxed">
+                  "<strong>Report only:</strong> SQL string concat reaching a query call, <span class="tech-badge">eval</span>/<span class="tech-badge">exec</span> on attacker-controlled input, secrets in source, missing auth on <span class="tech-badge">/api/admin/*</span>.<br />
+                  <strong>Skip:</strong> Defensive asserts, hardcoded test fixtures, anything in <span class="tech-badge">tests/</span>, <span class="tech-badge">fixtures/</span>, <span class="tech-badge">examples/</span>."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it works: Enumerates exact vulnerability classes and explicitly excludes non-production paths.</p>
+              </div>
+            </div>
+
+            <!-- Case 3: Support Escalation -->
+            <div data-rewrite-panel="support" class="rewrite-item hidden grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred">× Vague Prompt · Support Escalation</span>
+                  <span class="text-[11px] font-mono text-mutedred/80">Low FCR (~55%)</span>
+                </div>
+                <p class="font-mono text-sm text-ink bg-white/80 rounded-xl p-3 border border-mutedred/15">
+                  "Be conservative when escalating."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it fails: "Conservative" is ambiguous — does it mean escalate more to be safe, or escalate less to save agent time?</p>
+              </div>
+              <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">✓ Specific Rule · Support Escalation</span>
+                  <span class="text-[11px] font-mono text-teal/80">High FCR (80%+)</span>
+                </div>
+                <p class="font-mono text-xs sm:text-sm text-ink bg-white/85 rounded-xl p-3 border border-teal/15 leading-relaxed">
+                  "<strong>Escalate when:</strong> (a) customer asks for policy exception, (b) claim &gt; $X, or (c) &gt;2 prior contacts.<br />
+                  <strong>Auto-resolve when:</strong> photo matches standard damage SKU &amp; value &lt; $X."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it works: Clear quantitative thresholds let the agent resolve routine claims autonomously.</p>
+              </div>
+            </div>
+
+            <!-- Case 4: Confidence Filter -->
+            <div data-rewrite-panel="confidence" class="rewrite-item hidden grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred">× Vague Prompt · Confidence Filter</span>
+                  <span class="text-[11px] font-mono text-mutedred/80">Poorly Calibrated</span>
+                </div>
+                <p class="font-mono text-sm text-ink bg-white/80 rounded-xl p-3 border border-mutedred/15">
+                  "Only report high-confidence findings."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it fails: Self-reported confidence doesn't correlate reliably with accuracy on subtle edge cases.</p>
+              </div>
+              <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">✓ Specific Rule · Evidence Gate</span>
+                  <span class="text-[11px] font-mono text-teal/80">Observable Proof</span>
+                </div>
+                <p class="font-mono text-xs sm:text-sm text-ink bg-white/85 rounded-xl p-3 border border-teal/15 leading-relaxed">
+                  "<strong>Report only if</strong> you can quote the exact source line and name the specific rule violated.<br />
+                  <strong>Otherwise:</strong> do not report."
+                </p>
+                <p class="text-xs text-inkmuted mt-2.5">Why it works: Replaces subjective feeling with a concrete, auditable evidence requirement.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Anchored Severity Ladder (4 Cards) -->
+        <div>
+          <div class="mb-4">
+            <h3 class="font-serif text-xl font-semibold text-ink">Anchored Severity Ladder</h3>
+            <p class="text-xs text-inksubtle mt-0.5">Never use bare labels like "High" or "Medium" — anchor every tier to a concrete failure mode and code example.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Critical -->
+            <div class="severity-card rounded-2xl bg-alabaster border border-warmborder p-4 relative overflow-hidden flex flex-col justify-between">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-mutedred"></div>
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded-md bg-mutedred text-white font-mono text-[11px] font-semibold uppercase">Critical</span>
+                  <span class="font-mono text-[11px] text-mutedred">BLOCK MERGE</span>
+                </div>
+                <p class="text-sm font-medium text-ink mb-2.5">Data loss, auth bypass, or RCE in production.</p>
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder p-2.5 font-mono text-[11px] text-inkmuted break-words">
+                db.query("SELECT * FROM users WHERE id=" + req.params.id)
+              </div>
+            </div>
+
+            <!-- High -->
+            <div class="severity-card rounded-2xl bg-alabaster border border-warmborder p-4 relative overflow-hidden flex flex-col justify-between">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-terracotta"></div>
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded-md bg-terracotta text-white font-mono text-[11px] font-semibold uppercase">High</span>
+                  <span class="font-mono text-[11px] text-terracotta">FIX NOW</span>
+                </div>
+                <p class="text-sm font-medium text-ink mb-2.5">Incorrect output for realistic user input.</p>
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder p-2.5 font-mono text-[11px] text-inkmuted">
+                Off-by-one in pagination (<span class="text-ink">i &lt; total - 1</span>) dropping the last page.
+              </div>
+            </div>
+
+            <!-- Medium -->
+            <div class="severity-card rounded-2xl bg-alabaster border border-warmborder p-4 relative overflow-hidden flex flex-col justify-between">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-amberwarm"></div>
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded-md bg-amberwarm text-white font-mono text-[11px] font-semibold uppercase">Medium</span>
+                  <span class="font-mono text-[11px] text-amberwarm">FIX SOON</span>
+                </div>
+                <p class="text-sm font-medium text-ink mb-2.5">Resource leak or bug triggered under load.</p>
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder p-2.5 font-mono text-[11px] text-inkmuted">
+                File handle opened inside loop without <span class="text-ink">with</span> / <span class="text-ink">defer close</span>.
+              </div>
+            </div>
+
+            <!-- Low / Style -->
+            <div class="severity-card rounded-2xl bg-alabaster border border-warmborder p-4 relative overflow-hidden flex flex-col justify-between">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-inksubtle"></div>
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded-md bg-inksubtle text-white font-mono text-[11px] font-semibold uppercase">Low / Style</span>
+                  <span class="font-mono text-[11px] text-inksubtle">OMIT DEFAULT</span>
+                </div>
+                <p class="text-sm font-medium text-ink mb-2.5">Readability &amp; formatting preferences only.</p>
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder p-2.5 font-mono text-[11px] text-mutedred font-medium">
+                DO NOT include unless explicitly asked in the prompt.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disable-then-Rebuild Callout Box -->
+        <div class="rounded-2xl bg-mutedred/8 border border-mutedred/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-mutedred text-white flex items-center justify-center font-serif font-bold text-base shadow-sm">
+            40%
+          </div>
+          <div>
+            <h4 class="font-semibold text-ink text-base mb-1">Disable-then-Rebuild Rule — Protect Trust Across Categories</h4>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              False positives are contagious. If a noisy category like <strong class="text-ink">"comment accuracy" has a 40% false-positive rate</strong>, developers stop reading the bot altogether — including its valid <strong class="text-ink">security findings</strong>. <strong class="text-ink">Disable the noisy category completely</strong>, rebuild and validate its rules in an offline side prompt, and re-enable only once precision meets your bar.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: PILLAR 2 — FEW-SHOT PROMPTING DEEP-DIVE (DOMAIN 4.2)       -->
+    <!-- ===================================================================== -->
+    <section id="pillar-2" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-teal">03 · Pillar 2 · Domain 4.2</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Few-Shot Prompting Deep-Dive</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Show 2–4 targeted examples with reasoning so Claude generalizes your judgment to messy, unseen inputs.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-8">
+        <!-- Memorable Analogy Banner (Teal) -->
+        <div class="rounded-2xl bg-teal/8 border border-teal/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-teal text-white flex items-center justify-center shadow-sm">
+            <!-- Utensils / Chef Analogy Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"></path>
+              <line x1="6" y1="17" x2="18" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">The Apprentice Chef Analogy</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Handing an apprentice a 3-page essay on <em class="text-ink">"plating nicely"</em> yields 5 wildly inconsistent dishes. Showing <strong class="text-ink">2–4 plated examples — with the head chef explaining why each garnish sits where it does</strong> — nails consistency on the very next plate.
+            </p>
+          </div>
+        </div>
+
+        <!-- Visual XML Prompt Architecture & 3-Part Example Anatomy -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Exact Prompt Ordering Flow (5 cols) -->
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="font-serif text-xl font-semibold text-ink mb-1">XML Prompt Architecture</h3>
+            <p class="text-xs text-inkmuted mb-3">Strict ordering prevents instructions from getting lost and keeps examples cleanly separated from live data.</p>
+
+            <!-- Step 1 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-terracotta text-white font-mono text-xs font-bold flex items-center justify-center">1</span>
+              <div>
+                <div class="font-semibold text-sm text-ink">Task Instructions &amp; Explicit Criteria</div>
+                <p class="text-xs text-inkmuted mt-0.5">Define the role, Report / Skip boundaries, and anchored severity or escalation rules first.</p>
+              </div>
+            </div>
+
+            <!-- Connector Arrow -->
+            <div class="flex justify-center text-inksubtle">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="6 14 12 20 18 14"></polyline></svg>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="rounded-2xl bg-teal/8 border border-teal/30 p-4 flex items-start gap-3">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-teal text-white font-mono text-xs font-bold flex items-center justify-center">2</span>
+              <div>
+                <div class="font-semibold text-sm text-ink"><span class="tech-badge">&lt;examples&gt;</span> (2–4 Targeted)</div>
+                <p class="text-xs text-inkmuted mt-0.5">Wrap each case in <span class="tech-badge">&lt;example&gt;</span> with Input, Reasoning, and Output. Include contrast pairs.</p>
+              </div>
+            </div>
+
+            <!-- Connector Arrow -->
+            <div class="flex justify-center text-inksubtle">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="4" x2="12" y2="20"></line><polyline points="6 14 12 20 18 14"></polyline></svg>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 flex items-start gap-3">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-slateblue text-white font-mono text-xs font-bold flex items-center justify-center">3</span>
+              <div>
+                <div class="font-semibold text-sm text-ink"><span class="tech-badge">&lt;document&gt;{{live_input}}&lt;/document&gt;</span></div>
+                <p class="text-xs text-inkmuted mt-0.5">Place the live user payload last, clearly delimited by XML tags so Claude never confuses examples with live data.</p>
+              </div>
+            </div>
+
+            <!-- Extended Thinking Note -->
+            <div class="rounded-2xl bg-plum/8 border border-plum/25 p-4 mt-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-plum mb-1">Note on Extended Thinking</div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Multishot prompting <strong class="text-ink">still helps with Extended Thinking</strong> — just ensure your examples demonstrate <strong class="text-ink">reasoning patterns</strong> (how to weigh edge cases), not bare input → output pairs.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: 3-Part Example Anatomy Code Panel (7 cols) -->
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inkmuted">3-Part &lt;example&gt; Anatomy · Customer Support</span>
+              <span class="text-[11px] font-mono text-teal font-medium">Input + Reasoning + Output</span>
+            </div>
+
+            <div class="code-panel rounded-2xl p-5 text-xs sm:text-[13px] leading-relaxed overflow-x-auto shadow-editorial">
+<pre class="whitespace-pre-wrap"><span class="text-inksubtle">&lt;examples&gt;</span>
+  <span class="text-terracotta">&lt;example&gt;</span>
+    <span class="text-amberwarm">&lt;input&gt;</span>
+      User: "My order from last Tuesday hasn't arrived and I want my money back."
+    <span class="text-amberwarm">&lt;/input&gt;</span>
+
+    <span class="text-teal">&lt;reasoning&gt;</span>
+      Delivery exception within standard policy (lost package, &lt; 30 days,
+      within auto-approve threshold). No policy exception requested.
+      Resolve autonomously instead of escalating.
+    <span class="text-teal">&lt;/reasoning&gt;</span>
+
+    <span class="text-[#8FB8DE]">&lt;output&gt;</span>
+      {"action": "resolve", "tool": "issue_refund", "escalate": false}
+    <span class="text-[#8FB8DE]">&lt;/output&gt;</span>
+  <span class="text-terracotta">&lt;/example&gt;</span>
+<span class="text-inksubtle">&lt;/examples&gt;</span></pre>
+            </div>
+
+            <!-- 3 Mini Legend Badges beneath code block -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold text-amberwarm mb-0.5">1. &lt;input&gt;</div>
+                <p class="text-xs text-inkmuted">Realistic, messy phrasing matching production traffic.</p>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold text-teal mb-0.5">2. &lt;reasoning&gt;</div>
+                <p class="text-xs text-inkmuted">Explains <em>why</em> this action beat the tempting alternative.</p>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold text-slateblue mb-0.5">3. &lt;output&gt;</div>
+                <p class="text-xs text-inkmuted">Exact target shape with zero stray commentary.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Real-World Use Case Cards -->
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-4">4 High-Leverage Few-Shot Use Cases</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Use Case 1 -->
+            <div class="usecase-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold">01 · JUDGMENT</span>
+                <h4 class="font-semibold text-ink text-sm sm:text-base">Ambiguous Cases (Contrast Pairs)</h4>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Show two similar-looking cases that require <strong class="text-ink">opposite actions</strong> (e.g., standard late delivery → auto-refund vs. customer demanding a 90-day policy exception → escalate). Contrast pairs teach <strong class="text-ink">generalization</strong>, not memorization.
+              </p>
+            </div>
+
+            <!-- Use Case 2 -->
+            <div class="usecase-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-slateblue/15 text-slateblue font-mono text-[11px] font-semibold">02 · SHAPE</span>
+                <h4 class="font-semibold text-ink text-sm sm:text-base">Format Consistency</h4>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Show 3 findings shaped strictly as <span class="tech-badge">{location, issue, severity, suggested_fix}</span>. Demonstrating the exact cadence eliminates trailing prose, renamed keys, or missing fields.
+              </p>
+            </div>
+
+            <!-- Use Case 3 -->
+            <div class="usecase-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-terracotta/15 text-terracotta font-mono text-[11px] font-semibold">03 · PRECISION</span>
+                <h4 class="font-semibold text-ink text-sm sm:text-base">False-Positive Reduction</h4>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Pair <strong class="text-ink">1 vulnerable SQL string concatenation</strong> with <strong class="text-ink">1 safe parameterized</strong> <span class="tech-badge">db.query("SELECT ... WHERE id = $1", [id])</span> explicitly labeled <span class="tech-badge">not_a_finding</span>.
+              </p>
+            </div>
+
+            <!-- Use Case 4 -->
+            <div class="usecase-card rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-plum/15 text-plum font-mono text-[11px] font-semibold">04 · LAYOUTS</span>
+                <h4 class="font-semibold text-ink text-sm sm:text-base">Varied Document Structures</h4>
+              </div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Provide <strong class="text-ink">1 example per structural variant</strong> (e.g., messy invoice tables vs. paragraph line items, or inline vs. bibliography citations) so unseen layouts don't silently return <span class="tech-badge">null</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: PILLAR 3 — VALIDATION, RETRY & SELF-CORRECTION LOOPS (4.4) -->
+    <!-- ===================================================================== -->
+    <section id="pillar-3" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-slateblue">04 · Pillar 3 · Domain 4.4</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Validation, Retry &amp; Self-Correction Loops</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Pair programmatic validators with targeted retry feedback — and know exactly when NOT to retry.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-8">
+        <!-- Memorable Analogy Banner (Slateblue) -->
+        <div class="rounded-2xl bg-slateblue/8 border border-slateblue/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-slateblue text-white flex items-center justify-center shadow-sm">
+            <!-- Calculator / Accountant Analogy Icon -->
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="8" y1="10" x2="8.01" y2="10"></line>
+              <line x1="12" y1="10" x2="12.01" y2="10"></line>
+              <line x1="16" y1="10" x2="16.01" y2="10"></line>
+              <line x1="8" y1="14" x2="8.01" y2="14"></line>
+              <line x1="12" y1="14" x2="12.01" y2="14"></line>
+              <line x1="16" y1="14" x2="16.01" y2="14"></line>
+              <line x1="8" y1="18" x2="12" y2="18"></line>
+              <line x1="16" y1="18" x2="16.01" y2="18"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">The Spellchecker vs. The Accountant</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              A strict JSON schema (<span class="tech-badge">tool_use</span>) is a <strong class="text-ink">spellchecker</strong>: it catches syntax errors (malformed JSON, wrong types, missing keys). A validation-retry loop is an <strong class="text-ink">accountant</strong>: it catches semantic errors (line items <span class="tech-badge">$150 + $300 = $450</span>, yet stated total is <span class="tech-badge">$500</span>).
+            </p>
+          </div>
+        </div>
+
+        <!-- 4-Step Visual Retry-with-Error-Feedback Loop -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="font-serif text-xl font-semibold text-ink">Mechanics of Retry-with-Error-Feedback</h3>
+            <span class="font-mono text-xs text-mutedred font-medium">Rule: Generic "try again" fails — specific field errors work.</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <!-- Loop Step 1 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-slateblue text-white font-mono text-[11px] font-semibold">STEP 1</span>
+                <span class="font-mono text-[11px] text-inksubtle">SYNTAX</span>
+              </div>
+              <h4 class="font-semibold text-sm text-ink mb-1">Call with Forced Tool</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Invoke Claude with <span class="tech-badge">tool_use</span> + strict JSON schema so the response is guaranteed structurally valid.
+              </p>
+            </div>
+
+            <!-- Loop Step 2 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-slateblue text-white font-mono text-[11px] font-semibold">STEP 2</span>
+                <span class="font-mono text-[11px] text-inksubtle">SEMANTICS</span>
+              </div>
+              <h4 class="font-semibold text-sm text-ink mb-1">Programmatic Validator</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Run deterministic code checks: sum line items, verify date ranges, confirm quoted source lines exist verbatim.
+              </p>
+            </div>
+
+            <!-- Loop Step 3 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-terracotta text-white font-mono text-[11px] font-semibold">STEP 3</span>
+                <span class="font-mono text-[11px] text-inksubtle">FEEDBACK</span>
+              </div>
+              <h4 class="font-semibold text-sm text-ink mb-1">Append Verbatim + Exact Error</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                If recoverable: append the assistant turn <strong class="text-ink">verbatim</strong> plus concrete field-level error text (e.g., <span class="tech-badge">sum 450 != stated 500</span>).
+              </p>
+            </div>
+
+            <!-- Loop Step 4 -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[11px] font-semibold">STEP 4</span>
+                <span class="font-mono text-[11px] text-inksubtle">CAP: 1–2×</span>
+              </div>
+              <h4 class="font-semibold text-sm text-ink mb-1">Bounded Retry (Max 1–2×)</h4>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Cap retries tightly. If still failing after 1–2 attempts, route to human review or return a flagged partial result.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Decision Matrix: When Retry HELPS vs. When Retry HURTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- HELPS -->
+          <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-teal text-white flex items-center justify-center font-bold text-sm">✓</span>
+                <h4 class="font-serif text-lg font-semibold text-ink">When Retry HELPS</h4>
+              </div>
+              <span class="font-mono text-[11px] font-semibold uppercase text-teal">Recoverable Errors</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-3">The information <em>is</em> in the source document, but Claude misread, mis-placed, or miscalculated it.</p>
+            <ul class="space-y-2 text-sm text-inkmuted">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                <span><strong class="text-ink">Wrong field placement</strong> (e.g., vendor address placed in shipping field).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                <span><strong class="text-ink">Line items don't sum</strong> to the stated invoice total.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                <span><strong class="text-ink">Date outside document range</strong> (e.g., due date precedes invoice date).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                <span><strong class="text-ink">Missing quoted source line</strong> required by your evidence rule.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- HURTS -->
+          <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-mutedred text-white flex items-center justify-center font-bold text-sm">×</span>
+                <h4 class="font-serif text-lg font-semibold text-ink">When Retry HURTS — Stop!</h4>
+              </div>
+              <span class="font-mono text-[11px] font-semibold uppercase text-mutedred">Do Not Retry</span>
+            </div>
+            <p class="text-xs text-inkmuted mb-3">The information is <strong class="text-ink">genuinely absent from the source</strong> (e.g., invoice PDF has no Tax ID).</p>
+            <ul class="space-y-2 text-sm text-inkmuted">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span>
+                <span><strong class="text-ink">Aggressive retries pressure Claude to hallucinate</strong> plausible-looking fake values just to satisfy the validator.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span>
+                <span><strong class="text-ink">Fix:</strong> Make the schema field nullable (<span class="tech-badge">string | null</span>), detect "absent in source" in the validator, and return structured <span class="tech-badge">null</span> + reason.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Self-Correction Signals Baked into Schema -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-2">
+          <!-- Left: Annotated JSON Preview Box (6 cols) -->
+          <div class="lg:col-span-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inkmuted">Self-Correction Signals in Schema</span>
+              <span class="text-[11px] font-mono text-slateblue font-medium">Invoice Extraction JSON</span>
+            </div>
+            <div class="code-panel rounded-2xl p-5 text-xs sm:text-[13px] leading-relaxed overflow-x-auto shadow-editorial">
+<pre class="whitespace-pre-wrap">{
+  "line_items": [
+    {"desc": "Cloud Hosting", "amount": 150.00},
+    {"desc": "Support Retainer", "amount": 300.00}
+  ],
+  <span class="text-teal">"calculated_total": 450.00,</span>      <span class="text-inksubtle">// Forces item-by-item check</span>
+  <span class="text-amberwarm">"stated_total": 500.00,</span>          <span class="text-inksubtle">// As printed on PDF</span>
+  <span class="text-terracotta">"total_discrepancy": true,</span>       <span class="text-inksubtle">// Triggers validator / review</span>
+  <span class="text-[#8FB8DE]">"conflict_detected": false,</span>      <span class="text-inksubtle">// Header vs footer agreement</span>
+  <span class="text-[#D4A6D4]">"detected_pattern": "missing_tax_line"</span> <span class="text-inksubtle">// Tracks rule FP rate</span>
+}</pre>
+            </div>
+          </div>
+
+          <!-- Right: 3 Signal Explanations (6 cols) -->
+          <div class="lg:col-span-6 space-y-3">
+            <h3 class="font-serif text-xl font-semibold text-ink">Why Bake These 3 Fields into Your Schema?</h3>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-xs font-semibold text-teal mb-1">1. calculated_total vs. stated_total</div>
+              <p class="text-sm text-inkmuted leading-snug">
+                Requiring Claude to compute the sum alongside the printed total forces it to inspect every line item — often <strong class="text-ink">self-correcting in a single pass</strong> before your validator even runs.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-xs font-semibold text-slateblue mb-1">2. conflict_detected</div>
+              <p class="text-sm text-inkmuted leading-snug">
+                Explicitly flags disagreeing sections (e.g., header date vs. footer date) so downstream code can <strong class="text-ink">route ambiguous docs to human review</strong> instead of silently picking one.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="font-mono text-xs font-semibold text-plum mb-1">3. detected_pattern (or rule_id)</div>
+              <p class="text-sm text-inkmuted leading-snug">
+                Tagging every finding lets you <strong class="text-ink">group user dismissals by rule</strong> — turning vague complaints into exact per-category FP telemetry.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: 6-STEP PRECISION-TUNING WORKFLOW (INTERACTIVE CHECKLIST)   -->
+    <!-- ===================================================================== -->
+    <section id="workflow" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-plum">05 · Putting It Together</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">6-Step Precision-Tuning Workflow</h2>
+        </div>
+
+        <!-- Interactive Checklist Progress Indicator -->
+        <div class="no-print flex items-center gap-3 bg-white border border-warmborder rounded-2xl px-4 py-2 shadow-sm">
+          <div class="text-xs font-mono text-inkmuted">
+            Progress: <strong id="workflow-progress-text" class="text-teal">0 / 6</strong>
+          </div>
+          <div class="w-24 h-2 rounded-full bg-cream overflow-hidden">
+            <div id="workflow-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Rows of 3 Clickable Numbered Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="workflow-grid">
+        <!-- Step 01 -->
+        <div data-step="1" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">01</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-base mb-1.5">Baseline FP/FN per Category</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Run your eval set, group results by <span class="tech-badge">detected_pattern</span>, and measure precision and recall per category before touching the prompt.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">MEASURE FIRST</div>
+        </div>
+
+        <!-- Step 02 -->
+        <div data-step="2" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">02</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-base mb-1.5">Rewrite Vague Rules</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Convert top false-positive categories into explicit <strong class="text-ink">Report-when / Skip-when</strong> rules anchored with concrete code or policy examples.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 4.1</div>
+        </div>
+
+        <!-- Step 03 -->
+        <div data-step="3" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-teal/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">03</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-base mb-1.5">Add 2–4 Few-Shot Examples</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Include contrast pairs with reasoning per noisy category; wrap inside <span class="tech-badge">&lt;examples&gt;</span> XML tags placed after instructions.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 4.2</div>
+        </div>
+
+        <!-- Step 04 -->
+        <div data-step="4" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-slateblue/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">04</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-base mb-1.5">Wrap in Validation-Retry Loop</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Force schema via <span class="tech-badge">tool_use</span>, run programmatic semantic checks, and retry once with exact field-level errors (never for absent source data).
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 4.4</div>
+        </div>
+
+        <!-- Step 05 -->
+        <div data-step="5" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-mutedred/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-mutedred/12 text-mutedred font-mono text-sm font-bold">05</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-base mb-1.5">Track Dismissals Weekly</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Group UI dismissals by <span class="tech-badge">detected_pattern</span>; temporarily disable any category exceeding your FP threshold to protect user trust.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">PRODUCTION OPS</div>
+        </div>
+
+        <!-- Step 06 -->
+        <div data-step="6" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-plum/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold">06</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-base mb-1.5">Evaluate Before &amp; After</h3>
+            <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+              Measure every prompt revision objectively using the <strong class="text-ink">Anthropic Console Evaluation tool</strong> or <strong class="text-ink">Promptfoo</strong> before shipping.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">RIGOROUS EVALS</div>
+        </div>
+      </div>
+      <p class="no-print text-xs text-inksubtle mt-2.5 text-right">Tip: Click any workflow card to check off your progress (saved locally).</p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: EXAM-STYLE FOCUS POINTS & TRAP DETECTOR (CLICK-TO-REVEAL)  -->
+    <!-- ===================================================================== -->
+    <section id="traps" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-mutedred">06 · Exam Readiness</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Exam-Style Focus Points &amp; Trap Detector</h2>
+        </div>
+
+        <!-- Reveal All / Hide All Toggle -->
+        <button
+          type="button"
+          id="toggle-all-traps-btn"
+          class="no-print inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-ink hover:bg-inkmuted text-white text-xs font-medium transition-colors self-start sm:self-auto"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="toggle-all-traps-label">Reveal All Verdicts</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="traps-grid">
+        <!-- Trap 1 -->
+        <article class="trap-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 01 · CALIBRATION</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.1</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Our prompt has high false positives — should we add 'be conservative' or 'only report high-confidence findings'?"
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Exam Verdict: NO</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Self-reported confidence is <strong class="text-ink">poorly calibrated</strong>. Replace with explicit <strong class="text-ink">Report / Skip criteria</strong> + few-shot contrast pairs.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 2 -->
+        <article class="trap-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 02 · SAMPLE Q3</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.1 &amp; D4.2</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "Support agent stuck at 55% First-Contact Resolution. Add a confidence score, sentiment analysis, or a separate classifier?"
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Exam Verdict: NONE OF THOSE</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Add <strong class="text-ink">explicit escalation criteria</strong> (clear thresholds) + <strong class="text-ink">2–4 few-shot examples with reasoning</strong> showing when to resolve vs. escalate.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 3 -->
+        <article class="trap-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 03 · FEW-SHOT COUNT</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.2</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "How many few-shot examples should we include in a production prompt: 1, 2–4, or 10?"
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Exam Verdict: 2–4 TARGETED</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Include <strong class="text-ink">2–4 targeted examples</strong> (each with Input + Reasoning + Output). 1 fails to establish a pattern; 10 wastes tokens and risks overfitting.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 4 -->
+        <article class="trap-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 04 · SCHEMA LIMITS</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.4</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "We added a strict JSON schema via tool_use — why do extracted invoice totals still fail to add up?"
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Exam Verdict: SYNTAX ≠ SEMANTICS</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Schemas fix syntax, not arithmetic. Add <span class="tech-badge">calculated_total</span> alongside <span class="tech-badge">stated_total</span> + a <strong class="text-ink">validation-retry loop</strong>.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 5 -->
+        <article class="trap-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 05 · ABSENT DATA</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.4</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "An invoice PDF lacks a Tax ID and fails our required-field validator. Should we retry 3 times?"
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Exam Verdict: NO — STOP!</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Retrying absent data <strong class="text-ink">pressures Claude to hallucinate</strong>. Detect absence in the validator and return structured <span class="tech-badge">null</span> + reason.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 6 -->
+        <article class="trap-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/10 text-mutedred">TRAP 06 · NOISY RULE</span>
+              <span class="font-mono text-[11px] text-inksubtle">D4.1</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              "One noisy review category (40% FP) is annoying developers. Should we leave it on while we tune it?"
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Exam Verdict: DISABLE → REBUILD</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Turn it off immediately. High FPs in one noisy category <strong class="text-ink">erode trust across ALL categories</strong>, causing devs to ignore real bugs.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 7: FOOTER                                                     -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/10-prompt-engineering/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/10-prompt-engineering/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 10 Visual Summary · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: REWRITES EXPLORER, WORKFLOW TRACKER & TRAP DETECTOR -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Interactive Vague vs. Specific Rewrites Explorer
+      // -----------------------------------------------------------------------
+      const rewriteTabs = document.querySelectorAll('.rewrite-tab');
+      const rewritePanels = document.querySelectorAll('[data-rewrite-panel]');
+
+      function setActiveRewrite(key) {
+        rewriteTabs.forEach((tab) => {
+          const isMatch = tab.getAttribute('data-rewrite') === key;
+          tab.classList.toggle('is-active', isMatch);
+        });
+
+        rewritePanels.forEach((panel) => {
+          const panelKey = panel.getAttribute('data-rewrite-panel');
+          if (key === 'all' || panelKey === key) {
+            panel.classList.remove('hidden');
+            panel.classList.add('grid');
+          } else {
+            panel.classList.add('hidden');
+            panel.classList.remove('grid');
+          }
+        });
+      }
+
+      rewriteTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setActiveRewrite(tab.getAttribute('data-rewrite'));
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive 6-Step Precision-Tuning Workflow Checklist
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'ccaf_sec10_workflow_v1';
+      const stepCards = document.querySelectorAll('#workflow-grid .step-card');
+      const progressText = document.getElementById('workflow-progress-text');
+      const progressBar = document.getElementById('workflow-progress-bar');
+
+      const completedSteps = new Set();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            parsed.forEach((id) => completedSteps.add(String(id)));
+          }
+        }
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed environments
+      }
+
+      function renderWorkflowState() {
+        stepCards.forEach((card) => {
+          const stepId = card.getAttribute('data-step');
+          const checkBox = card.querySelector('.step-check');
+          const isDone = completedSteps.has(stepId);
+
+          if (isDone) {
+            card.classList.add('is-done');
+            if (checkBox) {
+              checkBox.style.backgroundColor = '#2A6F68';
+              checkBox.style.borderColor = '#2A6F68';
+              checkBox.innerHTML =
+                '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            }
+          } else {
+            card.classList.remove('is-done');
+            if (checkBox) {
+              checkBox.style.backgroundColor = 'transparent';
+              checkBox.style.borderColor = '#E6E0D4';
+              checkBox.innerHTML = '';
+            }
+          }
+        });
+
+        const count = completedSteps.size;
+        const pct = stepCards.length > 0 ? Math.round((count / stepCards.length) * 100) : 0;
+        if (progressText) progressText.textContent = count + ' / ' + stepCards.length;
+        if (progressBar) progressBar.style.width = pct + '%';
+      }
+
+      stepCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const stepId = card.getAttribute('data-step');
+          if (completedSteps.has(stepId)) {
+            completedSteps.delete(stepId);
+          } else {
+            completedSteps.add(stepId);
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedSteps)));
+          } catch (e) {
+            // Ignore storage restrictions in sandboxed environments
+          }
+          renderWorkflowState();
+        });
+      });
+
+      renderWorkflowState();
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive Exam Trap Detector (Click-to-Reveal + Reveal All Toggle)
+      // -----------------------------------------------------------------------
+      const trapCards = document.querySelectorAll('#traps-grid .trap-card');
+      const toggleAllBtn = document.getElementById('toggle-all-traps-btn');
+      const toggleAllLabel = document.getElementById('toggle-all-traps-label');
+
+      function updateToggleAllLabel() {
+        if (!toggleAllLabel) return;
+        const allOpen = Array.from(trapCards).every((card) => {
+          const verdict = card.querySelector('.trap-verdict');
+          return verdict && !verdict.classList.contains('hidden');
+        });
+        toggleAllLabel.textContent = allOpen ? 'Hide All Verdicts' : 'Reveal All Verdicts';
+      }
+
+      function setCardReveal(card, show) {
+        const verdict = card.querySelector('.trap-verdict');
+        const btn = card.querySelector('.trap-toggle-btn');
+        if (!verdict || !btn) return;
+        if (show) {
+          verdict.classList.remove('hidden');
+          btn.textContent = 'Hide Exam Verdict';
+        } else {
+          verdict.classList.add('hidden');
+          btn.textContent = 'Reveal Exam Verdict';
+        }
+      }
+
+      trapCards.forEach((card) => {
+        const btn = card.querySelector('.trap-toggle-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const verdict = card.querySelector('.trap-verdict');
+          const isCurrentlyHidden = verdict ? verdict.classList.contains('hidden') : true;
+          setCardReveal(card, isCurrentlyHidden);
+          updateToggleAllLabel();
+        });
+      });
+
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+          const anyHidden = Array.from(trapCards).some((card) => {
+            const verdict = card.querySelector('.trap-verdict');
+            return verdict && verdict.classList.contains('hidden');
+          });
+          trapCards.forEach((card) => setCardReveal(card, anyHidden));
+          updateToggleAllLabel();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

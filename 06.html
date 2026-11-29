@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 6: MCP Integration — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Interactive error tab buttons */
+    .error-tab {
+      transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    .error-tab:hover {
+      transform: translateY(-1px);
+    }
+    .error-tab.is-active {
+      background-color: var(--tab-color);
+      color: #FFFFFF;
+      border-color: var(--tab-color);
+      box-shadow: 0 4px 14px rgba(25, 24, 22, 0.12);
+    }
+    .error-tab.is-active .tab-dot {
+      background-color: #FFFFFF !important;
+    }
+
+    /* Interactive scope cards */
+    .scope-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    .scope-card:hover {
+      transform: translateY(-2px);
+    }
+    .scope-card.is-active {
+      background-color: #FFFFFF;
+      border-color: var(--scope-color);
+      box-shadow: 0 0 0 2px var(--scope-color), 0 10px 24px rgba(25, 24, 22, 0.07);
+    }
+
+    /* Interactive checklist card completed state */
+    .focus-card {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+    .focus-card:hover {
+      transform: translateY(-1px);
+    }
+    .focus-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .focus-card.is-done .focus-title {
+      color: #2A6F68;
+    }
+
+    /* Subtle dark warm code surface for JSON & CLI */
+    .code-surface {
+      background-color: #1F1D1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2A;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.4rem !important;
+      }
+      .kpi-card,
+      .scope-card,
+      .focus-card,
+      article {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      .code-surface {
+        background-color: #F7F4EE !important;
+        color: #191816 !important;
+        border: 1px solid #D8D1C5 !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 6 · MCP INTEGRATION
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            Domain 2 · Tasks 2.2 &amp; 2.4
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accent -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-terracotta/8 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            MCP Integration — <span class="text-terracotta italic font-medium">Errors, Servers &amp; Resources</span>
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            The Model Context Protocol (MCP) is an open <span class="tech-badge">JSON-RPC 2.0</span> contract between an LLM host and capability servers — the quality of that contract (errors, descriptions, and resources) determines whether an agent recovers smartly or thrashes.
+          </p>
+
+          <!-- Real-World Analogy Callout Strip -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4 sm:p-5 flex flex-col sm:flex-row items-start gap-4">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-terracotta/12 text-terracotta flex items-center justify-center">
+              <!-- Plug / Connection SVG -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22v-5"></path>
+                <path d="M9 8V2"></path>
+                <path d="M15 8V2"></path>
+                <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-mono font-semibold uppercase tracking-wider text-terracotta mb-1">Mental Model · The USB-C + Restaurant Kitchen Analogy</div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                MCP is the universal <strong class="text-ink">USB-C plug</strong> for AI tools, and its runtime contract works like a great restaurant kitchen: <strong class="text-ink">clear pinned menus</strong> (<span class="tech-badge">Resources</span>), <strong class="text-ink">well-labeled order tickets</strong> (<span class="tech-badge">Tools</span>), and <strong class="text-ink">specific kitchen error slips</strong> (<span class="tech-badge">Structured Errors</span>) so the waiter (the Agent) never guesses blindly.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 4 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Protocol Surface</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">3 Primitives</div>
+            <p class="text-xs text-inkmuted leading-snug"><strong class="text-ink">Tools</strong> (model), <strong class="text-ink">Resources</strong> (app / read-only), and <strong class="text-ink">Prompts</strong> (user).</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Wire Layer</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">3 Transports</div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">stdio</span> (local), <span class="tech-badge">http</span> / <span class="tech-badge">streamable-http</span> (5x auto-retry), legacy <span class="tech-badge">sse</span>.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Failure Taxonomy</span>
+              <svg class="w-4 h-4 text-mutedred" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">4 Error Classes</div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">transient</span>, <span class="tech-badge">validation</span>, <span class="tech-badge">business</span>, <span class="tech-badge">permission</span> (+ <span class="tech-badge">not_found</span> ≠ error).</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Claude Code Wiring</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">3 Config Scopes</div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">local</span> &gt; <span class="tech-badge">project</span> (<span class="tech-badge">.mcp.json</span>) &gt; <span class="tech-badge">user</span> (<span class="tech-badge">~/.claude.json</span>).</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: MCP AT 30,000 FEET — THE 3 PRIMITIVES & TRANSPORTS         -->
+    <!-- ===================================================================== -->
+    <section id="primitives" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · MCP at 30,000 Feet</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">The 3 Primitives &amp; Wire Transports</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Servers negotiate capabilities over a stateful session and expose three distinct primitives based on <em>who</em> triggers them.
+        </p>
+      </div>
+
+      <!-- 3 Side-by-Side Primitive Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+        <!-- Tool Card -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold">CONTROLLED BY: MODEL</span>
+              <div class="w-9 h-9 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+              </div>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink mb-2">Tool</h3>
+            <p class="text-sm text-inkmuted leading-relaxed mb-4">
+              Executable actions that may have side effects, call external APIs, or require arguments the model reasons over.
+            </p>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 mb-4 text-xs text-inkmuted">
+              <span class="font-mono font-semibold text-terracotta uppercase tracking-wider">Analogy:</span> Pressing a button or submitting a kitchen order ticket that changes state.
+            </div>
+          </div>
+          <div class="pt-3 border-t border-warmborder/70">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2">Examples</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="tech-badge">create_issue</span>
+              <span class="tech-badge">run_query</span>
+              <span class="tech-badge">send_email</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Resource Card -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">CONTROLLED BY: APP / USER</span>
+              <div class="w-9 h-9 rounded-xl bg-teal/10 text-teal flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </div>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink mb-2">Resource</h3>
+            <p class="text-sm text-inkmuted leading-relaxed mb-4">
+              Read-only, URI-addressable, cacheable content attached passively to give the model context without tool calls.
+            </p>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 mb-4 text-xs text-inkmuted">
+              <span class="font-mono font-semibold text-teal uppercase tracking-wider">Analogy:</span> Reading a pinned menu or team whiteboard — zero side effects.
+            </div>
+          </div>
+          <div class="pt-3 border-t border-warmborder/70">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2">Examples</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="tech-badge">jira://issues/PROJ-123</span>
+              <span class="tech-badge">postgres://schema/orders</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prompt Card -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-slateblue"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-semibold">CONTROLLED BY: USER</span>
+              <div class="w-9 h-9 rounded-xl bg-slateblue/10 text-slateblue flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+              </div>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink mb-2">Prompt</h3>
+            <p class="text-sm text-inkmuted leading-relaxed mb-4">
+              Pre-built reusable workflow templates explicitly invoked by user choice via slash commands or menu picks.
+            </p>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3 mb-4 text-xs text-inkmuted">
+              <span class="font-mono font-semibold text-slateblue uppercase tracking-wider">Analogy:</span> Picking a saved house recipe card or running a slash macro.
+            </div>
+          </div>
+          <div class="pt-3 border-t border-warmborder/70">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2">Examples</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="tech-badge">/code-review</span>
+              <span class="tech-badge">/summarize-incident</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Compact Horizontal Transport Comparison Bar -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 sm:p-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Spec Transports · How Host &amp; Server Talk</span>
+          <span class="text-xs text-inkmuted">Inspect live transport &amp; backoff state via <span class="tech-badge">/mcp</span></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono text-sm font-semibold text-ink">stdio</span>
+              <span class="px-2 py-0.5 rounded-md bg-cream text-inkmuted font-mono text-[11px]">LOCAL SUBPROCESS</span>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Spawned locally via <span class="tech-badge">command</span> + <span class="tech-badge">args</span>. Fast &amp; private, but <strong class="text-ink">does not auto-reconnect</strong> if the process exits.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-teal/6 border border-teal/25 p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono text-sm font-semibold text-teal">http <span class="text-inksubtle font-normal">/ streamable-http</span></span>
+              <span class="px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[11px]">RECOMMENDED REMOTE</span>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Modern remote HTTP transport (<span class="tech-badge">url</span> + <span class="tech-badge">headers</span>). <strong class="text-ink">Auto-reconnects up to 5×</strong> with exponential backoff.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono text-sm font-semibold text-inkmuted">sse</span>
+              <span class="px-2 py-0.5 rounded-md bg-amberwarm/18 text-ink font-mono text-[11px]">LEGACY STREAMING</span>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Older remote Server-Sent Events transport. Still supported with <strong class="text-ink">5× backoff reconnect</strong>, superseded by Streamable HTTP.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: STRUCTURED ERROR RESPONSES (TASK 2.2) — INTERACTIVE        -->
+    <!-- ===================================================================== -->
+    <section id="errors" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Task 2.2 · Failure Contracts</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Structured Error Responses &amp; Recovery</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Click each error category below to inspect its retry semantics, real-world scenario, and exact <span class="tech-badge">CallToolResult</span> payload.
+        </p>
+      </div>
+
+      <!-- Golden Rule Callout Banner -->
+      <div class="rounded-3xl bg-terracotta/9 border border-terracotta/30 p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-start gap-4">
+        <div class="shrink-0 w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-semibold text-ink text-base mb-1">
+            Golden Rule: Put <span class="tech-badge">isError: true</span> inside <span class="tech-badge">CallToolResult</span> — NEVER as a JSON-RPC protocol error
+          </h3>
+          <p class="text-sm text-inkmuted leading-relaxed">
+            <strong class="text-ink">Why?</strong> JSON-RPC protocol errors are intercepted by the host and stay <strong class="text-ink">invisible to the LLM</strong> (reserved strictly for <em>"tool not found"</em> or <em>"method unsupported"</em>). Returning <span class="tech-badge">isError: true</span> inside <span class="tech-badge">CallToolResult</span> lets Claude read the failure metadata and self-correct.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Error Category Explorer -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Interactive Error Category Simulator</span>
+          <span class="no-print text-xs font-mono text-terracotta">Select a category to inspect payload &amp; agent decision</span>
+        </div>
+
+        <!-- 5 Clickable Pill / Tab Buttons -->
+        <div class="flex flex-wrap gap-2.5 mb-6" role="tablist" aria-label="MCP Error Categories">
+          <button type="button" role="tab" data-err="transient" style="--tab-color: #D49A3A;" class="error-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-sm font-mono font-medium text-ink">
+            <span class="tab-dot w-2 h-2 rounded-full" style="background-color: #D49A3A;"></span>
+            transient
+          </button>
+          <button type="button" role="tab" data-err="validation" style="--tab-color: #3D5A80;" class="error-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-sm font-mono font-medium text-ink">
+            <span class="tab-dot w-2 h-2 rounded-full" style="background-color: #3D5A80;"></span>
+            validation
+          </button>
+          <button type="button" role="tab" data-err="business" style="--tab-color: #D97757;" class="error-tab is-active inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-sm font-mono font-medium text-ink">
+            <span class="tab-dot w-2 h-2 rounded-full" style="background-color: #D97757;"></span>
+            business
+          </button>
+          <button type="button" role="tab" data-err="permission" style="--tab-color: #B5534C;" class="error-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-sm font-mono font-medium text-ink">
+            <span class="tab-dot w-2 h-2 rounded-full" style="background-color: #B5534C;"></span>
+            permission
+          </button>
+          <button type="button" role="tab" data-err="not_found" style="--tab-color: #2A6F68;" class="error-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-sm font-mono font-medium text-ink">
+            <span class="tab-dot w-2 h-2 rounded-full" style="background-color: #2A6F68;"></span>
+            not_found
+          </button>
+        </div>
+
+        <!-- 2-Column Detail Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Semantics & Agent Decision (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 id="err-title" class="font-serif text-2xl font-semibold text-ink">business</h3>
+                <span id="err-retry-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-mutedred/12 text-mutedred border border-mutedred/25">
+                  isRetryable: false
+                </span>
+              </div>
+
+              <div class="space-y-3.5 text-sm">
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold mb-1">Meaning</div>
+                  <p id="err-meaning" class="text-inkmuted leading-relaxed">
+                    Policy, limit, or workflow state violation — the request is well-formed, but business rules forbid it.
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-warmborder/70">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold mb-1">Real-World Scenario</div>
+                  <p id="err-scenario" class="text-ink font-medium leading-relaxed">
+                    "$750 refund exceeds the $500 single-transaction policy" or "Ticket is already closed."
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-warmborder/70">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold mb-1">Exact Agent Action</div>
+                  <p id="err-action" class="text-inkmuted leading-relaxed">
+                    Surface the <span class="tech-badge">customerMessage</span> clearly and <strong class="text-ink">stop — do NOT retry</strong>. Offer next-step options (e.g., split refund or manager approval).
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold">Owner</span>
+                  <span id="err-owner" class="px-2.5 py-1 rounded-lg bg-white border border-warmborder font-mono text-xs font-medium text-ink">
+                    Escalate / Surface to User
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Good CallToolResult JSON + Anti-Pattern Warning (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Good JSON Block -->
+            <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+                  <span id="err-json-label" class="font-mono text-xs font-semibold text-cream">Good CallToolResult · Structured Metadata</span>
+                </div>
+                <span class="font-mono text-[11px] text-inksubtle">JSON</span>
+              </div>
+              <pre class="font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto"><code id="err-json-code"></code></pre>
+            </div>
+
+            <!-- Anti-Pattern Warning Box -->
+            <div class="rounded-2xl bg-mutedred/8 border border-mutedred/25 p-4">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-mutedred text-white font-mono text-xs font-bold">×</span>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-mutedred">Canonical Anti-Pattern — Causes Runaway "Tool Storms"</span>
+              </div>
+              <div class="font-mono text-xs bg-white/80 border border-mutedred/20 rounded-xl px-3 py-2 text-ink overflow-x-auto mb-2">
+                { "isError": true, "content": [{ "type": "text", "text": "Operation failed" }] }
+              </div>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Without <span class="tech-badge">errorCategory</span> and <span class="tech-badge">isRetryable</span>, the LLM has to guess whether retrying helps — the #1 cause of infinite retry loops or premature give-ups.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subagent Local Recovery vs. Coordinator Escalation Flow -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-4">
+        <!-- Left: Subagent Local Recovery -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Subagent · Local Recovery</span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">Handles transient</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Absorb Temporary Glitches Locally</h3>
+          <ul class="space-y-2 text-sm text-inkmuted">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+              <span>Back off and retry locally with a <strong class="text-ink">strict cap</strong> (e.g., max 3 attempts).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+              <span>Try a secondary fallback endpoint or serve a stale cached read if policy allows.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+              <span>Never bother the coordinator with noisy transient blips that self-heal.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right: Coordinator Escalation Envelope -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Coordinator · Escalation Envelope</span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold">Non-retryable / Budget Exhausted</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-ink mb-2">Return 4 Structured Fields Upward</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-inkmuted">
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+              <strong class="text-ink block mb-0.5">1. Final Error Flags</strong>
+              <span class="tech-badge">errorCategory</span> &amp; <span class="tech-badge">isRetryable</span>
+            </div>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+              <strong class="text-ink block mb-0.5">2. Log Description</strong>
+              Human-readable diagnostic summary
+            </div>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+              <strong class="text-ink block mb-0.5">3. Partial Results</strong>
+              Work already gathered before failure
+            </div>
+            <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+              <strong class="text-ink block mb-0.5">4. Attempt Log</strong>
+              Endpoints &amp; retries tried (prevents duplicate work)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Highlighted Note: Empty Result != Error -->
+      <div class="rounded-2xl bg-teal/7 border border-teal/25 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 text-sm text-inkmuted">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-teal text-white font-mono text-xs font-semibold shrink-0 w-fit">EMPTY RESULT ≠ ERROR</span>
+        <p>
+          Returning <span class="tech-badge">isError: false</span> with empty content means <strong class="text-ink">"the query succeeded and returned zero rows."</strong> Never conflate zero matches with an access failure — doing so tricks the coordinator into pointless retries or misreporting state.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: MCP SERVER CONFIGURATION IN CLAUDE CODE (TASK 2.4)         -->
+    <!-- ===================================================================== -->
+    <section id="config" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Task 2.4 · Claude Code Wiring</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Scopes, <span class="font-mono text-xl sm:text-2xl">.mcp.json</span> &amp; Secret Expansion</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Wire shared team tools into git safely while keeping personal servers and API tokens strictly private.
+        </p>
+      </div>
+
+      <!-- Precedence Chain Visual Bar -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 sm:p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Name-Collision Precedence Chain (Highest → Lowest)</span>
+          <span class="text-xs text-inkmuted">Lets devs override a team server locally without editing <span class="tech-badge">.mcp.json</span></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracotta text-white font-mono text-xs font-semibold shadow-sm">
+            1. local <span class="opacity-80 font-normal">(wins)</span>
+          </span>
+          <span class="text-inksubtle font-mono text-sm">→</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal text-white font-mono text-xs font-semibold">
+            2. project
+          </span>
+          <span class="text-inksubtle font-mono text-sm">→</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slateblue text-white font-mono text-xs font-semibold">
+            3. user
+          </span>
+          <span class="text-inksubtle font-mono text-sm">→</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream border border-warmborder text-inkmuted font-mono text-xs font-medium">
+            4. plugin
+          </span>
+          <span class="text-inksubtle font-mono text-sm">→</span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream border border-warmborder text-inkmuted font-mono text-xs font-medium">
+            5. claude.ai connectors
+          </span>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Scope Switcher -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Interactive 3-Scope Switcher</span>
+          <span class="no-print text-xs font-mono text-terracotta">Click any scope card to inspect its exact CLI command</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <!-- Scope: local -->
+          <button type="button" data-scope="local" style="--scope-color: #D97757;" class="scope-card is-active text-left rounded-2xl bg-alabaster border border-warmborder p-5 focus:outline-none">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-base font-bold text-ink">local <span class="text-xs font-normal text-terracotta">(default)</span></span>
+              <span class="px-2 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold">Git: No</span>
+            </div>
+            <div class="text-xs font-mono text-inkmuted mb-2.5"><span class="tech-badge">~/.claude.json</span> (project-keyed)</div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Personal or experimental servers scoped to one repo, or local overrides with private secrets.
+            </p>
+          </button>
+
+          <!-- Scope: project -->
+          <button type="button" data-scope="project" style="--scope-color: #2A6F68;" class="scope-card text-left rounded-2xl bg-alabaster border border-warmborder p-5 focus:outline-none">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-base font-bold text-ink">project</span>
+              <span class="px-2 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold">Git: Yes</span>
+            </div>
+            <div class="text-xs font-mono text-inkmuted mb-2.5"><span class="tech-badge">.mcp.json</span> at repo root</div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Team-shared tooling (Jira, GitHub, internal APIs, deploy bots) committed to version control.
+            </p>
+          </button>
+
+          <!-- Scope: user -->
+          <button type="button" data-scope="user" style="--scope-color: #3D5A80;" class="scope-card text-left rounded-2xl bg-alabaster border border-warmborder p-5 focus:outline-none">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="font-mono text-base font-bold text-ink">user</span>
+              <span class="px-2 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold">Git: No</span>
+            </div>
+            <div class="text-xs font-mono text-inkmuted mb-2.5"><span class="tech-badge">~/.claude.json</span> (cross-project)</div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Personal utilities you want available in every repository (scratch DB, personal notes server).
+            </p>
+          </button>
+        </div>
+
+        <!-- Focused CLI Command Bar -->
+        <div class="rounded-2xl code-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="overflow-x-auto">
+            <div id="scope-cli-label" class="font-mono text-[11px] uppercase tracking-wider text-amberwarm mb-1">CLI Command · local scope (default)</div>
+            <code id="scope-cli-cmd" class="font-mono text-xs sm:text-sm text-cream whitespace-nowrap">claude mcp add --scope local --transport stdio scratch -- python ./scratch_server.py</code>
+          </div>
+          <button
+            type="button"
+            id="copy-cli-btn"
+            class="no-print shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-cream font-mono text-xs transition-colors"
+          >
+            Copy CLI
+          </button>
+        </div>
+      </div>
+
+      <!-- .mcp.json Anatomy & Env-Var Expansion (2-Column Layout) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: Annotated .mcp.json Snippet (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Project Root Config</span>
+                <h3 class="font-serif text-xl font-semibold text-ink">Anatomy of <span class="font-mono text-lg">.mcp.json</span></h3>
+              </div>
+              <button
+                type="button"
+                id="copy-mcp-json-btn"
+                class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-ink font-mono text-xs transition-colors"
+              >
+                Copy JSON
+              </button>
+            </div>
+            <div class="rounded-2xl code-surface p-4 sm:p-5 overflow-x-auto">
+<pre class="font-mono text-xs sm:text-[13px] leading-relaxed"><code id="mcp-json-code">{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+    "postgres-readonly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${DATABASE_URL_RO}"],
+      "env": { "PGSSLMODE": "require" }
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    }
+  }
+}</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-inksubtle mt-3">
+            Tip: <span class="tech-badge">type</span> accepts <span class="tech-badge">stdio</span>, <span class="tech-badge">http</span> (alias <span class="tech-badge">streamable-http</span>), or <span class="tech-badge">sse</span>.
+          </p>
+        </div>
+
+        <!-- Right: 3 Compact Callout Cards (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4 justify-between">
+          <!-- Callout 1: Secret Expansion -->
+          <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+              <h4 class="font-semibold text-sm text-ink">1. Secret Expansion (Never Commit Tokens)</h4>
+            </div>
+            <ul class="space-y-1.5 text-xs text-inkmuted leading-relaxed">
+              <li><span class="tech-badge">${VAR}</span> — expands env var; <strong class="text-ink">fails to parse if unset</strong>.</li>
+              <li><span class="tech-badge">${VAR:-default}</span> — uses fallback value if unset.</li>
+              <li>Works in <span class="tech-badge">command</span>, <span class="tech-badge">args</span>, <span class="tech-badge">env</span>, <span class="tech-badge">url</span>, and <span class="tech-badge">headers</span>. Store real secrets in your shell, CI runner, or 1Password CLI.</li>
+            </ul>
+          </div>
+
+          <!-- Callout 2: CLAUDE_PROJECT_DIR Gotcha -->
+          <div class="bg-white rounded-3xl border border-amberwarm/40 shadow-editorial p-5 bg-amberwarm/5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amberwarm"></span>
+              <h4 class="font-semibold text-sm text-ink">2. Env Gotcha: <span class="tech-badge">${CLAUDE_PROJECT_DIR}</span></h4>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <span class="tech-badge">${CLAUDE_PROJECT_DIR}</span> is populated inside the <em>server's</em> environment, not Claude Code's top-level parser. Always write <span class="tech-badge">${CLAUDE_PROJECT_DIR:-.}</span> when referencing it in top-level <span class="tech-badge">command</span> or <span class="tech-badge">args</span>.
+            </p>
+          </div>
+
+          <!-- Callout 3: Verify & Auth (/mcp) -->
+          <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slateblue"></span>
+              <h4 class="font-semibold text-sm text-ink">3. Verify, OAuth &amp; Approval (<span class="tech-badge">/mcp</span>)</h4>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Run <span class="tech-badge">/mcp</span> to view connected servers, tool/resource/prompt counts, HTTP/SSE 5× backoff state, and trigger OAuth on <span class="tech-badge">401/403</span> <span class="tech-badge">WWW-Authenticate</span>. Project servers prompt for approval on first load (reset via <span class="tech-badge">claude mcp reset-project-choices</span>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: MCP TOOLS VS. MCP RESOURCES — THE "CONTENT CATALOG"        -->
+    <!-- ===================================================================== -->
+    <section id="tools-vs-resources" class="mb-14 sm:mb-18">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Architecture Tradeoff</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">MCP Tools vs. Resources — The "Content Catalog" Pattern</h2>
+      </div>
+
+      <!-- Side-by-Side Comparison Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Model as a Tool -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-terracotta"></div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Action-Oriented</span>
+              <h3 class="font-serif text-2xl font-semibold text-ink mt-0.5">Model as a Tool</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold">Model-Controlled</span>
+          </div>
+          <p class="text-sm text-inkmuted leading-relaxed mb-4">
+            Use when the agent must <strong class="text-ink">mutate state</strong>, call an external API, execute side effects, or reason dynamically over structured arguments.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="tech-badge">create_jira_issue</span>
+            <span class="tech-badge">update_pr_status</span>
+            <span class="tech-badge">run_sql(query)</span>
+            <span class="tech-badge">send_slack_message</span>
+          </div>
+        </div>
+
+        <!-- Model as a Resource -->
+        <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Context-Oriented</span>
+              <h3 class="font-serif text-2xl font-semibold text-ink mt-0.5">Model as a Resource</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">App-Controlled · Read-Only</span>
+          </div>
+          <p class="text-sm text-inkmuted leading-relaxed mb-4">
+            Use for <strong class="text-ink">passive, URI-addressable, cacheable context</strong> that helps the agent orient itself without burning extra tool-call turns or retries.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="tech-badge">jira://sprints/current/issues</span>
+            <span class="tech-badge">postgres://schema/public/orders</span>
+            <span class="tech-badge">confluence://pages/12345</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Before / After Real-World Pattern ("Killing the Exploratory N+1") -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="mb-5">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Real-World Pattern · Killing the Exploratory N+1</span>
+          <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-1">Turn Multi-Turn Exploration into Zero-Tool-Call Context</h3>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Before -->
+          <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-mutedred text-white font-mono text-xs font-semibold">BEFORE · TOOL-ONLY N+1</span>
+              <span class="font-mono text-xs text-mutedred font-semibold">High Latency &amp; Tokens</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink mb-3">
+              <span class="px-2.5 py-1.5 rounded-lg bg-white border border-mutedred/25">list_issues()</span>
+              <span class="text-mutedred">→</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-white border border-mutedred/25">get_issue() × 10</span>
+              <span class="text-mutedred">→</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-white border border-mutedred/25">Retries &amp; Bloat</span>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              The agent burns multiple sequential tool calls just to discover what tickets exist or what columns live in the <span class="tech-badge">orders</span> table.
+            </p>
+          </div>
+
+          <!-- After -->
+          <div class="rounded-2xl bg-teal/7 border border-teal/25 p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-teal text-white font-mono text-xs font-semibold">AFTER · CONTENT CATALOG RESOURCE</span>
+              <span class="font-mono text-xs text-teal font-semibold">0–1 Tool Calls</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink mb-3">
+              <span class="px-2.5 py-1.5 rounded-lg bg-white border border-teal/30">issues://summary</span>
+              <span class="text-teal">→</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-white border border-teal/30">Attached Passively</span>
+              <span class="text-teal">→</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-white border border-teal/30">Exact get_issue(id)</span>
+            </div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Exposing <span class="tech-badge">issues://summary</span> jumps straight to the right ticket, and exposing <span class="tech-badge">db://schema</span> answers <em>"what columns does orders have?"</em> in <strong class="text-ink">0 tool calls</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 6: COMMUNITY VS. CUSTOM SERVERS & THE "GREP TRAP"             -->
+    <!-- ===================================================================== -->
+    <section id="servers" class="mb-14 sm:mb-18">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">06 · Build vs. Buy &amp; Discovery</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Community vs. Custom Servers &amp; The "Grep Trap"</h2>
+      </div>
+
+      <!-- 2-Column Split (7 cols / 5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <!-- Left Panel: Prefer Community & Vendor Servers (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Default Choice</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Prefer Community &amp; Vendor Servers</h3>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <p class="text-sm text-inkmuted leading-relaxed mb-5">
+            Start with reference implementations (<span class="tech-badge">modelcontextprotocol/servers</span>) and the <strong class="text-ink">official MCP Registry</strong> as your source of truth for provenance. Key servers to know:
+          </p>
+
+          <!-- Pill Tags for Key Servers -->
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-teal/8 border border-teal/20 text-xs font-medium text-ink">GitHub <span class="font-mono text-[11px] text-inksubtle">(api.githubcopilot.com/mcp)</span></span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Postgres</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Atlassian / Jira</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Slack</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Sentry</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Notion</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Stripe</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">PayPal</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">HubSpot</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Asana</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Playwright</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Filesystem</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Fetch</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Git</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Memory</span>
+            <span class="px-3 py-1.5 rounded-xl bg-alabaster border border-warmborder text-xs font-medium text-ink">Sequential Thinking</span>
+          </div>
+        </div>
+
+        <!-- Right Panel: When to Build Custom (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-amberwarm"></div>
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amberwarm">Exception Only</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">When to Build Custom</h3>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-amberwarm/15 text-amberwarm flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+              </div>
+            </div>
+
+            <p class="text-sm text-inkmuted leading-relaxed mb-4">
+              Build your own MCP server <strong class="text-ink">only for team-specific workflows</strong> with no maintained community option:
+            </p>
+            <ul class="space-y-2 text-sm text-inkmuted mb-5">
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amberwarm"></span>Internal proprietary microservices</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amberwarm"></span>Custom release / deploy pipelines</li>
+              <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-amberwarm"></span>Homegrown CRM or billing systems</li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl bg-mutedred/8 border border-mutedred/20 p-4">
+            <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-mutedred mb-1">The Hidden Cost Isn't Initial Code</div>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              It's <strong class="text-ink">ongoing maintenance</strong>: schema drift, auth token refresh, transport upgrades, and continuous security reviews.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Width Callout: The "Grep Trap" -->
+      <div class="rounded-3xl bg-white border border-terracotta/30 shadow-editorial p-6 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold uppercase tracking-wider mb-2">
+              The "Grep Trap" · Tool Discovery Rule
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mb-2">Write Vivid Tool Descriptions</h3>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Tools from <strong class="text-ink">all connected servers are discovered simultaneously</strong> at connection time. If your Jira MCP tool merely says <span class="tech-badge">"search Jira"</span> while built-in <span class="tech-badge">Grep</span> has rich instructions, Claude falls back to <span class="tech-badge">Grep</span> on local files. Write MCP tool descriptions like the docstring of a function the model has never seen.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0 lg:w-[440px]">
+            <div class="rounded-2xl bg-mutedred/7 border border-mutedred/20 p-3.5 text-xs">
+              <div class="font-mono font-semibold text-mutedred mb-1">× VAGUE (Triggers Grep Trap)</div>
+              <p class="font-mono text-inkmuted">"Search Jira issues."</p>
+            </div>
+            <div class="rounded-2xl bg-teal/7 border border-teal/25 p-3.5 text-xs">
+              <div class="font-mono font-semibold text-teal mb-1">✓ VIVID (Guides Selection)</div>
+              <p class="font-mono text-ink">"Query live Jira tickets via JQL for sprint status, assignees &amp; blockers (authoritative over local docs)."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 7: 8 EXAM-STYLE FOCUS POINTS (INTERACTIVE CHECKLIST)          -->
+    <!-- ===================================================================== -->
+    <section id="exam-focus" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">07 · Rapid Revision</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">8 Exam-Style Focus Points</h2>
+        </div>
+
+        <!-- Interactive Checklist Progress Indicator -->
+        <div class="no-print flex items-center gap-3 bg-white border border-warmborder rounded-2xl px-4 py-2 shadow-sm">
+          <div class="text-xs font-mono text-inkmuted">
+            Mastered: <strong id="focus-progress-text" class="text-teal">0 / 8</strong>
+          </div>
+          <div class="w-24 h-2 rounded-full bg-cream overflow-hidden">
+            <div id="focus-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Rows of 4 Clickable Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="focus-grid">
+        <!-- Point 1 -->
+        <div data-point="1" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">01</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5"><span class="tech-badge">isError: true</span> in Result</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Report tool failures inside <span class="tech-badge">CallToolResult</span>, never as a JSON-RPC protocol error, so the model can see and recover.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.2 · PROTOCOL</div>
+        </div>
+
+        <!-- Point 2 -->
+        <div data-point="2" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">02</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Structured Error Metadata</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Always return <span class="tech-badge">errorCategory</span> and <span class="tech-badge">isRetryable</span>. A bare <span class="tech-badge">"Operation failed"</span> is the canonical wrong answer.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.2 · TAXONOMY</div>
+        </div>
+
+        <!-- Point 3 -->
+        <div data-point="3" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">03</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Empty Result ≠ Access Failure</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <span class="tech-badge">isError: false</span> with empty content is a valid, common outcome (zero rows), not a failure to retry.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.2 · SEMANTICS</div>
+        </div>
+
+        <!-- Point 4 -->
+        <div data-point="4" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">04</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Project vs. Private Scopes</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <span class="tech-badge">.mcp.json</span> is project-scoped &amp; committed to git; <span class="tech-badge">~/.claude.json</span> holds private <span class="tech-badge">local</span> &amp; <span class="tech-badge">user</span> configs.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.4 · SCOPES</div>
+        </div>
+
+        <!-- Point 5 -->
+        <div data-point="5" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amberwarm/18 text-amberwarm font-mono text-sm font-bold">05</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Env Expansion for Secrets</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Use <span class="tech-badge">${VAR}</span> and <span class="tech-badge">${VAR:-default}</span> to keep API keys out of git — not for complex runtime config logic.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.4 · SECURITY</div>
+        </div>
+
+        <!-- Point 6 -->
+        <div data-point="6" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">06</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Tools vs. Resources</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Tools = model-controlled &amp; side-effectful; Resources = application-controlled, read-only, URI-addressable catalogs.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.4 · PRIMITIVES</div>
+        </div>
+
+        <!-- Point 7 -->
+        <div data-point="7" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold">07</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Community First, Custom Rarely</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Prefer official/community servers (GitHub, Jira, Postgres); build custom servers only for team-specific workflows.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.4 · ECOSYSTEM</div>
+        </div>
+
+        <!-- Point 8 -->
+        <div data-point="8" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-ink text-white font-mono text-sm font-bold">08</span>
+              <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Subagent Recovery &amp; Escalation</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Subagents recover <span class="tech-badge">transient</span> errors locally; only non-recoverable errors escalate with partial results &amp; attempt log.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 2.2 · ORCHESTRATION</div>
+        </div>
+      </div>
+      <p class="no-print text-xs text-inksubtle mt-2.5 text-right">Tip: Click any card to check off the exam focus points you have mastered.</p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/06-mcp-integration/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/06-mcp-integration/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 6 · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: ERROR SIMULATOR, SCOPE SWITCHER & FOCUS CHECKLIST   -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Interactive Error Category Simulator (Section 3)
+      // -----------------------------------------------------------------------
+      const ERROR_DATA = {
+        transient: {
+          title: 'transient',
+          retryLabel: 'isRetryable: true',
+          retryClasses: 'bg-teal/15 text-teal border-teal/30',
+          meaning: 'Temporary infrastructure or network blip — timeouts, HTTP 5xx, rate limits (429), or connection resets.',
+          scenario: 'Payment gateway returns 503 Service Unavailable or hits a burst rate limit during peak traffic.',
+          action: 'Back off exponentially and retry locally inside the subagent (capped, e.g., max 3 attempts), or fall back to a secondary endpoint / cached read.',
+          owner: 'Subagent (Local Recovery)',
+          jsonLabel: 'Good CallToolResult · Transient (Retryable)',
+          json: `{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "Upstream Jira API returned 503 (rate limited). Retry after 2s."
+    }
+  ],
+  "structuredContent": {
+    "errorCategory": "transient",
+    "isRetryable": true,
+    "code": "UPSTREAM_503",
+    "retryAfterMs": 2000
+  }
+}`
+        },
+        validation: {
+          title: 'validation',
+          retryLabel: 'isRetryable: false',
+          retryClasses: 'bg-mutedred/12 text-mutedred border-mutedred/25',
+          meaning: 'Input arguments failed schema validation — bad enum value, malformed date, wrong type, or missing required field.',
+          scenario: 'Agent passes status="done" when the API enum requires "DONE", or sends date "15/03/2026" instead of ISO-8601.',
+          action: 'Do NOT replay the same call. Read the field error, reformulate corrected arguments, and issue a new valid call.',
+          owner: 'Calling Agent (Reformulate Input)',
+          jsonLabel: 'Good CallToolResult · Validation (Fix Arguments)',
+          json: `{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "Invalid start_date '15/03/2026'. Expected ISO-8601 format YYYY-MM-DD."
+    }
+  ],
+  "structuredContent": {
+    "errorCategory": "validation",
+    "isRetryable": false,
+    "code": "INVALID_PARAMETER",
+    "field": "start_date",
+    "expectedFormat": "YYYY-MM-DD"
+  }
+}`
+        },
+        business: {
+          title: 'business',
+          retryLabel: 'isRetryable: false',
+          retryClasses: 'bg-mutedred/12 text-mutedred border-mutedred/25',
+          meaning: 'Policy, limit, or domain state violation — the request is valid syntax, but business rules forbid executing it.',
+          scenario: '"$750 refund exceeds the $500 single-transaction policy" or "Ticket is already closed."',
+          action: 'Surface the customer-friendly explanation (customerMessage) and stop. Do NOT retry — offer policy-compliant alternatives.',
+          owner: 'Escalate / Surface to User',
+          jsonLabel: 'Good CallToolResult · Business Rule Violation',
+          json: `{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "Refund of $750 exceeds the $500 single-transaction policy. Ask the customer to split the refund or open a manager-approval ticket."
+    }
+  ],
+  "structuredContent": {
+    "errorCategory": "business",
+    "isRetryable": false,
+    "code": "REFUND_LIMIT_EXCEEDED",
+    "limit": 500,
+    "requested": 750,
+    "customerMessage": "We can only process refunds up to $500 in one transaction."
+  }
+}`
+        },
+        permission: {
+          title: 'permission',
+          retryLabel: 'isRetryable: false',
+          retryClasses: 'bg-mutedred/12 text-mutedred border-mutedred/25',
+          meaning: 'Authentication or authorization failure — HTTP 401/403, missing OAuth scope, or RBAC role denied.',
+          scenario: 'Agent attempts to merge a protected branch or issue a refund without the refunds:write RBAC scope.',
+          action: 'Stop retrying immediately and escalate to the coordinator or human operator with the exact missing scope/role.',
+          owner: 'Escalate to Coordinator / Human',
+          jsonLabel: 'Good CallToolResult · Permission Denied',
+          json: `{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "403 Forbidden: Token lacks required scope 'billing:refunds:write'."
+    }
+  ],
+  "structuredContent": {
+    "errorCategory": "permission",
+    "isRetryable": false,
+    "code": "INSUFFICIENT_SCOPE",
+    "requiredScope": "billing:refunds:write"
+  }
+}`
+        },
+        not_found: {
+          title: 'not_found (Empty Result ≠ Error)',
+          retryLabel: 'isError: false · isRetryable: false',
+          retryClasses: 'bg-teal/15 text-teal border-teal/30',
+          meaning: 'A valid query executed cleanly and matched zero records. Treat as a legitimate empty result, not a system failure.',
+          scenario: 'Customer asks for orders placed in the last 30 days, and the database cleanly returns 0 matching rows.',
+          action: 'Proceed normally on the success path and inform the user no matching records exist. Never conflate with an access failure.',
+          owner: 'Normal Success Path',
+          jsonLabel: 'Good CallToolResult · Valid Empty Result',
+          json: `{
+  "isError": false,
+  "content": [
+    {
+      "type": "text",
+      "text": "Query succeeded: 0 orders matched customer_id 'cus_9821' in the last 30 days."
+    }
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "matches": [],
+    "totalCount": 0
+  }
+}`
+        }
+      };
+
+      const errTabs = document.querySelectorAll('.error-tab');
+      const errTitle = document.getElementById('err-title');
+      const errRetryBadge = document.getElementById('err-retry-badge');
+      const errMeaning = document.getElementById('err-meaning');
+      const errScenario = document.getElementById('err-scenario');
+      const errAction = document.getElementById('err-action');
+      const errOwner = document.getElementById('err-owner');
+      const errJsonLabel = document.getElementById('err-json-label');
+      const errJsonCode = document.getElementById('err-json-code');
+
+      function selectErrorCategory(key) {
+        const data = ERROR_DATA[key];
+        if (!data) return;
+
+        errTabs.forEach((tab) => {
+          const isMatch = tab.getAttribute('data-err') === key;
+          tab.classList.toggle('is-active', isMatch);
+          tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+
+        errTitle.textContent = data.title;
+        errRetryBadge.textContent = data.retryLabel;
+        errRetryBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-semibold border ${data.retryClasses}`;
+        errMeaning.textContent = data.meaning;
+        errScenario.textContent = data.scenario;
+        errAction.textContent = data.action;
+        errOwner.textContent = data.owner;
+        errJsonLabel.textContent = data.jsonLabel;
+        errJsonCode.textContent = data.json;
+      }
+
+      errTabs.forEach((tab) => {
+        tab.addEventListener('click', () => selectErrorCategory(tab.getAttribute('data-err')));
+      });
+
+      // Initialize with canonical "business" example
+      selectErrorCategory('business');
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive 3-Scope Switcher (Section 4)
+      // -----------------------------------------------------------------------
+      const SCOPE_DATA = {
+        local: {
+          label: 'CLI Command · local scope (default — ~/.claude.json, project-keyed)',
+          cmd: 'claude mcp add --scope local --transport stdio scratch -- python ./scratch_server.py'
+        },
+        project: {
+          label: 'CLI Command · project scope (.mcp.json at repo root — shared via git)',
+          cmd: 'claude mcp add --scope project --transport http jira https://mcp.atlassian.com/v1/sse'
+        },
+        user: {
+          label: 'CLI Command · user scope (~/.claude.json — personal, cross-project)',
+          cmd: 'claude mcp add --scope user --transport stdio notes -- npx -y @me/notes-mcp'
+        }
+      };
+
+      const scopeCards = document.querySelectorAll('.scope-card');
+      const scopeCliLabel = document.getElementById('scope-cli-label');
+      const scopeCliCmd = document.getElementById('scope-cli-cmd');
+
+      function selectScope(scopeKey) {
+        const meta = SCOPE_DATA[scopeKey];
+        if (!meta) return;
+
+        scopeCards.forEach((card) => {
+          card.classList.toggle('is-active', card.getAttribute('data-scope') === scopeKey);
+        });
+        scopeCliLabel.textContent = meta.label;
+        scopeCliCmd.textContent = meta.cmd;
+      }
+
+      scopeCards.forEach((card) => {
+        card.addEventListener('click', () => selectScope(card.getAttribute('data-scope')));
+      });
+
+      // Safe clipboard helper using execCommand('copy') for iframe compatibility
+      function copyTextWithFeedback(text, buttonEl, defaultLabel) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+
+          buttonEl.textContent = 'Copied!';
+          setTimeout(() => {
+            buttonEl.textContent = defaultLabel;
+          }, 1500);
+        } catch (e) {
+          buttonEl.textContent = 'Copy failed';
+          setTimeout(() => {
+            buttonEl.textContent = defaultLabel;
+          }, 1500);
+        }
+      }
+
+      const copyCliBtn = document.getElementById('copy-cli-btn');
+      if (copyCliBtn) {
+        copyCliBtn.addEventListener('click', () => {
+          copyTextWithFeedback(scopeCliCmd.textContent, copyCliBtn, 'Copy CLI');
+        });
+      }
+
+      const copyMcpJsonBtn = document.getElementById('copy-mcp-json-btn');
+      const mcpJsonCode = document.getElementById('mcp-json-code');
+      if (copyMcpJsonBtn && mcpJsonCode) {
+        copyMcpJsonBtn.addEventListener('click', () => {
+          copyTextWithFeedback(mcpJsonCode.textContent, copyMcpJsonBtn, 'Copy JSON');
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive 8 Exam-Style Focus Points Checklist (Section 7)
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'ccaf_sec6_mcp_focus_v1';
+      const focusCards = document.querySelectorAll('.focus-card');
+      const progressText = document.getElementById('focus-progress-text');
+      const progressBar = document.getElementById('focus-progress-bar');
+
+      let masteredPoints = new Set();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => masteredPoints.add(String(id)));
+        }
+      } catch (e) {
+        // Gracefully ignore storage restrictions in sandboxed iframes
+      }
+
+      function renderFocusChecklist() {
+        focusCards.forEach((card) => {
+          const id = card.getAttribute('data-point');
+          const checkBox = card.querySelector('.focus-check');
+          const isDone = masteredPoints.has(id);
+
+          card.classList.toggle('is-done', isDone);
+          if (checkBox) {
+            if (isDone) {
+              checkBox.style.backgroundColor = '#2A6F68';
+              checkBox.style.borderColor = '#2A6F68';
+              checkBox.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            } else {
+              checkBox.style.backgroundColor = 'transparent';
+              checkBox.style.borderColor = '#E6E0D4';
+              checkBox.innerHTML = '';
+            }
+          }
+        });
+
+        const count = masteredPoints.size;
+        const pct = Math.round((count / focusCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${focusCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      focusCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-point');
+          if (masteredPoints.has(id)) {
+            masteredPoints.delete(id);
+          } else {
+            masteredPoints.add(id);
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(masteredPoints)));
+          } catch (e) {
+            // Gracefully ignore storage restrictions
+          }
+          renderFocusChecklist();
+        });
+      });
+
+      renderFocusChecklist();
+    })();
+  </script>
+</body>
+</html>

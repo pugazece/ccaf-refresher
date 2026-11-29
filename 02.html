@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 02 · Agentic Loops &amp; stop_reason Handling (TypeScript Edition)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & GLOBAL RESET (Zero External Dependencies)
+       ========================================================================= */
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F3F1EC;
+      --border-subtle: #E5E2DC;
+      --border-strong: #D1CCC2;
+
+      --text-primary: #1C1917;
+      --text-muted: #57534E;
+      --text-faint: #78716C;
+
+      --terracotta: #C96442;
+      --terracotta-soft: #FDF3EF;
+      --terracotta-border: #F2C9B9;
+
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --crimson: #DC2626;
+      --crimson-soft: #FDF2F2;
+      --crimson-border: #FECACA;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --indigo-border: #C7D2FE;
+
+      --code-bg: #18181B;
+      --code-fg: #E4E4E7;
+      --code-header: #222227;
+      --code-border: #2E2E36;
+
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.04), 0 8px 24px rgba(28, 25, 23, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Prevent ALL grid/flex overflow bugs */
+    div, section, article, aside, header, footer, main, pre, code {
+      min-width: 0;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* Inline code inside prose & tables */
+    code.inline {
+      font-family: var(--font-mono);
+      background: #F3F1EC;
+      color: #9A3412;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.86em;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Dark code blocks */
+    pre.code-block {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    pre.code-block code {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+      white-space: pre;
+    }
+
+    /* Strictly inline syntax highlight tokens */
+    .tok-key,
+    .tok-str,
+    .tok-num,
+    .tok-bool,
+    .tok-punc {
+      display: inline;
+      margin: 0;
+      padding: 0;
+    }
+    .tok-key { color: #93C5FD; }
+    .tok-str { color: #86EFAC; }
+    .tok-num { color: #FCD34D; }
+    .tok-bool { color: #F9A8D4; }
+    .tok-punc { color: #A1A1AA; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #B45334;
+      border-color: #B45334;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #3F3F46;
+      background: #27272A;
+      color: #E4E4E7;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .copy-btn:hover {
+      background: #3F3F46;
+      border-color: #52525B;
+      color: #FFFFFF;
+    }
+
+    .copy-btn.is-copied {
+      background: #065F46;
+      border-color: #059669;
+      color: #ECFDF5;
+    }
+
+    .copy-btn-light {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .copy-btn-light:hover {
+      background: #EAE6DD;
+      border-color: var(--border-strong);
+    }
+
+    .copy-btn-light.is-copied {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065F46;
+    }
+
+    /* Section Structure */
+    section {
+      margin-bottom: 52px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      margin: 0;
+      max-width: 480px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+    }
+
+    /* =========================================================================
+       HERO & KPI STRIP
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .eyebrow-pill.is-primary {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--terracotta-border);
+    }
+
+    .eyebrow-pill.is-ts {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+
+    .hero-card {
+      padding: 32px;
+      margin-bottom: 44px;
+    }
+
+    .hero-title {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .hero-title .mono-accent {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      color: var(--terracotta);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 26px;
+      max-width: 760px;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .quote-chip {
+      display: inline-block;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-num {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--terracotta);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* =========================================================================
+       SECTION 01 · SVG FLOWCHART + LIVE messages[] INSPECTOR
+       ========================================================================= */
+    .flowchart-frame {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 22px;
+      overflow-x: auto;
+    }
+
+    .flowchart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-width: 720px;
+    }
+
+    .fc-node {
+      transition: opacity 200ms ease, filter 200ms ease;
+    }
+
+    .fc-node.is-dim {
+      opacity: 0.34;
+    }
+
+    .fc-node.is-active {
+      opacity: 1;
+      filter: drop-shadow(0 4px 10px rgba(201, 100, 66, 0.24));
+    }
+
+    .fc-path {
+      transition: opacity 200ms ease, stroke-width 200ms ease;
+    }
+
+    .fc-path.is-dim {
+      opacity: 0.22;
+    }
+
+    .fc-path.is-active {
+      opacity: 1;
+      stroke-width: 3;
+    }
+
+    .walkthrough-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sim-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sim-heading {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .step-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .step-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .step-pill.is-current {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .sim-narration {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .sim-turn-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .sim-narration h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+
+    .sim-narration p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .sim-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Live JSON Inspector */
+    .inspector-shell {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #A1A1AA;
+    }
+
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inspector-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #27272A;
+      border: 1px solid #3F3F46;
+      color: #E4E4E7;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .inspector-pill.is-tool {
+      background: rgba(201, 100, 66, 0.22);
+      border-color: rgba(201, 100, 66, 0.55);
+      color: #FDBA74;
+    }
+
+    .inspector-pill.is-end {
+      background: rgba(5, 150, 105, 0.22);
+      border-color: rgba(5, 150, 105, 0.55);
+      color: #6EE7B7;
+    }
+
+    .inspector-pre {
+      max-height: 360px;
+      overflow: auto;
+      border-radius: 0;
+    }
+
+    /* Workflows vs. Agentic Loops */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .compare-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border-top: 3px solid var(--indigo);
+    }
+
+    .compare-card.is-agent {
+      border-top-color: var(--terracotta);
+    }
+
+    .compare-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .compare-card h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .mini-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .mini-chip {
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .compare-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .compare-list li {
+      margin-bottom: 6px;
+    }
+
+    .compare-list li strong {
+      color: var(--text-primary);
+    }
+
+    .guidance-bar {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--terracotta-soft);
+      border: 1px solid var(--terracotta-border);
+      font-size: 13.5px;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       SECTION 02 · ALL 7 stop_reason VALUES
+       ========================================================================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.is-active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .reason-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+
+    .reason-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .reason-card.is-hidden {
+      display: none;
+    }
+
+    .reason-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .reason-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reason-badge {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .cat-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .cat-loop {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--terracotta-border);
+    }
+
+    .cat-pause {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .cat-recovery {
+      background: var(--amber-soft);
+      color: #B45309;
+      border: 1px solid var(--amber-border);
+    }
+
+    .cat-terminal {
+      background: var(--emerald-soft);
+      color: #065F46;
+      border: 1px solid var(--emerald-border);
+    }
+
+    .cat-refusal {
+      background: var(--crimson-soft);
+      color: #991B1B;
+      border: 1px solid var(--crimson-border);
+    }
+
+    .reason-bullets {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .reason-bullets li {
+      margin-bottom: 6px;
+    }
+
+    .reason-bullets li strong {
+      color: var(--text-primary);
+    }
+
+    .code-wrap {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--code-border);
+    }
+
+    .code-wrap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #A1A1AA;
+    }
+
+    .code-wrap pre.code-block {
+      border-radius: 0;
+    }
+
+    /* =========================================================================
+       SECTION 03 · VALID RESPONSE ContentBlock TYPES
+       ========================================================================= */
+    .cb-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      text-align: left;
+    }
+
+    .cb-table thead th {
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .cb-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 120ms ease;
+    }
+
+    .cb-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .cb-table tbody tr:hover {
+      background: #FCFBF9;
+    }
+
+    .cb-table tbody tr.is-hidden {
+      display: none;
+    }
+
+    .cb-table tbody td {
+      padding: 13px 16px;
+      vertical-align: top;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .cb-type-name {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .cb-type-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cb-disc {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: #9A3412;
+    }
+
+    .cb-cat-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .cb-cat-text {
+      background: var(--emerald-soft);
+      color: #065F46;
+      border: 1px solid var(--emerald-border);
+    }
+
+    .cb-cat-tool {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--terracotta-border);
+    }
+
+    .cb-cat-server {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .cb-props {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cb-prop-chip {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .narrowing-callout {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo-border);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subpanel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .direction-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .direction-badge.is-output {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--terracotta-border);
+    }
+
+    .direction-badge.is-input {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .tr-card {
+      margin-top: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--indigo);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .tr-lead {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .tr-lead strong {
+      color: var(--text-primary);
+    }
+
+    .prop-status {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .prop-status.is-req {
+      background: var(--terracotta-soft);
+      color: var(--terracotta);
+      border: 1px solid var(--terracotta-border);
+    }
+
+    .prop-status.is-opt {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tr-type-col {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--indigo);
+      overflow-wrap: anywhere;
+    }
+
+    /* =========================================================================
+       SECTION 04 · TABBED TYPESCRIPT REFERENCE IMPLEMENTATIONS
+       ========================================================================= */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.is-active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    .code-caption {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .code-caption strong {
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       SECTION 04 · ANTI-PATTERNS TABLE (DON'T VS. DO)
+       ========================================================================= */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-card);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ap-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 680px;
+      text-align: left;
+    }
+
+    .ap-table thead th {
+      width: 50%;
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ap-table thead th.col-dont {
+      background: #FDF2F2;
+      color: #9B1C1C;
+      border-left: 4px solid var(--crimson);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .ap-table thead th.col-do {
+      background: #ECFDF5;
+      color: #065F46;
+      border-left: 4px solid var(--emerald);
+    }
+
+    .ap-table tbody tr {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ap-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .ap-table tbody td {
+      padding: 15px 18px;
+      vertical-align: top;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .ap-table tbody td.cell-dont {
+      border-left: 4px solid rgba(220, 38, 38, 0.25);
+      border-right: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+    }
+
+    .ap-table tbody td.cell-do {
+      border-left: 4px solid rgba(5, 150, 105, 0.28);
+      background: #FFFFFF;
+    }
+
+    .ap-table tbody tr:hover td.cell-dont {
+      background: #FFF9F9;
+    }
+
+    .ap-table tbody tr:hover td.cell-do {
+      background: #F6FEF9;
+    }
+
+    .ap-row-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .ap-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .cell-dont .ap-num {
+      background: #FDF2F2;
+      color: #9B1C1C;
+      border: 1px solid #FECACA;
+    }
+
+    .cell-do .ap-num {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .ap-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .ap-desc {
+      margin: 0 0 8px 32px;
+      font-size: 13px;
+    }
+
+    .ap-snippet {
+      display: block;
+      margin-left: 32px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cell-dont .ap-snippet {
+      background: #FDF2F2;
+      border: 1px solid #FECACA;
+      color: #7F1D1D;
+    }
+
+    .cell-do .ap-snippet {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #064E3B;
+    }
+
+    /* =========================================================================
+       SECTION 05 · CCA-F EXAM FOCUS CHECKLIST
+       ========================================================================= */
+    .ready-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ready-track {
+      width: 84px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .ready-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 200ms ease;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .check-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .check-row.is-checked {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 140ms ease;
+    }
+
+    .check-row.is-checked .check-box {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .check-body strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .check-body span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       FOOTER
+       ========================================================================= */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-faint);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINT (<= 820px)
+       ========================================================================= */
+    @media (max-width: 820px) {
+      .container {
+        padding: 20px 16px 48px;
+      }
+
+      .hero-card,
+      .card {
+        padding: 20px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .walkthrough-grid,
+      .compare-grid,
+      .reason-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================================================
+       PRINT STYLESHEET
+       ========================================================================= */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #1C1917 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      section {
+        margin-bottom: 24px;
+      }
+
+      .card,
+      .kpi-card,
+      .compare-card,
+      .reason-card,
+      .table-wrap,
+      .check-row {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .reason-card.is-hidden {
+        display: flex !important;
+      }
+
+      .cb-table tbody tr.is-hidden {
+        display: table-row !important;
+      }
+
+      .cb-table {
+        min-width: 100% !important;
+      }
+
+      .cb-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .tr-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .tab-panel {
+        display: block !important;
+        margin-bottom: 16px;
+      }
+
+      .flowchart-svg {
+        min-width: 100% !important;
+      }
+
+      .fc-node,
+      .fc-path {
+        opacity: 1 !important;
+        filter: none !important;
+      }
+
+      .ap-table {
+        min-width: 100% !important;
+      }
+
+      .ap-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- =================================================================== -->
+    <!-- HERO & KPI STRIP                                                    -->
+    <!-- =================================================================== -->
+    <div class="top-bar">
+      <div class="eyebrow-group">
+        <span class="eyebrow-pill is-primary">
+          <span class="eyebrow-dot"></span>
+          CCA-F · Section 02
+        </span>
+        <span class="eyebrow-pill is-ts">TypeScript Edition · @anthropic-ai/sdk</span>
+      </div>
+      <button type="button" class="btn no-print" onclick="window.print()" aria-label="Print or save PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Print / Save PDF
+      </button>
+    </div>
+
+    <header class="card hero-card">
+      <h1 class="hero-title">
+        Agentic Loops &amp; <span class="mono-accent">stop_reason</span> Handling
+      </h1>
+      <p class="hero-subtitle">
+        Anthropic's working definition of an agent is concise:
+        <span class="quote-chip">"LLMs autonomously using tools in a loop."</span>
+        Every multi-step architecture on the CCA-F exam rests on branching cleanly on <code class="inline">response.stop_reason</code> and mutating <code class="inline">messages[]</code> with exact API integrity.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num">7</div>
+          <div class="kpi-label">Documented stop_reason values</div>
+          <p class="kpi-desc">2 loop-continuing, 2 truncation/recovery, and 3 terminal signals.</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">12 + 1</div>
+          <div class="kpi-label">ContentBlock + ToolResultBlockParam</div>
+          <p class="kpi-desc">12 assistant response blocks plus the client <code class="inline">tool_result</code> input block.</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">1</div>
+          <div class="kpi-label">Control Signal (<code class="inline">stop_reason</code>)</div>
+          <p class="kpi-desc">Always branch on <code class="inline">response.stop_reason</code> — never parse prose.</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num">27%</div>
+          <div class="kpi-label">Domain 1 Exam Weight</div>
+          <p class="kpi-desc">Agentic Architecture &amp; Orchestration is the highest-weighted CCA-F domain.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 01 · INTERACTIVE AGENT LOOP FLOWCHART & LIVE INSPECTOR      -->
+    <!-- =================================================================== -->
+    <section id="section-01">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Section 01 · End-to-End Control Flow</span>
+          <h2 class="section-title">The Anthropic Agentic Loop &amp; Live <code class="inline">messages[]</code> Inspector</h2>
+        </div>
+        <p class="section-sub">
+          Step through a 3-turn debugging session (<code class="inline">auth.ts</code>) to see how <code class="inline">stop_reason</code> drives the loop and how <code class="inline">messages[]</code> mutates on every turn.
+        </p>
+      </div>
+
+      <div class="card">
+        <!-- Zero-Crossing Inline SVG Flowchart -->
+        <div class="flowchart-frame">
+          <svg class="flowchart-svg" viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anthropic Agentic Loop Flowchart branching on stop_reason">
+            <defs>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#78716C" />
+              </marker>
+              <marker id="arrow-terra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#C96442" />
+              </marker>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+              </marker>
+              <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5" />
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+              </marker>
+              <marker id="arrow-crimson" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+              </marker>
+            </defs>
+
+            <!-- Connecting Paths -->
+            <path id="path-start-msg" class="fc-path" d="M 202 65 L 236 65" fill="none" stroke="#78716C" stroke-width="2" marker-end="url(#arrow-muted)" />
+            <path id="path-msg-api" class="fc-path" d="M 418 65 L 462 65" fill="none" stroke="#78716C" stroke-width="2" marker-end="url(#arrow-muted)" />
+            <path id="path-api-dec" class="fc-path" d="M 595 96 L 595 128" fill="none" stroke="#C96442" stroke-width="2" marker-end="url(#arrow-terra)" />
+
+            <!-- Branch Bus from Decision Node -->
+            <path id="path-to-tool" class="fc-path" d="M 595 182 L 595 212 L 106 212 L 106 242" fill="none" stroke="#C96442" stroke-width="2" marker-end="url(#arrow-terra)" />
+            <path id="path-to-pause" class="fc-path" d="M 595 182 L 595 212 L 282 212 L 282 242" fill="none" stroke="#4F46E5" stroke-width="2" marker-end="url(#arrow-indigo)" />
+            <path id="path-to-end" class="fc-path" d="M 595 182 L 595 212 L 458 212 L 458 242" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-emerald)" />
+            <path id="path-to-trunc" class="fc-path" d="M 595 182 L 595 212 L 638 212 L 638 242" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)" />
+            <path id="path-to-refusal" class="fc-path" d="M 595 182 L 595 212 L 816 212 L 816 242" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-crimson)" />
+
+            <!-- Loop-back Rails (Zero Crossings) -->
+            <path id="path-loop-tool" class="fc-path" d="M 106 342 L 106 392 L 14 392 L 14 14 L 558 14 L 558 28" fill="none" stroke="#C96442" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-terra)" />
+            <path id="path-loop-pause" class="fc-path" d="M 282 342 L 282 412 L 14 412 L 14 392" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-dasharray="5 4" />
+            <path id="path-loop-trunc" class="fc-path" d="M 638 342 L 638 392 L 906 392 L 906 14 L 632 14 L 632 28" fill="none" stroke="#D97706" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-amber)" />
+
+            <!-- Loop-back Labels -->
+            <text x="195" y="384" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#C96442">LOOP BACK TO POST /v1/messages</text>
+            <text x="692" y="384" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#B45309">RETRY / COMPACT</text>
+
+            <!-- Top Row Nodes -->
+            <g id="node-start" class="fc-node">
+              <rect x="32" y="38" width="170" height="54" rx="10" fill="#FFFFFF" stroke="#D1CCC2" stroke-width="1.5" />
+              <text x="117" y="61" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#1C1917">User Prompt + Tools</text>
+              <text x="117" y="79" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#57534E">input + JSON schemas</text>
+            </g>
+
+            <g id="node-messages" class="fc-node">
+              <rect x="242" y="38" width="176" height="54" rx="10" fill="#FFFFFF" stroke="#D1CCC2" stroke-width="1.5" />
+              <text x="330" y="61" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#1C1917">messages[] History</text>
+              <text x="330" y="79" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#57534E">Full verbatim turn log</text>
+            </g>
+
+            <g id="node-api" class="fc-node">
+              <rect x="468" y="34" width="254" height="62" rx="12" fill="#18181B" stroke="#C96442" stroke-width="2" />
+              <text x="595" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#FFFFFF">POST /v1/messages</text>
+              <text x="595" y="79" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#D4D4D8">Claude reasons &amp; emits content[]</text>
+            </g>
+
+            <!-- Decision Node -->
+            <g id="node-decision" class="fc-node">
+              <rect x="465" y="134" width="260" height="48" rx="24" fill="#FDF3EF" stroke="#C96442" stroke-width="2" />
+              <text x="595" y="163" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#9A3412">switch (response.stop_reason)</text>
+            </g>
+
+            <!-- 5 Branch Nodes -->
+            <g id="node-tool" class="fc-node">
+              <rect x="24" y="248" width="164" height="94" rx="10" fill="#FDF3EF" stroke="#C96442" stroke-width="1.8" />
+              <text x="106" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#C96442">"tool_use"</text>
+              <text x="106" y="290" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">1. Push assistant turn</text>
+              <text x="106" y="306" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">2. Run client tools</text>
+              <text x="106" y="322" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">3. Push tool_result turn</text>
+            </g>
+
+            <g id="node-pause" class="fc-node">
+              <rect x="204" y="248" width="156" height="94" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.6" />
+              <text x="282" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#4F46E5">"pause_turn"</text>
+              <text x="282" y="292" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">Append assistant turn</text>
+              <text x="282" y="308" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">unchanged (NO user</text>
+              <text x="282" y="324" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">turn) &amp; call again</text>
+            </g>
+
+            <g id="node-end" class="fc-node">
+              <rect x="376" y="248" width="164" height="94" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8" />
+              <text x="458" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#065F46">"end_turn"</text>
+              <text x="458" y="294" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">Natural completion.</text>
+              <text x="458" y="310" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">Exit loop &amp; return</text>
+              <text x="458" y="326" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">final text to caller</text>
+            </g>
+
+            <g id="node-trunc" class="fc-node">
+              <rect x="556" y="248" width="164" height="94" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+              <text x="638" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#B45309">"max_tokens" / ctx</text>
+              <text x="638" y="292" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">If mid-tool, raise limit;</text>
+              <text x="638" y="308" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">if context full, compact</text>
+              <text x="638" y="324" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">history &amp; retry</text>
+            </g>
+
+            <g id="node-refusal" class="fc-node">
+              <rect x="736" y="248" width="160" height="94" rx="10" fill="#FDF2F2" stroke="#DC2626" stroke-width="1.6" />
+              <text x="816" y="270" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#991B1B">"refusal" / stop_seq</text>
+              <text x="816" y="292" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">Terminal stop. Read</text>
+              <text x="816" y="308" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">stop_details or route</text>
+              <text x="816" y="324" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#1C1917">to fallback model</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Interactive 6-Step Walkthrough + Live JSON Inspector -->
+        <div class="walkthrough-grid">
+          <div class="sim-box">
+            <h3 class="sim-heading">Interactive Walkthrough: Fixing a Failing Test in <code class="inline">auth.ts</code></h3>
+            <div class="step-pills no-print" role="group" aria-label="Walkthrough steps">
+              <button type="button" class="step-pill is-current" data-step="0">Step 1</button>
+              <button type="button" class="step-pill" data-step="1">Step 2</button>
+              <button type="button" class="step-pill" data-step="2">Step 3</button>
+              <button type="button" class="step-pill" data-step="3">Step 4</button>
+              <button type="button" class="step-pill" data-step="4">Step 5</button>
+              <button type="button" class="step-pill" data-step="5">Step 6</button>
+            </div>
+
+            <div class="sim-narration" id="sim-narration"></div>
+
+            <div class="sim-actions no-print">
+              <button type="button" class="btn" id="sim-prev">← Previous</button>
+              <button type="button" class="btn btn-primary" id="sim-next">Next Step →</button>
+              <button type="button" class="btn" id="sim-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="inspector-shell">
+            <div class="inspector-head">
+              <div class="inspector-meta">
+                <span>LIVE messages[] INSPECTOR</span>
+                <span class="inspector-pill" id="inspector-len">messages.length: 1</span>
+                <span class="inspector-pill" id="inspector-stop">stop_reason: pending</span>
+              </div>
+              <button type="button" class="copy-btn no-print" id="copy-json-btn">Copy JSON</button>
+            </div>
+            <pre class="code-block inspector-pre"><code id="jsonOutput"></code></pre>
+          </div>
+        </div>
+
+        <!-- Workflows vs. Agentic Loops -->
+        <div class="compare-grid">
+          <div class="compare-card">
+            <span class="compare-kicker" style="color: var(--indigo);">Pre-Configured Decision Tree</span>
+            <h3>Deterministic Workflow</h3>
+            <div class="mini-flow">
+              <span class="mini-chip">readFile()</span> → <span class="mini-chip">grep()</span> → <span class="mini-chip">writeFile()</span>
+            </div>
+            <ul class="compare-list">
+              <li><strong>Developer controls the path:</strong> Your TypeScript code hardcodes the exact sequence of tool calls.</li>
+              <li><strong>Best for:</strong> Known, repeatable pipelines with predictable latency, cost, and strict compliance bounds.</li>
+              <li><strong>Tradeoff:</strong> Cannot adapt when novel inputs or unexpected errors require an extra investigation step.</li>
+            </ul>
+          </div>
+
+          <div class="compare-card is-agent">
+            <span class="compare-kicker" style="color: var(--terracotta);">Model-Driven Decision Making</span>
+            <h3>Agentic Loop</h3>
+            <div class="mini-flow">
+              <span class="mini-chip">Claude</span> ⇄ <span class="mini-chip">tool_use / tool_result</span> → <span class="mini-chip">end_turn</span>
+            </div>
+            <ul class="compare-list">
+              <li><strong>Model controls the path:</strong> Claude inspects the full <code class="inline">messages[]</code> history and chooses tool N+1 dynamically.</li>
+              <li><strong>Best for:</strong> Open-ended debugging, research, and multi-step problem solving where step count varies.</li>
+              <li><strong>Tradeoff:</strong> Higher latency and token spend; requires guardrails (<code class="inline">maxTurns</code>, <code class="inline">maxBudgetUsd</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="guidance-bar">
+          <strong>Anthropic's Published Guidance:</strong> Prefer the simpler hardcoded workflow whenever the sequence of steps is known upfront. Reach for an agentic loop only when dynamic, model-driven recovery or exploration adds real value.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 02 · ALL 7 stop_reason VALUES (TYPESCRIPT)                  -->
+    <!-- =================================================================== -->
+    <section id="section-02">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Section 02 · Complete API Reference</span>
+          <h2 class="section-title">All 7 <code class="inline">stop_reason</code> Values in TypeScript</h2>
+        </div>
+        <p class="section-sub">
+          Filter by loop behavior to see when each value fires in production and how to handle it cleanly with <code class="inline">@anthropic-ai/sdk</code>.
+        </p>
+      </div>
+
+      <div class="filter-bar no-print" id="reason-filters" role="group" aria-label="Filter stop_reason cards">
+        <button type="button" class="filter-btn is-active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="loop">Loop Continues (2)</button>
+        <button type="button" class="filter-btn" data-filter="recovery">Recovery / Truncation (2)</button>
+        <button type="button" class="filter-btn" data-filter="terminal">Terminal Exit (3)</button>
+      </div>
+
+      <div class="reason-grid">
+        <!-- 1. tool_use -->
+        <article class="reason-card" data-category="loop">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">tool_use</span>
+                <span class="cat-pill cat-loop">Loop Continues</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Client + Mixed Server Tools</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Claude emitted one or more <code class="inline">tool_use</code> blocks expecting local execution (may also include a waiting <code class="inline">server_tool_use</code>).</li>
+              <li><strong>Production action:</strong> Append <code class="inline">response.content</code> verbatim, run <em>only</em> client <code class="inline">tool_use</code> blocks, push one <code class="inline">tool_result</code>-only user turn, and re-call with the same <code class="inline">tools</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · tool_use (handles parallel &amp; waiting server tools)</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-tool-use">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-tool-use">if (response.stop_reason === "tool_use") {
+  messages.push({ role: "assistant", content: response.content });
+
+  // Run ONLY client tool_use blocks (waiting server_tool_use gets none)
+  const toolResults: Anthropic.ToolResultBlockParam[] = await Promise.all(
+    response.content
+      .filter((b): b is Anthropic.ToolUseBlock =&gt; b.type === "tool_use")
+      .map(async (call) =&gt; ({
+        type: "tool_result",
+        tool_use_id: call.id,
+        content: await runClientTool(call.name, call.input),
+      }))
+  );
+
+  messages.push({ role: "user", content: toolResults });
+}</code></pre>
+          </div>
+        </article>
+
+        <!-- 2. pause_turn -->
+        <article class="reason-card" data-category="loop">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">pause_turn</span>
+                <span class="cat-pill cat-pause">Loop Continues</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Server-Tool Iteration Cap</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Anthropic's server-side tool loop (e.g., web search, code execution) hit its internal iteration cap mid-turn.</li>
+              <li><strong>Production action:</strong> Append <code class="inline">response.content</code> unchanged as an assistant message, add <strong>no</strong> user message, and call <code class="inline">messages.create()</code> again with the same <code class="inline">tools</code>.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · pause_turn (no synthetic user turn)</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-pause-turn">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-pause-turn">if (response.stop_reason === "pause_turn") {
+  // Preserve assistant response verbatim — do NOT add a user turn
+  messages.push({ role: "assistant", content: response.content });
+  continue; // Re-send with the exact same tools array
+}</code></pre>
+          </div>
+        </article>
+
+        <!-- 3. end_turn -->
+        <article class="reason-card" data-category="terminal">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">end_turn</span>
+                <span class="cat-pill cat-terminal">Terminal Exit</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Natural Completion</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Claude finished its turn naturally with no further tool calls needed.</li>
+              <li><strong>Production action:</strong> Exit the loop and return text blocks. If <code class="inline">response.content</code> is unexpectedly empty, nudge once with a new user message (<code class="inline">"Please continue"</code>) rather than retrying the empty turn.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · end_turn + empty-response guard</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-end-turn">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-end-turn">if (response.stop_reason === "end_turn") {
+  if (response.content.length === 0) {
+    messages.push({ role: "user", content: "Please continue" });
+    continue;
+  }
+  return response.content
+    .filter((b): b is Anthropic.TextBlock =&gt; b.type === "text")
+    .map((b) =&gt; b.text)
+    .join("");
+}</code></pre>
+          </div>
+        </article>
+
+        <!-- 4. max_tokens -->
+        <article class="reason-card" data-category="recovery">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">max_tokens</span>
+                <span class="cat-pill cat-recovery">Recovery / Truncation</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Output Token Cap</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Generation hit your request's <code class="inline">max_tokens</code> budget and was cut off.</li>
+              <li><strong>Production action:</strong> Check <code class="inline">response.content.at(-1)?.type === "tool_use"</code> — if a tool payload was truncated mid-JSON, retry with a higher <code class="inline">max_tokens</code> instead of executing it.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · max_tokens mid-tool truncation check</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-max-tokens">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-max-tokens">if (response.stop_reason === "max_tokens") {
+  if (response.content.at(-1)?.type === "tool_use") {
+    maxTokens = Math.min(maxTokens * 2, 16384);
+    continue; // Retry turn with a higher budget for complete tool JSON
+  }
+  messages.push({ role: "assistant", content: response.content });
+  messages.push({ role: "user", content: "Continue from where you stopped." });
+  continue;
+}</code></pre>
+          </div>
+        </article>
+
+        <!-- 5. model_context_window_exceeded -->
+        <article class="reason-card" data-category="recovery">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">model_context_window_exceeded</span>
+                <span class="cat-pill cat-recovery">Recovery / Truncation</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Full Window Reached</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Generation filled the model's entire context window (not just <code class="inline">max_tokens</code>).</li>
+              <li><strong>Production action:</strong> Treat the output as truncated; summarize or compact older turns in <code class="inline">messages[]</code> before continuing the loop.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · model_context_window_exceeded compaction</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-context-window">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-context-window">if (response.stop_reason === "model_context_window_exceeded") {
+  // Summarize older tool outputs / turns to reclaim context budget
+  messages = await compactConversationHistory(messages, {
+    keepRecentTurns: 4,
+  });
+  continue;
+}</code></pre>
+          </div>
+        </article>
+
+        <!-- 6. stop_sequence -->
+        <article class="reason-card" data-category="terminal">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">stop_sequence</span>
+                <span class="cat-pill cat-terminal">Terminal Exit</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Custom Delimiter</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Output matched one of the custom strings you passed in <code class="inline">stop_sequences</code>.</li>
+              <li><strong>Production action:</strong> Read <code class="inline">response.stop_sequence</code> to verify which delimiter fired, then finalize or branch according to your structured protocol.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · stop_sequence inspection</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-stop-sequence">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-stop-sequence">const response = await client.messages.create({
+  model: "claude-opus-4-7",
+  max_tokens: 1024,
+  stop_sequences: ["&lt;/report&gt;", "END"],
+  messages,
+});
+if (response.stop_reason === "stop_sequence") {
+  console.log("Matched delimiter:", response.stop_sequence);
+  return extractText(response.content);
+}</code></pre>
+          </div>
+        </article>
+
+        <!-- 7. refusal -->
+        <article class="reason-card" data-category="terminal">
+          <div>
+            <div class="reason-top">
+              <div class="reason-title-group">
+                <span class="reason-badge">refusal</span>
+                <span class="cat-pill cat-refusal">Terminal Exit</span>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">Safety / Policy Filter</span>
+            </div>
+            <ul class="reason-bullets" style="margin-top: 12px;">
+              <li><strong>When it fires:</strong> Claude declined to answer due to safety or policy enforcement.</li>
+              <li><strong>Production action:</strong> Do <strong>not</strong> blindly loop. Log <code class="inline">stop_details</code>, surface a graceful response to the caller, or route to a fallback model / human escalation.</li>
+            </ul>
+          </div>
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>TypeScript · refusal + stop_details fallback</span>
+              <button type="button" class="copy-btn no-print" data-copy="ts-refusal">Copy</button>
+            </div>
+            <pre class="code-block"><code id="ts-refusal">if (response.stop_reason === "refusal") {
+  const details = (response as { stop_details?: unknown }).stop_details;
+  console.warn("Model refused request:", details);
+
+  const fallback = await client.messages.create({
+    model: "claude-haiku-4-5",
+    max_tokens: 1024,
+    messages,
+  });
+  return extractText(fallback.content) || "Request declined by policy.";
+}</code></pre>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 03 · VALID CONTENT BLOCKS (RESPONSE & CLIENT TOOL RESULT)   -->
+    <!-- =================================================================== -->
+    <section id="section-03">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Section 03 · Message Payload Anatomy</span>
+          <h2 class="section-title">Valid Content Blocks: Response <code class="inline">ContentBlock</code> &amp; Client <code class="inline">ToolResultBlockParam</code></h2>
+        </div>
+        <p class="section-sub">
+          The 12 assistant response union variants of <code class="inline">Anthropic.ContentBlock</code> alongside the <code class="inline">ToolResultBlockParam</code> your harness sends back on the next <code class="inline">user</code> turn.
+        </p>
+      </div>
+
+      <div class="subpanel-bar">
+        <span class="direction-badge is-output">Part A · Assistant Turn Output · response.content[]</span>
+      </div>
+
+      <div class="filter-bar no-print" id="cb-filters" role="group" aria-label="Filter ContentBlock types">
+        <button type="button" class="filter-btn is-active" data-cb-filter="all">All (12)</button>
+        <button type="button" class="filter-btn" data-cb-filter="text">Text &amp; Thinking (3)</button>
+        <button type="button" class="filter-btn" data-cb-filter="tool">Tool Calls (2)</button>
+        <button type="button" class="filter-btn" data-cb-filter="server">Server Results &amp; Files (7)</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="cb-table" aria-label="Valid Anthropic ContentBlock union variants and key properties">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 34%;">Block Type &amp; Discriminator</th>
+              <th scope="col" style="width: 26%;">Key Properties</th>
+              <th scope="col" style="width: 40%;">Role in Agent Loop</th>
+            </tr>
+          </thead>
+          <tbody id="cb-table-body">
+            <!-- Text & Thinking (3) -->
+            <tr class="cb-row" data-cb-cat="text">
+              <td>
+                <span class="cb-type-name">TextBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "text"</span>
+                  <span class="cb-cat-tag cb-cat-text">Text &amp; Thinking</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">text</span>
+                  <span class="cb-prop-chip">citations</span>
+                </div>
+              </td>
+              <td>Model's natural-language output; extract and display on <code class="inline">end_turn</code> (may also accompany <code class="inline">tool_use</code> as narration).</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="text">
+              <td>
+                <span class="cb-type-name">ThinkingBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "thinking"</span>
+                  <span class="cb-cat-tag cb-cat-text">Text &amp; Thinking</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">thinking</span>
+                  <span class="cb-prop-chip">signature</span>
+                </div>
+              </td>
+              <td>Extended thinking trace; preserve verbatim (with <code class="inline">signature</code>) in <code class="inline">messages[]</code> during multi-turn tool loops.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="text">
+              <td>
+                <span class="cb-type-name">RedactedThinkingBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "redacted_thinking"</span>
+                  <span class="cb-cat-tag cb-cat-text">Text &amp; Thinking</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">data</span>
+                </div>
+              </td>
+              <td>Encrypted safety-redacted thinking block; pass back untouched inside assistant history.</td>
+            </tr>
+
+            <!-- Tool Calls (2) -->
+            <tr class="cb-row" data-cb-cat="tool">
+              <td>
+                <span class="cb-type-name">ToolUseBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "tool_use"</span>
+                  <span class="cb-cat-tag cb-cat-tool">Tool Calls</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">id</span>
+                  <span class="cb-prop-chip">name</span>
+                  <span class="cb-prop-chip">input</span>
+                  <span class="cb-prop-chip">caller</span>
+                </div>
+              </td>
+              <td>Client tool invocation; execute locally and return a matching <code class="inline">tool_result</code> with <code class="inline">tool_use_id: block.id</code>.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="tool">
+              <td>
+                <span class="cb-type-name">ServerToolUseBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "server_tool_use"</span>
+                  <span class="cb-cat-tag cb-cat-tool">Tool Calls</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">id</span>
+                  <span class="cb-prop-chip">name</span>
+                  <span class="cb-prop-chip">input</span>
+                  <span class="cb-prop-chip">caller</span>
+                </div>
+              </td>
+              <td>Anthropic-managed server tool call (e.g., web search, code execution); never synthesize a client <code class="inline">tool_result</code>.</td>
+            </tr>
+
+            <!-- Server Results & Files (7) -->
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">WebSearchToolResultBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "web_search_tool_result"</span>
+                  <span class="cb-cat-tag cb-cat-server">Server Results</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">tool_use_id</span>
+                  <span class="cb-prop-chip">content</span>
+                  <span class="cb-prop-chip">caller</span>
+                </div>
+              </td>
+              <td>Search results returned by Anthropic's server-side web search tool; keep verbatim when replaying turns.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">WebFetchToolResultBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "web_fetch_tool_result"</span>
+                  <span class="cb-cat-tag cb-cat-server">Server Results</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">tool_use_id</span>
+                  <span class="cb-prop-chip">content</span>
+                  <span class="cb-prop-chip">caller</span>
+                </div>
+              </td>
+              <td>Fetched webpage content returned by Anthropic's server-side web fetch tool.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">CodeExecutionToolResultBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "code_execution_tool_result"</span>
+                  <span class="cb-cat-tag cb-cat-server">Server Results</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">tool_use_id</span>
+                  <span class="cb-prop-chip">content</span>
+                </div>
+              </td>
+              <td>Execution stdout/stderr and artifacts returned from Anthropic's managed code execution sandbox.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">BashCodeExecutionToolResultBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "bash_code_execution_tool_result"</span>
+                  <span class="cb-cat-tag cb-cat-server">Server Results</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">tool_use_id</span>
+                  <span class="cb-prop-chip">content</span>
+                </div>
+              </td>
+              <td>Output from server-side bash commands executed inside the managed code container.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">TextEditorCodeExecutionToolResultBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "text_editor_code_execution_tool_result"</span>
+                  <span class="cb-cat-tag cb-cat-server">Server Results</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">tool_use_id</span>
+                  <span class="cb-prop-chip">content</span>
+                </div>
+              </td>
+              <td>Result of server-side file viewing or editing inside the managed code container.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">ToolSearchToolResultBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "tool_search_tool_result"</span>
+                  <span class="cb-cat-tag cb-cat-server">Server Results</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">tool_use_id</span>
+                  <span class="cb-prop-chip">content</span>
+                </div>
+              </td>
+              <td>Discovered tool definitions returned dynamically by Anthropic's server-side tool search.</td>
+            </tr>
+
+            <tr class="cb-row" data-cb-cat="server">
+              <td>
+                <span class="cb-type-name">ContainerUploadBlock</span>
+                <div class="cb-type-meta">
+                  <span class="cb-disc">type: "container_upload"</span>
+                  <span class="cb-cat-tag cb-cat-server">Files</span>
+                </div>
+              </td>
+              <td>
+                <div class="cb-props">
+                  <span class="cb-prop-chip">file_id</span>
+                </div>
+              </td>
+              <td>Reference to a file generated inside a code-execution container for download via the Files API.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Part B: Client Follow-Up Input Block · ToolResultBlockParam -->
+      <div class="tr-card" id="tool-result-block-param">
+        <div class="subpanel-bar">
+          <div>
+            <span class="direction-badge is-input">Part B · User Turn Input · @anthropic-ai/sdk</span>
+            <h3 style="margin: 8px 0 0; font-family: var(--font-serif); font-size: 1.25rem; color: var(--text-primary);">
+              Client Follow-Up Input Block · <code class="inline">interface ToolResultBlockParam</code>
+            </h3>
+          </div>
+          <span class="cb-disc">role: "user"</span>
+        </div>
+
+        <p class="tr-lead">
+          When <code class="inline">response.stop_reason === "tool_use"</code>, your harness sends back one <code class="inline">ToolResultBlockParam</code> inside a <code class="inline">role: "user"</code> message for every client <code class="inline">ToolUseBlock</code>. Keep this user turn <strong>strictly</strong> <code class="inline">tool_result</code>-only — never append trailing text blocks.
+        </p>
+
+        <div class="table-wrap" style="box-shadow: none; margin-bottom: 16px;">
+          <table class="cb-table" aria-label="ToolResultBlockParam interface properties">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 20%;">Property</th>
+                <th scope="col" style="width: 30%;">TypeScript Type</th>
+                <th scope="col" style="width: 12%;">Requirement</th>
+                <th scope="col" style="width: 38%;">Purpose in Agent Loop</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="cb-prop-chip">type</span></td>
+                <td class="tr-type-col">"tool_result"</td>
+                <td><span class="prop-status is-req">Required</span></td>
+                <td>Discriminator identifying this user-turn input block as a tool execution result.</td>
+              </tr>
+              <tr>
+                <td><span class="cb-prop-chip">tool_use_id</span></td>
+                <td class="tr-type-col">string</td>
+                <td><span class="prop-status is-req">Required</span></td>
+                <td>Exact <code class="inline">id</code> from the matching assistant <code class="inline">ToolUseBlock</code> (e.g., <code class="inline">toolu_01...</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="cb-prop-chip">content?</span></td>
+                <td class="tr-type-col">string | Array&lt;TextBlockParam | ImageBlockParam | SearchResultBlockParam | ...&gt;</td>
+                <td><span class="prop-status is-opt">Optional</span></td>
+                <td>Tool output payload returned to Claude (plain text, JSON string, or multi-block array).</td>
+              </tr>
+              <tr>
+                <td><span class="cb-prop-chip">is_error?</span></td>
+                <td class="tr-type-col">boolean</td>
+                <td><span class="prop-status is-opt">Optional</span></td>
+                <td>Set to <code class="inline">true</code> if tool execution failed so Claude can inspect the error and recover or retry.</td>
+              </tr>
+              <tr>
+                <td><span class="cb-prop-chip">cache_control?</span></td>
+                <td class="tr-type-col">CacheControlEphemeral | null</td>
+                <td><span class="prop-status is-opt">Optional</span></td>
+                <td>Creates a prompt-caching breakpoint at this content block for subsequent turns.</td>
+              </tr>
+              <tr>
+                <td><span class="cb-prop-chip">toolset_name?</span></td>
+                <td class="tr-type-col">string | null</td>
+                <td><span class="prop-status is-opt">Optional</span></td>
+                <td>Optional toolset identifier associated with the tool result.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-wrap-head">
+            <span>TypeScript · Building a typed Anthropic.ToolResultBlockParam</span>
+            <button type="button" class="copy-btn no-print" data-copy="ts-tool-result-param">Copy</button>
+          </div>
+          <pre class="code-block"><code id="ts-tool-result-param">async function executeClientTool(
+  call: Anthropic.ToolUseBlock,
+  cacheLastResult = false
+): Promise&lt;Anthropic.ToolResultBlockParam&gt; {
+  try {
+    const output = await runClientTool(call.name, call.input);
+    return {
+      type: "tool_result",
+      tool_use_id: call.id,
+      content: output,
+      ...(cacheLastResult ? { cache_control: { type: "ephemeral" } } : {}),
+    };
+  } catch (err) {
+    // Signal failure via is_error: true so Claude can recover on the next turn
+    return {
+      type: "tool_result",
+      tool_use_id: call.id,
+      is_error: true,
+      content: err instanceof Error ? err.message : String(err),
+    };
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="narrowing-callout">
+        <strong>TypeScript Narrowing Tip:</strong>
+        <span>Always narrow <code class="inline">response.content</code> via <code class="inline">block.type</code> — e.g., <code class="inline">if (block.type === "tool_use")</code> for client execution and <code class="inline">if (block.type === "text")</code> for display — while pushing the entire <code class="inline">response.content</code> array verbatim into <code class="inline">messages[]</code>.</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 04 · TYPESCRIPT REFERENCE IMPLEMENTATIONS (TABBED)          -->
+    <!-- =================================================================== -->
+    <section id="section-04">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Section 04 · Production Reference Code</span>
+          <h2 class="section-title">TypeScript Reference Implementations</h2>
+        </div>
+        <p class="section-sub">
+          Compare a complete manual <code class="inline">@anthropic-ai/sdk</code> loop against the managed <code class="inline">@anthropic-ai/claude-agent-sdk</code> stream.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="tab-bar no-print">
+          <div class="tab-group" role="tablist" aria-label="SDK implementation tabs">
+            <button type="button" class="tab-btn is-active" data-tab="raw-api" role="tab" aria-selected="true">Raw Messages API (@anthropic-ai/sdk)</button>
+            <button type="button" class="tab-btn" data-tab="agent-sdk" role="tab" aria-selected="false">Claude Agent SDK (@anthropic-ai/claude-agent-sdk)</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Raw Messages API -->
+        <div class="tab-panel is-active" id="tab-raw-api">
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>agentLoop.ts · @anthropic-ai/sdk</span>
+              <button type="button" class="copy-btn no-print" data-copy="ref-raw-api">Copy Code</button>
+            </div>
+            <pre class="code-block"><code id="ref-raw-api">import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+
+const TOOLS: Anthropic.Tool[] = [
+  {
+    name: "read_file",
+    description: "Read a UTF-8 file from the workspace.",
+    input_schema: {
+      type: "object",
+      properties: { path: { type: "string" } },
+      required: ["path"],
+    },
+  },
+];
+
+function extractText(blocks: Anthropic.ContentBlock[]): string {
+  return blocks
+    .filter((b): b is Anthropic.TextBlock =&gt; b.type === "text")
+    .map((b) =&gt; b.text)
+    .join("");
+}
+
+export async function agentLoop(
+  userPrompt: string,
+  maxIterations = 25
+): Promise&lt;string&gt; {
+  let messages: Anthropic.MessageParam[] = [
+    { role: "user", content: userPrompt },
+  ];
+  let maxTokens = 4096;
+
+  for (let turn = 0; turn &lt; maxIterations; turn++) {
+    const response = await client.messages.create({
+      model: "claude-opus-4-7",
+      max_tokens: maxTokens,
+      tools: TOOLS,
+      messages,
+    });
+
+    switch (response.stop_reason) {
+      case "end_turn": {
+        if (response.content.length === 0) {
+          messages.push({ role: "user", content: "Please continue" });
+          continue;
+        }
+        return extractText(response.content);
+      }
+
+      case "tool_use": {
+        // 1. Append assistant response verbatim
+        messages.push({ role: "assistant", content: response.content });
+
+        // 2. Execute ONLY client tool_use blocks
+        const toolCalls = response.content.filter(
+          (b): b is Anthropic.ToolUseBlock =&gt; b.type === "tool_use"
+        );
+        const toolResults: Anthropic.ToolResultBlockParam[] = await Promise.all(
+          toolCalls.map(async (call) =&gt; ({
+            type: "tool_result",
+            tool_use_id: call.id,
+            content: await runClientTool(call.name, call.input),
+          }))
+        );
+
+        // 3. Append ONE user turn holding ONLY tool_result blocks
+        messages.push({ role: "user", content: toolResults });
+        continue;
+      }
+
+      case "pause_turn": {
+        // Server tool hit its iteration cap: append assistant turn, NO user turn
+        messages.push({ role: "assistant", content: response.content });
+        continue;
+      }
+
+      case "max_tokens": {
+        if (response.content.at(-1)?.type === "tool_use") {
+          maxTokens = Math.min(maxTokens * 2, 16384);
+          continue;
+        }
+        messages.push({ role: "assistant", content: response.content });
+        messages.push({ role: "user", content: "Continue from where you stopped." });
+        continue;
+      }
+
+      case "refusal": {
+        const stopDetails = (response as { stop_details?: unknown }).stop_details;
+        console.warn("Refusal received:", stopDetails);
+        const fallback = await client.messages.create({
+          model: "claude-haiku-4-5",
+          max_tokens: 1024,
+          messages,
+        });
+        return extractText(fallback.content) || "Request declined by policy.";
+      }
+
+      case "model_context_window_exceeded": {
+        messages = await compactConversationHistory(messages, { keepRecentTurns: 4 });
+        continue;
+      }
+
+      case "stop_sequence": {
+        return extractText(response.content);
+      }
+
+      default:
+        throw new Error(`Unhandled stop_reason: ${String(response.stop_reason)}`);
+    }
+  }
+
+  throw new Error(`Safety guardrail exceeded (${maxIterations} iterations).`);
+}</code></pre>
+          </div>
+          <div class="code-caption">
+            <strong>Takeaway:</strong> The <code class="inline">for</code> loop's <code class="inline">maxIterations</code> is strictly a runaway-cost guardrail; normal completion always exits through <code class="inline">case "end_turn"</code>.
+          </div>
+        </div>
+
+        <!-- Tab 2: Claude Agent SDK -->
+        <div class="tab-panel" id="tab-agent-sdk">
+          <div class="code-wrap">
+            <div class="code-wrap-head">
+              <span>agentSdk.ts · @anthropic-ai/claude-agent-sdk</span>
+              <button type="button" class="copy-btn no-print" data-copy="ref-agent-sdk">Copy Code</button>
+            </div>
+            <pre class="code-block"><code id="ref-agent-sdk">import { query, type SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
+
+export async function fixAuthTests(): Promise&lt;string&gt; {
+  // Agent SDK owns the inner stop_reason loop &amp; messages[] mutations.
+  // maxTurns and maxBudgetUsd act as safety guardrails, not primary stops.
+  for await (const message of query({
+    prompt: "Find and fix the failing test in auth.ts, then verify with npm test.",
+    options: {
+      model: "claude-opus-4-7",
+      allowedTools: ["Read", "Edit", "Bash", "Grep", "Glob"],
+      permissionMode: "acceptEdits",
+      maxTurns: 20,
+      maxBudgetUsd: 1.0,
+    },
+  })) {
+    if (message.type === "result") {
+      const result: SDKResultMessage = message;
+
+      switch (result.subtype) {
+        case "success":
+          return result.result;
+
+        case "error_max_turns":
+          throw new Error("Hit maxTurns guardrail — narrow scope or escalate.");
+
+        case "error_max_budget_usd":
+          throw new Error("Hit maxBudgetUsd ($1.00) guardrail.");
+
+        default:
+          throw new Error(`Agent terminated with subtype: ${result.subtype}`);
+      }
+    }
+  }
+
+  throw new Error("Agent stream ended without emitting a ResultMessage.");
+}</code></pre>
+          </div>
+          <div class="code-caption">
+            <strong>Exam distinction:</strong> In <code class="inline">@anthropic-ai/claude-agent-sdk</code>, a healthy run finishes with <code class="inline">result.subtype === "success"</code>. Reaching <code class="inline">error_max_turns</code> or <code class="inline">error_max_budget_usd</code> means a guardrail tripped before natural completion.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 05 · ANTI-PATTERNS TO AVOID (DON'T VS. DO TABLE)            -->
+    <!-- =================================================================== -->
+    <section id="section-05">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Section 05 · Exam Traps</span>
+          <h2 class="section-title">Anti-Patterns to Avoid (Don't vs. Do)</h2>
+        </div>
+        <p class="section-sub">
+          Side-by-side comparison of the 8 highest-frequency agentic loop bugs tested on the CCA-F exam.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ap-table" aria-label="Agentic loop anti-patterns versus correct TypeScript patterns">
+          <thead>
+            <tr>
+              <th scope="col" class="col-dont">✕ Don't — Anti-Pattern</th>
+              <th scope="col" class="col-do">✓ Do — Correct TypeScript Pattern</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 01 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">01</span>
+                  <span class="ap-title">Parsing natural-language text for completion</span>
+                </div>
+                <p class="ap-desc">Scanning prose for <code class="inline">"DONE"</code> or <code class="inline">"Final answer:"</code> is brittle — tool outputs or explanations can trigger false exits.</p>
+                <code class="ap-snippet">if (text.includes("DONE") || text.includes("Final answer:")) break;</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">01</span>
+                  <span class="ap-title">Branch solely on <code class="inline">response.stop_reason</code></span>
+                </div>
+                <p class="ap-desc">Use the API-guaranteed <code class="inline">stop_reason</code> enum as the single authoritative control signal.</p>
+                <code class="ap-snippet">if (response.stop_reason === "end_turn") return extractText(response.content);</code>
+              </td>
+            </tr>
+
+            <!-- 02 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">02</span>
+                  <span class="ap-title">Using iteration caps as the primary stop mechanism</span>
+                </div>
+                <p class="ap-desc">Running a fixed <code class="inline">for</code> loop until exhaustion either cuts complex tasks short or wastes turns after completion.</p>
+                <code class="ap-snippet">for (let i = 0; i &lt; 8; i++) { /* loops all 8 turns blindly */ }</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">02</span>
+                  <span class="ap-title">Stop on <code class="inline">"end_turn"</code>; keep caps as guardrails</span>
+                </div>
+                <p class="ap-desc">Exit on <code class="inline">end_turn</code> (or <code class="inline">subtype === "success"</code>) and reserve <code class="inline">maxTurns</code> / <code class="inline">maxBudgetUsd</code> for safety.</p>
+                <code class="ap-snippet">options: { maxTurns: 20, maxBudgetUsd: 1.0 } // guardrails only</code>
+              </td>
+            </tr>
+
+            <!-- 03 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">03</span>
+                  <span class="ap-title">Treating presence of text blocks as completion</span>
+                </div>
+                <p class="ap-desc">Claude frequently emits a narration <code class="inline">text</code> block alongside <code class="inline">tool_use</code> blocks in the same turn.</p>
+                <code class="ap-snippet">if (response.content.some((b) =&gt; b.type === "text")) break;</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">03</span>
+                  <span class="ap-title">Inspect <code class="inline">stop_reason</code> &amp; filter by <code class="inline">block.type</code></span>
+                </div>
+                <p class="ap-desc">Route on <code class="inline">stop_reason === "tool_use"</code> first, then narrow blocks with TypeScript type predicates.</p>
+                <code class="ap-snippet">const calls = response.content.filter((b): b is Anthropic.ToolUseBlock =&gt; b.type === "tool_use");</code>
+              </td>
+            </tr>
+
+            <!-- 04 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">04</span>
+                  <span class="ap-title">Dropping the assistant turn before <code class="inline">tool_result</code></span>
+                </div>
+                <p class="ap-desc">Skipping the assistant's <code class="inline">tool_use</code> turn breaks <code class="inline">tool_use_id</code> pairing and causes an API 400 error.</p>
+                <code class="ap-snippet">messages.push({ role: "user", content: toolResults }); // orphaned IDs!</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">04</span>
+                  <span class="ap-title">Append assistant content verbatim, then 1 user turn</span>
+                </div>
+                <p class="ap-desc">Push the exact <code class="inline">response.content</code> array first, followed immediately by the matching <code class="inline">user</code> results turn.</p>
+                <code class="ap-snippet">messages.push({ role: "assistant", content: response.content });
+messages.push({ role: "user", content: toolResults });</code>
+              </td>
+            </tr>
+
+            <!-- 05 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">05</span>
+                  <span class="ap-title">Adding extra user text after <code class="inline">tool_result</code> blocks</span>
+                </div>
+                <p class="ap-desc">Trailing text after <code class="inline">tool_result</code> can cause empty <code class="inline">end_turn</code> replies or 400 errors when server tools are waiting.</p>
+                <code class="ap-snippet">content: [...toolResults, { type: "text", text: "Now continue." }]</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">05</span>
+                  <span class="ap-title">Keep the user turn strictly <code class="inline">tool_result</code>-only</span>
+                </div>
+                <p class="ap-desc">Include only <code class="inline">ToolResultBlockParam</code> objects in the reply turn (handle empty <code class="inline">end_turn</code> separately if needed).</p>
+                <code class="ap-snippet">messages.push({ role: "user", content: toolResults }); // clean turn</code>
+              </td>
+            </tr>
+
+            <!-- 06 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">06</span>
+                  <span class="ap-title">Ignoring <code class="inline">pause_turn</code> or faking server tool results</span>
+                </div>
+                <p class="ap-desc">Exiting on <code class="inline">pause_turn</code> aborts server tools mid-run, and synthesizing client results for server tools fails validation.</p>
+                <code class="ap-snippet">if (response.stop_reason === "pause_turn") break;</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">06</span>
+                  <span class="ap-title">Append assistant content unchanged &amp; loop</span>
+                </div>
+                <p class="ap-desc">Push <code class="inline">{ role: "assistant", content: response.content }</code> with <strong>no</strong> user turn and re-call with the same <code class="inline">tools</code>.</p>
+                <code class="ap-snippet">messages.push({ role: "assistant", content: response.content });
+continue; // re-call API directly</code>
+              </td>
+            </tr>
+
+            <!-- 07 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">07</span>
+                  <span class="ap-title">Blindly retrying <code class="inline">max_tokens</code> with the same limit</span>
+                </div>
+                <p class="ap-desc">Executing a cut-off <code class="inline">tool_use</code> fails JSON parsing, and retrying with the identical token cap hits the same wall.</p>
+                <code class="ap-snippet">if (response.stop_reason === "max_tokens") continue; // same limit!</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">07</span>
+                  <span class="ap-title">Check <code class="inline">content.at(-1)?.type === "tool_use"</code> &amp; raise limit</span>
+                </div>
+                <p class="ap-desc">Detect mid-tool truncation explicitly and bump <code class="inline">max_tokens</code> before retrying the turn.</p>
+                <code class="ap-snippet">if (response.content.at(-1)?.type === "tool_use") {
+  maxTokens = Math.min(maxTokens * 2, 16384);
+  continue;
+}</code>
+              </td>
+            </tr>
+
+            <!-- 08 -->
+            <tr>
+              <td class="cell-dont">
+                <div class="ap-row-head">
+                  <span class="ap-num">08</span>
+                  <span class="ap-title">Hardcoding static tool chains for open-ended tasks</span>
+                </div>
+                <p class="ap-desc">Rigidly chaining <code class="inline">read -&gt; grep -&gt; edit</code> breaks when inputs require dynamic investigation or error recovery.</p>
+                <code class="ap-snippet">const a = await read(p); const b = await grep(a); await edit(b);</code>
+              </td>
+              <td class="cell-do">
+                <div class="ap-row-head">
+                  <span class="ap-num">08</span>
+                  <span class="ap-title">Use model-driven loops for open tasks; workflows for fixed paths</span>
+                </div>
+                <p class="ap-desc">Let Claude drive tool selection in a <code class="inline">stop_reason</code> loop when steps vary; keep workflows for predictable pipelines.</p>
+                <code class="ap-snippet">return await agentLoop("Fix the failing test in auth.ts");</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 06 · CCA-F EXAM FOCUS CHECKLIST                             -->
+    <!-- =================================================================== -->
+    <section id="section-06">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">Section 06 · Self-Check</span>
+          <h2 class="section-title">CCA-F Exam Focus Checklist</h2>
+        </div>
+        <div class="ready-badge no-print">
+          <span id="ready-text">0 / 5 Ready</span>
+          <div class="ready-track">
+            <div class="ready-fill" id="ready-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checklist" id="checklist">
+        <div class="check-row" data-id="1" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-box" aria-hidden="true"></div>
+          <div class="check-body">
+            <strong>All 7 <code class="inline">stop_reason</code> branches</strong>
+            <span>I can classify loop-continuing (<code class="inline">tool_use</code>, <code class="inline">pause_turn</code>), recovery (<code class="inline">max_tokens</code>, <code class="inline">model_context_window_exceeded</code>), and terminal (<code class="inline">end_turn</code>, <code class="inline">stop_sequence</code>, <code class="inline">refusal</code>) signals.</span>
+          </div>
+        </div>
+
+        <div class="check-row" data-id="2" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-box" aria-hidden="true"></div>
+          <div class="check-body">
+            <strong>Exact <code class="inline">messages[]</code> turn rules</strong>
+            <span>I append assistant content verbatim, keep <code class="inline">tool_result</code> user turns free of trailing text, and omit the user turn on <code class="inline">pause_turn</code>.</span>
+          </div>
+        </div>
+
+        <div class="check-row" data-id="3" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-box" aria-hidden="true"></div>
+          <div class="check-body">
+            <strong>Mixed text + tool turns &amp; parallel server tools</strong>
+            <span>I never exit on text presence alone, and I only return client <code class="inline">tool_result</code> blocks for client <code class="inline">tool_use</code> blocks (never waiting <code class="inline">server_tool_use</code>).</span>
+          </div>
+        </div>
+
+        <div class="check-row" data-id="4" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-box" aria-hidden="true"></div>
+          <div class="check-body">
+            <strong>Truncation &amp; refusal recovery</strong>
+            <span>I check <code class="inline">response.content.at(-1)?.type === "tool_use"</code> on <code class="inline">max_tokens</code>, compact history on <code class="inline">model_context_window_exceeded</code>, and inspect <code class="inline">stop_details</code> on <code class="inline">refusal</code>.</span>
+          </div>
+        </div>
+
+        <div class="check-row" data-id="5" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-box" aria-hidden="true"></div>
+          <div class="check-body">
+            <strong>Workflows vs. Agentic Loops &amp; SDK Guardrails</strong>
+            <span>I prefer deterministic workflows when steps are fixed, and treat <code class="inline">maxTurns</code> / <code class="inline">maxBudgetUsd</code> as safety guardrails rather than primary stop signals.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FOOTER                                                              -->
+    <!-- =================================================================== -->
+    <footer>
+      <div>
+        References:
+        <a href="https://ccaf-exam.guide/docs/02-agentic-loops/" target="_blank" rel="noopener noreferrer">ccaf-exam.guide/docs/02-agentic-loops/</a>
+        ·
+        <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons" target="_blank" rel="noopener noreferrer">Handling Stop Reasons</a>
+        ·
+        <a href="https://platform.claude.com/docs/en/api/typescript/messages#content_block" target="_blank" rel="noopener noreferrer">TypeScript ContentBlock API</a>
+      </div>
+      <div style="font-family: var(--font-mono); font-size: 11px;">CCA-F Section 02 · TypeScript Edition</div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SELF-CONTAINED INTERACTIVE LOGIC                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      /* ---------------------------------------------------------------------
+         SAFE CLIPBOARD HELPER (Works inside sandboxed iframes without alert)
+         --------------------------------------------------------------------- */
+      function copyTextToClipboard(text, btnEl) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        } finally {
+          document.body.removeChild(ta);
+        }
+
+        if (btnEl) {
+          var original = btnEl.getAttribute("data-orig") || btnEl.textContent;
+          btnEl.setAttribute("data-orig", original);
+          btnEl.textContent = ok ? "Copied!" : "Copy failed";
+          if (ok) btnEl.classList.add("is-copied");
+          setTimeout(function () {
+            btnEl.textContent = original;
+            btnEl.classList.remove("is-copied");
+          }, 1500);
+        }
+      }
+
+      /* ---------------------------------------------------------------------
+         1. 6-STEP WALKTHROUGH + LIVE JSON INSPECTOR + SVG HIGHLIGHTING
+         --------------------------------------------------------------------- */
+      var MSG_1_USER = {
+        role: "user",
+        content: "Fix the failing test in auth.ts"
+      };
+
+      var MSG_2_ASSIST = {
+        role: "assistant",
+        content: [
+          { type: "text", text: "Let me inspect auth.ts to locate the failing check." },
+          {
+            type: "tool_use",
+            id: "toolu_01ReadAuth",
+            name: "Read",
+            input: { path: "auth.ts" }
+          }
+        ]
+      };
+
+      var MSG_3_RESULT = {
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: "toolu_01ReadAuth",
+            content: "export function isExpired(exp: number, now: number) { return exp < now; }"
+          }
+        ]
+      };
+
+      var MSG_4_ASSIST = {
+        role: "assistant",
+        content: [
+          {
+            type: "tool_use",
+            id: "toolu_02EditAuth",
+            name: "Edit",
+            input: {
+              path: "auth.ts",
+              old_str: "return exp < now;",
+              new_str: "return exp <= now;"
+            }
+          },
+          {
+            type: "tool_use",
+            id: "toolu_03RunTests",
+            name: "Bash",
+            input: { command: "npm test -- auth.test.ts" }
+          }
+        ]
+      };
+
+      var MSG_5_RESULT = {
+        role: "user",
+        content: [
+          {
+            type: "tool_result",
+            tool_use_id: "toolu_02EditAuth",
+            content: "Patched auth.ts (1 line changed)."
+          },
+          {
+            type: "tool_result",
+            tool_use_id: "toolu_03RunTests",
+            content: "PASS auth.test.ts (12 passed, 0 failed)",
+            is_error: false
+          }
+        ]
+      };
+
+      var MSG_6_FINAL = {
+        role: "assistant",
+        content: [
+          {
+            type: "text",
+            text: "Fixed the boundary check in auth.ts (exp <= now). All 12 tests now pass."
+          }
+        ]
+      };
+
+      var STEPS = [
+        {
+          tag: "STEP 1 · INITIAL REQUEST",
+          tagBg: "#F3F1EC",
+          tagColor: "#1C1917",
+          stopText: "pending",
+          stopClass: "",
+          title: "Seed messages[] with user prompt & tool schemas",
+          desc: "Your TypeScript harness initializes messages[] with the user prompt and calls POST /v1/messages with the Read, Edit, and Bash tool definitions.",
+          nodes: ["node-start", "node-messages", "node-api"],
+          paths: ["path-start-msg", "path-msg-api"],
+          messages: [MSG_1_USER]
+        },
+        {
+          tag: "STEP 2 · TURN 1 (stop_reason: \"tool_use\")",
+          tagBg: "#FDF3EF",
+          tagColor: "#C96442",
+          stopText: "\"tool_use\"",
+          stopClass: "is-tool",
+          title: "Claude emits narration text + Read tool_use",
+          desc: "Claude outputs both a text block and a Read tool_use block. Because stop_reason is 'tool_use', the harness does NOT exit — it appends the assistant turn verbatim and routes to tool execution.",
+          nodes: ["node-api", "node-decision", "node-tool"],
+          paths: ["path-api-dec", "path-to-tool"],
+          messages: [MSG_1_USER, MSG_2_ASSIST]
+        },
+        {
+          tag: "STEP 3 · TURN 1 TOOL RESULT → LOOP BACK",
+          tagBg: "#FDF3EF",
+          tagColor: "#C96442",
+          stopText: "\"tool_use\"",
+          stopClass: "is-tool",
+          title: "Run Read locally & push tool_result-only user turn",
+          desc: "The harness executes Read('auth.ts'), appends one clean user turn containing only the matching tool_result block (toolu_01ReadAuth), and loops back to POST /v1/messages.",
+          nodes: ["node-tool", "node-api"],
+          paths: ["path-loop-tool"],
+          messages: [MSG_1_USER, MSG_2_ASSIST, MSG_3_RESULT]
+        },
+        {
+          tag: "STEP 4 · TURN 2 (PARALLEL tool_use)",
+          tagBg: "#FDF3EF",
+          tagColor: "#C96442",
+          stopText: "\"tool_use\"",
+          stopClass: "is-tool",
+          title: "Claude requests parallel Edit + Bash calls",
+          desc: "Seeing the off-by-one bug in auth.ts, Claude emits two tool_use blocks in one turn: Edit and Bash. stop_reason is again 'tool_use'.",
+          nodes: ["node-api", "node-decision", "node-tool"],
+          paths: ["path-api-dec", "path-to-tool"],
+          messages: [MSG_1_USER, MSG_2_ASSIST, MSG_3_RESULT, MSG_4_ASSIST]
+        },
+        {
+          tag: "STEP 5 · TURN 2 TOOL RESULTS → LOOP BACK",
+          tagBg: "#FDF3EF",
+          tagColor: "#C96442",
+          stopText: "\"tool_use\"",
+          stopClass: "is-tool",
+          title: "Execute both tools & return both results in one turn",
+          desc: "Both Edit and Bash run locally. Their tool_result blocks (toolu_02EditAuth & toolu_03RunTests) are bundled into a single user turn and sent back to POST /v1/messages.",
+          nodes: ["node-tool", "node-api"],
+          paths: ["path-loop-tool"],
+          messages: [MSG_1_USER, MSG_2_ASSIST, MSG_3_RESULT, MSG_4_ASSIST, MSG_5_RESULT]
+        },
+        {
+          tag: "STEP 6 · TURN 3 (stop_reason: \"end_turn\")",
+          tagBg: "#ECFDF5",
+          tagColor: "#065F46",
+          stopText: "\"end_turn\"",
+          stopClass: "is-end",
+          title: "Tests pass → stop_reason: 'end_turn' → Exit loop",
+          desc: "Claude confirms all 12 tests passed, writes the final text summary, and returns stop_reason: 'end_turn'. Your harness exits the loop and returns the answer.",
+          nodes: ["node-api", "node-decision", "node-end"],
+          paths: ["path-api-dec", "path-to-end"],
+          messages: [MSG_1_USER, MSG_2_ASSIST, MSG_3_RESULT, MSG_4_ASSIST, MSG_5_RESULT, MSG_6_FINAL]
+        }
+      ];
+
+      var currentStep = 0;
+      var fcNodes = document.querySelectorAll(".fc-node");
+      var fcPaths = document.querySelectorAll(".fc-path");
+      var stepPills = document.querySelectorAll(".step-pill");
+      var narrationEl = document.getElementById("sim-narration");
+      var jsonOutputEl = document.getElementById("jsonOutput");
+      var inspectorLenEl = document.getElementById("inspector-len");
+      var inspectorStopEl = document.getElementById("inspector-stop");
+      var copyJsonBtn = document.getElementById("copy-json-btn");
+      var prevBtn = document.getElementById("sim-prev");
+      var nextBtn = document.getElementById("sim-next");
+      var resetBtn = document.getElementById("sim-reset");
+
+      function highlightJson(obj) {
+        var raw = JSON.stringify(obj, null, 2);
+        var escaped = raw
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+        return escaped.replace(
+          /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}\[\],:])/g,
+          function (match, _token, isKey) {
+            if (isKey) {
+              var idx = match.lastIndexOf(":");
+              return (
+                '<span class="tok-key">' +
+                match.slice(0, idx) +
+                '</span><span class="tok-punc">' +
+                match.slice(idx) +
+                "</span>"
+              );
+            }
+            if (match.charAt(0) === '"') {
+              return '<span class="tok-str">' + match + "</span>";
+            }
+            if (match === "true" || match === "false" || match === "null") {
+              return '<span class="tok-bool">' + match + "</span>";
+            }
+            if (/^[{}\[\],:]$/.test(match)) {
+              return '<span class="tok-punc">' + match + "</span>";
+            }
+            return '<span class="tok-num">' + match + "</span>";
+          }
+        );
+      }
+
+      function renderStep(idx) {
+        currentStep = Math.max(0, Math.min(STEPS.length - 1, idx));
+        var step = STEPS[currentStep];
+
+        fcNodes.forEach(function (node) {
+          var active = step.nodes.indexOf(node.id) !== -1;
+          node.classList.toggle("is-active", active);
+          node.classList.toggle("is-dim", !active);
+        });
+
+        fcPaths.forEach(function (path) {
+          var active = step.paths.indexOf(path.id) !== -1;
+          path.classList.toggle("is-active", active);
+          path.classList.toggle("is-dim", !active);
+        });
+
+        stepPills.forEach(function (pill, i) {
+          pill.classList.toggle("is-current", i === currentStep);
+        });
+
+        if (narrationEl) {
+          narrationEl.innerHTML =
+            '<span class="sim-turn-tag" style="background:' +
+            step.tagBg +
+            "; color:" +
+            step.tagColor +
+            ';">' +
+            step.tag +
+            "</span>" +
+            "<h4>" +
+            step.title +
+            "</h4>" +
+            "<p>" +
+            step.desc +
+            "</p>";
+        }
+
+        if (inspectorLenEl) {
+          inspectorLenEl.textContent = "messages.length: " + step.messages.length;
+        }
+        if (inspectorStopEl) {
+          inspectorStopEl.textContent = "stop_reason: " + step.stopText;
+          inspectorStopEl.className = "inspector-pill" + (step.stopClass ? " " + step.stopClass : "");
+        }
+        if (jsonOutputEl) {
+          jsonOutputEl.innerHTML = highlightJson(step.messages);
+        }
+
+        if (prevBtn) prevBtn.disabled = currentStep === 0;
+        if (nextBtn) nextBtn.disabled = currentStep === STEPS.length - 1;
+      }
+
+      stepPills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          renderStep(parseInt(pill.getAttribute("data-step"), 10));
+        });
+      });
+
+      if (prevBtn) prevBtn.addEventListener("click", function () { renderStep(currentStep - 1); });
+      if (nextBtn) nextBtn.addEventListener("click", function () { renderStep(currentStep + 1); });
+      if (resetBtn) resetBtn.addEventListener("click", function () { renderStep(0); });
+
+      if (copyJsonBtn) {
+        copyJsonBtn.addEventListener("click", function () {
+          var json = JSON.stringify(STEPS[currentStep].messages, null, 2);
+          copyTextToClipboard(json, copyJsonBtn);
+        });
+      }
+
+      renderStep(0);
+
+      /* ---------------------------------------------------------------------
+         2. STOP_REASON FILTER BAR
+         --------------------------------------------------------------------- */
+      var filterBtns = document.querySelectorAll("#reason-filters .filter-btn");
+      var reasonCards = document.querySelectorAll(".reason-card");
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var filter = btn.getAttribute("data-filter");
+          filterBtns.forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+
+          reasonCards.forEach(function (card) {
+            var cat = card.getAttribute("data-category");
+            card.classList.toggle("is-hidden", filter !== "all" && cat !== filter);
+          });
+        });
+      });
+
+      /* ---------------------------------------------------------------------
+         2B. CONTENT_BLOCK CATEGORY FILTER BAR
+         --------------------------------------------------------------------- */
+      var cbFilterBtns = document.querySelectorAll("#cb-filters .filter-btn");
+      var cbRows = document.querySelectorAll(".cb-row");
+
+      cbFilterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var filter = btn.getAttribute("data-cb-filter");
+          cbFilterBtns.forEach(function (b) { b.classList.remove("is-active"); });
+          btn.classList.add("is-active");
+
+          cbRows.forEach(function (row) {
+            var cat = row.getAttribute("data-cb-cat");
+            row.classList.toggle("is-hidden", filter !== "all" && cat !== filter);
+          });
+        });
+      });
+
+      /* ---------------------------------------------------------------------
+         3. TABBED REFERENCE IMPLEMENTATIONS + COPY BUTTONS
+         --------------------------------------------------------------------- */
+      var tabBtns = document.querySelectorAll(".tab-btn");
+      var tabPanels = document.querySelectorAll(".tab-panel");
+
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) {
+            var isActive = b.getAttribute("data-tab") === target;
+            b.classList.toggle("is-active", isActive);
+            b.setAttribute("aria-selected", isActive ? "true" : "false");
+          });
+          tabPanels.forEach(function (panel) {
+            panel.classList.toggle("is-active", panel.id === "tab-" + target);
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var targetId = btn.getAttribute("data-copy");
+          var el = document.getElementById(targetId);
+          if (!el) return;
+          copyTextToClipboard(el.textContent || "", btn);
+        });
+      });
+
+      /* ---------------------------------------------------------------------
+         4. INTERACTIVE EXAM FOCUS CHECKLIST
+         --------------------------------------------------------------------- */
+      var STORAGE_KEY = "ccaf_sec02_ts_checklist_v2";
+      var checkRows = document.querySelectorAll(".check-row");
+      var readyText = document.getElementById("ready-text");
+      var readyFill = document.getElementById("ready-fill");
+      var checked = new Set();
+
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach(function (id) { checked.add(String(id)); });
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed previews
+      }
+
+      function renderChecklist() {
+        checkRows.forEach(function (row) {
+          var id = row.getAttribute("data-id");
+          var done = checked.has(id);
+          row.classList.toggle("is-checked", done);
+          row.setAttribute("aria-checked", done ? "true" : "false");
+          var box = row.querySelector(".check-box");
+          if (box) {
+            box.innerHTML = done
+              ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+              : "";
+          }
+        });
+
+        var count = checked.size;
+        var pct = Math.round((count / checkRows.length) * 100);
+        readyText.textContent = count + " / " + checkRows.length + " Ready";
+        readyFill.style.width = pct + "%";
+      }
+
+      function toggleRow(row) {
+        var id = row.getAttribute("data-id");
+        if (checked.has(id)) {
+          checked.delete(id);
+        } else {
+          checked.add(id);
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(checked)));
+        } catch (e) {
+          // Ignore storage errors
+        }
+        renderChecklist();
+      }
+
+      checkRows.forEach(function (row) {
+        row.addEventListener("click", function () { toggleRow(row); });
+        row.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleRow(row);
+          }
+        });
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>

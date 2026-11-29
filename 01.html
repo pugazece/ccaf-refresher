@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Exam Overview — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Interactive domain & scenario transitions */
+    .domain-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+    .domain-card:hover {
+      transform: translateY(-2px);
+    }
+    .domain-card.is-active {
+      box-shadow: 0 0 0 2px var(--domain-color), 0 10px 24px rgba(25, 24, 22, 0.08);
+      border-color: var(--domain-color);
+    }
+
+    .scenario-card {
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, opacity 220ms ease;
+    }
+    .scenario-card:hover {
+      transform: translateY(-2px);
+    }
+    .scenario-card.is-dimmed {
+      opacity: 0.36;
+      filter: grayscale(35%);
+    }
+    .scenario-card.is-highlighted {
+      box-shadow: 0 0 0 2px var(--highlight-color, #D97757), 0 12px 26px rgba(25, 24, 22, 0.07);
+      border-color: var(--highlight-color, #D97757);
+    }
+
+    /* Stacked bar segment hover */
+    .stack-seg {
+      transition: filter 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+    .stack-seg:hover {
+      filter: brightness(1.07);
+    }
+
+    /* Roadmap step completed state */
+    .step-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .step-card.is-done .step-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 10.5pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.5rem !important;
+      }
+      .scenario-card,
+      .domain-card,
+      .step-card,
+      .kpi-card {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        opacity: 1 !important;
+        filter: none !important;
+        break-inside: avoid;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 1 · EXAM OVERVIEW
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Launched March 12, 2026
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accent -->
+        <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-terracotta/6 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            Claude Certified Architect — <span class="text-terracotta italic font-medium">Foundations</span> <span class="font-sans font-semibold text-2xl sm:text-3xl text-inkmuted align-middle ml-1">(CCA-F)</span>
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            Validates real-world architectural judgment and tradeoff decisions across four core Anthropic technologies:
+          </p>
+
+          <!-- 4 Core Technologies Strip -->
+          <div class="flex flex-wrap gap-2.5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster border border-warmborder text-sm font-medium text-ink">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              Claude Code
+            </span>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster border border-warmborder text-sm font-medium text-ink">
+              <span class="w-2 h-2 rounded-full bg-teal"></span>
+              Claude Agent SDK
+            </span>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster border border-warmborder text-sm font-medium text-ink">
+              <span class="w-2 h-2 rounded-full bg-slateblue"></span>
+              Claude API
+            </span>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster border border-warmborder text-sm font-medium text-ink">
+              <span class="w-2 h-2 rounded-full bg-amberwarm"></span>
+              Model Context Protocol (MCP)
+            </span>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 5 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Format</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">60 Questions</div>
+            <p class="text-xs text-inkmuted leading-snug">Multiple choice: 1 correct + 3 distractors. No guessing penalty.</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Duration</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">120 Minutes</div>
+            <p class="text-xs text-inkmuted leading-snug">Proctored, closed-book; section results in ~2 business days.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Pass Score</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20V10"></path>
+                <path d="M18 20V4"></path>
+                <path d="M6 20v-4"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">720 <span class="text-lg text-inksubtle font-normal">/ 1,000</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Minimum passing scaled score on a 100–1,000 normalized scale.</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Cost & Access</span>
+              <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">$99 <span class="text-base text-inksubtle font-normal">/ Attempt</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Partner Network mediated; first 5,000 partner slots waived.</p>
+          </div>
+
+          <!-- KPI 5 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Structure</span>
+              <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">4 of 6 <span class="text-lg text-inksubtle font-normal">Scenarios</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Drawn randomly per exam from 6 real-world production cases.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: DOMAIN WEIGHTINGS & STUDY STRATEGY (INTERACTIVE)           -->
+    <!-- ===================================================================== -->
+    <section id="domains" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Exam Blueprint</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Domain Weightings &amp; Study Strategy</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Click any domain bar or card below to filter and highlight its matching production scenarios in Section 3.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <!-- Proportional Stacked Bar -->
+        <div class="mb-7">
+          <div class="flex items-center justify-between text-xs font-mono text-inksubtle mb-2">
+            <span>PROPORTIONAL WEIGHT DISTRIBUTION (100%)</span>
+            <span id="domain-filter-hint" class="text-terracotta font-medium">Interactive: Click a segment to filter scenarios</span>
+          </div>
+          <div class="w-full h-11 rounded-2xl overflow-hidden flex border border-warmborder shadow-inner bg-cream" role="group" aria-label="Domain weightings stacked bar">
+            <button type="button" data-domain="1" class="stack-seg h-full flex items-center justify-center text-white font-mono text-xs sm:text-sm font-semibold focus:outline-none" style="width: 27%; background-color: #D97757;" title="Domain 1: Agentic Architecture & Orchestration (27%)">
+              <span>D1 · 27%</span>
+            </button>
+            <button type="button" data-domain="3" class="stack-seg h-full flex items-center justify-center text-white font-mono text-xs sm:text-sm font-semibold border-l border-white/30 focus:outline-none" style="width: 20%; background-color: #2A6F68;" title="Domain 3: Claude Code Configuration & Workflows (20%)">
+              <span>D3 · 20%</span>
+            </button>
+            <button type="button" data-domain="4" class="stack-seg h-full flex items-center justify-center text-white font-mono text-xs sm:text-sm font-semibold border-l border-white/30 focus:outline-none" style="width: 20%; background-color: #3D5A80;" title="Domain 4: Prompt Engineering & Structured Output (20%)">
+              <span>D4 · 20%</span>
+            </button>
+            <button type="button" data-domain="2" class="stack-seg h-full flex items-center justify-center text-white font-mono text-xs sm:text-sm font-semibold border-l border-white/30 focus:outline-none" style="width: 18%; background-color: #D49A3A;" title="Domain 2: Tool Design & MCP Integration (18%)">
+              <span>D2 · 18%</span>
+            </button>
+            <button type="button" data-domain="5" class="stack-seg h-full flex items-center justify-center text-white font-mono text-xs sm:text-sm font-semibold border-l border-white/30 focus:outline-none" style="width: 15%; background-color: #7A4E7A;" title="Domain 5: Context Management & Reliability (15%)">
+              <span>D5 · 15%</span>
+            </button>
+          </div>
+          <!-- Bracket indicator for the 67% Rule -->
+          <div class="hidden sm:flex items-center mt-2">
+            <div class="flex items-center" style="width: 67%;">
+              <div class="h-2 border-l-2 border-b-2 border-r-2 border-terracotta/50 rounded-b-md w-full"></div>
+            </div>
+            <div class="pl-3 text-xs font-mono text-inksubtle" style="width: 33%;">
+              ← Top 3 Domains = <strong class="text-terracotta">67%</strong> of exam
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Interactive Horizontal Progress Bar Cards (Sorted by Weight) -->
+        <div class="grid grid-cols-1 gap-3.5 mb-7" id="domain-cards-list">
+          <!-- Domain 1 -->
+          <button type="button" data-domain="1" style="--domain-color: #D97757;" class="domain-card text-left w-full rounded-2xl bg-alabaster hover:bg-white border border-warmborder p-4 sm:p-5 focus:outline-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold text-white" style="background-color: #D97757;">DOMAIN 1</span>
+                <h3 class="font-semibold text-base text-ink">Agentic Architecture &amp; Orchestration</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-inksubtle">Scenarios: <strong class="text-ink">1, 3, 4</strong></span>
+                <span class="font-serif text-xl font-bold" style="color: #D97757;">27%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden mb-2.5">
+              <div class="h-full rounded-full" style="width: 27%; background-color: #D97757;"></div>
+            </div>
+            <p class="text-sm text-inkmuted">
+              Agent loops, <span class="tech-badge">stop_reason</span> handling, subagent delegation, and lifecycle hooks. Highest single leverage across the exam.
+            </p>
+          </button>
+
+          <!-- Domain 3 -->
+          <button type="button" data-domain="3" style="--domain-color: #2A6F68;" class="domain-card text-left w-full rounded-2xl bg-alabaster hover:bg-white border border-warmborder p-4 sm:p-5 focus:outline-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold text-white" style="background-color: #2A6F68;">DOMAIN 3</span>
+                <h3 class="font-semibold text-base text-ink">Claude Code Configuration &amp; Workflows</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-inksubtle">Scenarios: <strong class="text-ink">2, 5</strong></span>
+                <span class="font-serif text-xl font-bold" style="color: #2A6F68;">20%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden mb-2.5">
+              <div class="h-full rounded-full" style="width: 20%; background-color: #2A6F68;"></div>
+            </div>
+            <p class="text-sm text-inkmuted">
+              <span class="tech-badge">CLAUDE.md</span> hierarchy, plan mode vs. direct execution, custom slash commands, and scoped Agent Skills.
+            </p>
+          </button>
+
+          <!-- Domain 4 -->
+          <button type="button" data-domain="4" style="--domain-color: #3D5A80;" class="domain-card text-left w-full rounded-2xl bg-alabaster hover:bg-white border border-warmborder p-4 sm:p-5 focus:outline-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold text-white" style="background-color: #3D5A80;">DOMAIN 4</span>
+                <h3 class="font-semibold text-base text-ink">Prompt Engineering &amp; Structured Output</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-inksubtle">Scenarios: <strong class="text-ink">5, 6</strong></span>
+                <span class="font-serif text-xl font-bold" style="color: #3D5A80;">20%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden mb-2.5">
+              <div class="h-full rounded-full" style="width: 20%; background-color: #3D5A80;"></div>
+            </div>
+            <p class="text-sm text-inkmuted">
+              JSON schemas, few-shot prompting, <span class="tech-badge">tool_use</span> validation-retry loops, and explicit review criteria.
+            </p>
+          </button>
+
+          <!-- Domain 2 -->
+          <button type="button" data-domain="2" style="--domain-color: #D49A3A;" class="domain-card text-left w-full rounded-2xl bg-alabaster hover:bg-white border border-warmborder p-4 sm:p-5 focus:outline-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold text-white" style="background-color: #D49A3A;">DOMAIN 2</span>
+                <h3 class="font-semibold text-base text-ink">Tool Design &amp; MCP Integration</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-inksubtle">Scenarios: <strong class="text-ink">1, 4</strong></span>
+                <span class="font-serif text-xl font-bold" style="color: #B87E1E;">18%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden mb-2.5">
+              <div class="h-full rounded-full" style="width: 18%; background-color: #D49A3A;"></div>
+            </div>
+            <p class="text-sm text-inkmuted">
+              Disambiguating near-duplicate tool descriptions, structured retryable error flags, and clean MCP resource design.
+            </p>
+          </button>
+
+          <!-- Domain 5 -->
+          <button type="button" data-domain="5" style="--domain-color: #7A4E7A;" class="domain-card text-left w-full rounded-2xl bg-alabaster hover:bg-white border border-warmborder p-4 sm:p-5 focus:outline-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg text-xs font-mono font-semibold text-white" style="background-color: #7A4E7A;">DOMAIN 5</span>
+                <h3 class="font-semibold text-base text-ink">Context Management &amp; Reliability</h3>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-mono text-inksubtle">Scenarios: <strong class="text-ink">1, 3, 6</strong></span>
+                <span class="font-serif text-xl font-bold" style="color: #7A4E7A;">15%</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-cream overflow-hidden mb-2.5">
+              <div class="h-full rounded-full" style="width: 15%; background-color: #7A4E7A;"></div>
+            </div>
+            <p class="text-sm text-inkmuted">
+              Context-window budgeting, scratchpads, multi-agent handoffs, escalation rules, and confidence-based HITL routing.
+            </p>
+          </button>
+        </div>
+
+        <!-- Highlighted "67% Rule" Callout Box -->
+        <div class="rounded-2xl bg-terracotta/8 border border-terracotta/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+            67%
+          </div>
+          <div>
+            <h4 class="font-semibold text-ink text-base mb-1">The "67% Rule" — Pragmatic Study Heuristic</h4>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              While all five domains are tightly clustered (15%–27%) so none can be skipped, roughly <strong class="text-ink">two-thirds of the exam</strong> turns on <strong class="text-ink">agent-loop design (27%)</strong>, <strong class="text-ink">Claude Code configuration (20%)</strong>, and <strong class="text-ink">prompt/structured-output engineering (20%)</strong>. Master those core levers first before tuning the long tail.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: THE 6 PRODUCTION SCENARIOS (4 OF 6 APPEAR PER EXAM)        -->
+    <!-- ===================================================================== -->
+    <section id="scenarios" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Production Contexts</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">The 6 Production Scenarios <span class="text-lg sm:text-xl font-sans font-normal text-inkmuted">(4 of 6 appear per exam)</span></h2>
+        </div>
+
+        <!-- Interactive Filter Status + Reset Button -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div id="active-filter-pill" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-warmborder text-xs font-medium text-ink shadow-sm">
+            <span id="active-filter-dot" class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+            <span id="active-filter-label">Filtering by Domain 1</span>
+          </div>
+          <button
+            type="button"
+            id="reset-filter-btn"
+            class="no-print hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-ink hover:bg-inkmuted text-white text-xs font-medium transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            Show All 6 Scenarios
+          </button>
+        </div>
+      </div>
+
+      <!-- 3x2 Responsive Scenario Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="scenario-grid">
+
+        <!-- Scenario 1 -->
+        <article data-domains="1,2,5" class="scenario-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-alabaster border border-warmborder text-inkmuted">SCENARIO 01</span>
+              <div class="w-10 h-10 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center">
+                <!-- Headset / Support SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                </svg>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Customer Support Resolution Agent</h3>
+            <p class="text-xs text-inkmuted mb-4">
+              Agent SDK + MCP tools: <span class="tech-badge">get_customer</span> <span class="tech-badge">lookup_order</span> <span class="tech-badge">process_refund</span> <span class="tech-badge">escalate_to_human</span>
+            </p>
+
+            <div class="border-t border-warmborder/70 pt-3.5 mb-5">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2 font-semibold">What to Expect</div>
+              <ul class="space-y-2 text-sm text-inkmuted leading-snug">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-terracotta shrink-0"></span>
+                  <span>Targeting <strong class="text-ink">80%+ first-contact resolution</strong> while maintaining safe guardrails.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-terracotta shrink-0"></span>
+                  <span>Escalation triggers: policy gap, explicit customer request, or agent unable to make progress.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-terracotta shrink-0"></span>
+                  <span>Exposing retryable vs. non-retryable refund errors so the loop recovers cleanly.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-warmborder/60">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #D97757;">D1 · Agents</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #D49A3A;">D2 · MCP</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #7A4E7A;">D5 · Context</span>
+          </div>
+        </article>
+
+        <!-- Scenario 2 -->
+        <article data-domains="3" class="scenario-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-alabaster border border-warmborder text-inkmuted">SCENARIO 02</span>
+              <div class="w-10 h-10 rounded-xl bg-teal/10 text-teal flex items-center justify-center">
+                <!-- Terminal / Code SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Code Generation with Claude Code</h3>
+            <p class="text-xs text-inkmuted mb-4">
+              Team workflows using <span class="tech-badge">CLAUDE.md</span>, slash commands, skills &amp; plan mode.
+            </p>
+
+            <div class="border-t border-warmborder/70 pt-3.5 mb-5">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2 font-semibold">What to Expect</div>
+              <ul class="space-y-2 text-sm text-inkmuted leading-snug">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                  <span><strong class="text-ink">Plan mode vs. direct execution</strong> tradeoffs for risky vs. trivial edits.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                  <span>Where path-specific rules live (<span class="tech-badge">.claude/rules/</span>) and config hierarchy.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span>
+                  <span>Scoping custom slash commands &amp; skills with <span class="tech-badge">context: fork</span> and <span class="tech-badge">allowed-tools</span>.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-warmborder/60">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #2A6F68;">D3 · Claude Code</span>
+          </div>
+        </article>
+
+        <!-- Scenario 3 -->
+        <article data-domains="1,5" class="scenario-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-alabaster border border-warmborder text-inkmuted">SCENARIO 03</span>
+              <div class="w-10 h-10 rounded-xl bg-plum/10 text-plum flex items-center justify-center">
+                <!-- Network / Multi-Agent SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="5" r="3"></circle>
+                  <circle cx="5" cy="19" r="3"></circle>
+                  <circle cx="19" cy="19" r="3"></circle>
+                  <line x1="10.5" y1="7.5" x2="6.5" y2="16.5"></line>
+                  <line x1="13.5" y1="7.5" x2="17.5" y2="16.5"></line>
+                </svg>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Multi-Agent Research System</h3>
+            <p class="text-xs text-inkmuted mb-4">
+              Coordinator delegating to web-search, doc-analysis, synthesis &amp; report subagents.
+            </p>
+
+            <div class="border-t border-warmborder/70 pt-3.5 mb-5">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2 font-semibold">What to Expect</div>
+              <ul class="space-y-2 text-sm text-inkmuted leading-snug">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-plum shrink-0"></span>
+                  <span>Clean <strong class="text-ink">coordinator / subagent boundaries</strong> and delegation handoffs.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-plum shrink-0"></span>
+                  <span>Passing cited context between agents without blowing the context window.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-plum shrink-0"></span>
+                  <span>Enforcing <strong class="text-ink">evaluator / critic loops</strong> to verify citation accuracy.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-warmborder/60">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #D97757;">D1 · Agents</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #7A4E7A;">D5 · Context</span>
+          </div>
+        </article>
+
+        <!-- Scenario 4 -->
+        <article data-domains="1,2" class="scenario-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-alabaster border border-warmborder text-inkmuted">SCENARIO 04</span>
+              <div class="w-10 h-10 rounded-xl bg-amberwarm/15 text-amberwarm flex items-center justify-center">
+                <!-- Wrench / Tools SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+                </svg>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Developer Productivity with Claude</h3>
+            <p class="text-xs text-inkmuted mb-4">
+              Built-in tools (<span class="tech-badge">Read</span> <span class="tech-badge">Write</span> <span class="tech-badge">Bash</span> <span class="tech-badge">Grep</span> <span class="tech-badge">Glob</span>) + MCP add-ons.
+            </p>
+
+            <div class="border-t border-warmborder/70 pt-3.5 mb-5">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2 font-semibold">What to Expect</div>
+              <ul class="space-y-2 text-sm text-inkmuted leading-snug">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span>
+                  <span>Selecting the right tool across built-in primitives and custom MCP servers.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span>
+                  <span>Deciding when to <strong class="text-ink">stay in the parent agent vs. fork a subagent</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span>
+                  <span>Codebase exploration and boilerplate generation without context bloat.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-warmborder/60">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #D97757;">D1 · Agents</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #D49A3A;">D2 · MCP</span>
+          </div>
+        </article>
+
+        <!-- Scenario 5 -->
+        <article data-domains="3,4" class="scenario-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-alabaster border border-warmborder text-inkmuted">SCENARIO 05</span>
+              <div class="w-10 h-10 rounded-xl bg-slateblue/12 text-slateblue flex items-center justify-center">
+                <!-- Git Pull Request / CI SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="18" r="3"></circle>
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                  <line x1="6" y1="9" x2="6" y2="21"></line>
+                </svg>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Claude Code for Continuous Integration</h3>
+            <p class="text-xs text-inkmuted mb-4">
+              CI/CD-integrated code review, test generation, and automated PR feedback.
+            </p>
+
+            <div class="border-t border-warmborder/70 pt-3.5 mb-5">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2 font-semibold">What to Expect</div>
+              <ul class="space-y-2 text-sm text-inkmuted leading-snug">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                  <span>Prompting for <strong class="text-ink">actionable review comments</strong> tied to real defects.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                  <span>Explicit review criteria to <strong class="text-ink">suppress false positives</strong> in PR pipelines.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                  <span>Multi-pass review architectures for large diffs and test generation.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-warmborder/60">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #2A6F68;">D3 · Claude Code</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #3D5A80;">D4 · Prompts</span>
+          </div>
+        </article>
+
+        <!-- Scenario 6 -->
+        <article data-domains="4,5" class="scenario-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-alabaster border border-warmborder text-inkmuted">SCENARIO 06</span>
+              <div class="w-10 h-10 rounded-xl bg-slateblue/12 text-slateblue flex items-center justify-center">
+                <!-- Structured JSON / Document SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+              </div>
+            </div>
+
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Structured Data Extraction</h3>
+            <p class="text-xs text-inkmuted mb-4">
+              Schema-validated extraction from unstructured docs using <span class="tech-badge">tool_use</span> &amp; Batch API.
+            </p>
+
+            <div class="border-t border-warmborder/70 pt-3.5 mb-5">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle mb-2 font-semibold">What to Expect</div>
+              <ul class="space-y-2 text-sm text-inkmuted leading-snug">
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                  <span>JSON schema design with <strong class="text-ink">nullable / optional fields</strong> to prevent hallucinations.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                  <span><span class="tech-badge">tool_use</span> validation-retry loops and Message Batches API tradeoffs.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-slateblue shrink-0"></span>
+                  <span>Graceful degradation when encountering partially malformed documents.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-warmborder/60">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #3D5A80;">D4 · Prompts</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-white" style="background-color: #7A4E7A;">D5 · Context</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: IN SCOPE (TARGET CANDIDATE) vs. OUT OF SCOPE (SKIP LIST)   -->
+    <!-- ===================================================================== -->
+    <section id="scope" class="mb-14 sm:mb-18">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Exam Boundaries</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">In Scope vs. Explicitly Out of Scope</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Panel: In Scope (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Target Candidate Profile</span>
+              <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">~6+ Months Hands-On Experience</h3>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <ul class="space-y-3 text-sm text-inkmuted">
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Built <strong class="text-ink">Agent SDK apps</strong> with agentic loops, subagent orchestration, tool integration, and lifecycle hooks.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Configured <strong class="text-ink">Claude Code for teams</strong> via <span class="tech-badge">CLAUDE.md</span>, Agent Skills, MCP servers, and plan mode.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Designed <strong class="text-ink">MCP tool &amp; resource interfaces</strong> against real production backends.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Engineered reliable <strong class="text-ink">JSON structured output</strong> (schemas, few-shot examples, extraction patterns).</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Managed <strong class="text-ink">long context windows</strong> across large documents and multi-agent handoffs.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Integrated <strong class="text-ink">Claude into CI/CD</strong> for automated code review, test generation, and PR feedback.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <svg class="w-4 h-4 text-teal mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Designed <strong class="text-ink">HITL &amp; escalation patterns</strong>, including self-evaluation and reliability fallbacks.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right Panel: Out of Scope (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-mutedred/80"></div>
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-mutedred">Skip List</span>
+                <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Explicitly Out of Scope</h3>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-mutedred/10 text-mutedred flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                </svg>
+              </div>
+            </div>
+
+            <p class="text-sm text-inkmuted mb-5 leading-relaxed">
+              Do not spend study hours on model training internals, API transport plumbing, or vendor-specific cloud setup:
+            </p>
+
+            <!-- Out-of-Scope Pill Tags -->
+            <div class="flex flex-wrap gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Fine-tuning
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Billing / Auth / Quotas
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Vision &amp; Computer Use
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Streaming API Internals
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Embeddings &amp; Vector DBs
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> RLHF / Constitutional AI
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Prompt-Caching Internals
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Tokenization
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-mutedred/7 border border-mutedred/20 text-xs sm:text-sm font-medium text-ink">
+                <span class="text-mutedred font-bold">×</span> Cloud-Provider Deployment Plumbing
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-warmborder/70 text-xs text-inksubtle font-mono">
+            Focus strictly on production application architecture &amp; agentic tradeoffs.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: 8-STEP PREPARATION ROADMAP                                 -->
+    <!-- ===================================================================== -->
+    <section id="roadmap" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">05 · Action Plan</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">8-Step Preparation Roadmap</h2>
+        </div>
+
+        <!-- Interactive Checklist Progress Indicator -->
+        <div class="no-print flex items-center gap-3 bg-white border border-warmborder rounded-2xl px-4 py-2 shadow-sm">
+          <div class="text-xs font-mono text-inkmuted">
+            Progress: <strong id="roadmap-progress-text" class="text-teal">0 / 8</strong>
+          </div>
+          <div class="w-24 h-2 rounded-full bg-cream overflow-hidden">
+            <div id="roadmap-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Rows of 4 Numbered Timeline Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="roadmap-grid">
+        <!-- Step 1 -->
+        <div data-step="1" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">01</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Skim All 12 Study Sections</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Read the official task statements quoted at the top of each section to anchor your per-domain learning objectives.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">ORIENTATION</div>
+        </div>
+
+        <!-- Step 2 -->
+        <div data-step="2" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">02</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Anthropic Academy (Skilljar)</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Take the free courses in order: Claude 101 → API → MCP Intro &amp; Adv → Claude Code → Agent Skills → Subagents.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">FREE CURRICULUM</div>
+        </div>
+
+        <!-- Step 3 -->
+        <div data-step="3" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">03</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Build 1 Agent SDK Project</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Code a full loop from scratch exercising <span class="tech-badge">stop_reason</span>, tool calling, subagents, lifecycle hooks, and retry policies.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 1 · 27%</div>
+        </div>
+
+        <!-- Step 4 -->
+        <div data-step="4" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">04</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Configure Claude Code on a Repo</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Set up layered <span class="tech-badge">CLAUDE.md</span>, <span class="tech-badge">.claude/rules/</span>, a slash command, a skill with <span class="tech-badge">context: fork</span>, and an MCP server.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 3 · 20%</div>
+        </div>
+
+        <!-- Step 5 -->
+        <div data-step="5" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amberwarm/18 text-amberwarm font-mono text-sm font-bold">05</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Stress-Test MCP Tools</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Write disambiguating descriptions for near-duplicate tools, return structured retryable error flags, and test ambiguous prompts.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 2 · 18%</div>
+        </div>
+
+        <!-- Step 6 -->
+        <div data-step="6" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">06</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Ship Extraction Pipeline</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Implement JSON schemas with nullable fields, a validation-retry loop, and the Message Batches API for high throughput.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">DOMAIN 4 · 20%</div>
+        </div>
+
+        <!-- Step 7 -->
+        <div data-step="7" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold">07</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Sketch All 6 Scenarios</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Write a 1-page architecture sketch per scenario covering primary domains, tool inventory, escalation rules, and context strategy.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">SYNTHESIS</div>
+        </div>
+
+        <!-- Step 8 -->
+        <div data-step="8" class="step-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50 transition-all">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-ink text-white font-mono text-sm font-bold">08</span>
+              <span class="step-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title font-semibold text-ink text-sm sm:text-base mb-1.5">Practice Exam &amp; Book</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              Take the official practice exam, review every explanation (even correct answers), and book once scoring comfortably &gt; 720.
+            </p>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">EXAM READINESS</div>
+        </div>
+      </div>
+      <p class="no-print text-xs text-inksubtle mt-2.5 text-right">Tip: Click any roadmap card to check off your study progress.</p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/01-exam-overview/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/01-exam-overview/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Visual Summary · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: DOMAIN-TO-SCENARIO FILTERING & ROADMAP TRACKER      -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // Domain metadata for interactive filtering
+      const DOMAINS = {
+        '1': { name: 'Domain 1: Agentic Architecture & Orchestration (27%)', color: '#D97757' },
+        '2': { name: 'Domain 2: Tool Design & MCP Integration (18%)', color: '#D49A3A' },
+        '3': { name: 'Domain 3: Claude Code Configuration & Workflows (20%)', color: '#2A6F68' },
+        '4': { name: 'Domain 4: Prompt Engineering & Structured Output (20%)', color: '#3D5A80' },
+        '5': { name: 'Domain 5: Context Management & Reliability (15%)', color: '#7A4E7A' }
+      };
+
+      let activeDomain = null;
+
+      const domainCards = document.querySelectorAll('.domain-card');
+      const stackSegs = document.querySelectorAll('.stack-seg');
+      const scenarioCards = document.querySelectorAll('.scenario-card');
+      const filterPill = document.getElementById('active-filter-pill');
+      const filterDot = document.getElementById('active-filter-dot');
+      const filterLabel = document.getElementById('active-filter-label');
+      const resetBtn = document.getElementById('reset-filter-btn');
+      const filterHint = document.getElementById('domain-filter-hint');
+
+      /**
+       * Apply or clear the domain filter across stacked bar, domain cards, and scenario cards.
+       */
+      function setDomainFilter(domainId) {
+        // Toggle off if clicking the already active domain
+        if (activeDomain === domainId) {
+          activeDomain = null;
+        } else {
+          activeDomain = domainId;
+        }
+
+        // Update domain cards
+        domainCards.forEach((card) => {
+          const id = card.getAttribute('data-domain');
+          if (!activeDomain) {
+            card.classList.remove('is-active');
+            card.style.opacity = '1';
+          } else if (id === activeDomain) {
+            card.classList.add('is-active');
+            card.style.opacity = '1';
+          } else {
+            card.classList.remove('is-active');
+            card.style.opacity = '0.58';
+          }
+        });
+
+        // Update stacked bar segments
+        stackSegs.forEach((seg) => {
+          const id = seg.getAttribute('data-domain');
+          if (!activeDomain || id === activeDomain) {
+            seg.style.opacity = '1';
+          } else {
+            seg.style.opacity = '0.35';
+          }
+        });
+
+        // Update scenario cards
+        let matchCount = 0;
+        scenarioCards.forEach((card) => {
+          const cardDomains = (card.getAttribute('data-domains') || '').split(',');
+          if (!activeDomain) {
+            card.classList.remove('is-dimmed', 'is-highlighted');
+            card.style.removeProperty('--highlight-color');
+          } else if (cardDomains.includes(activeDomain)) {
+            matchCount++;
+            card.classList.remove('is-dimmed');
+            card.classList.add('is-highlighted');
+            card.style.setProperty('--highlight-color', DOMAINS[activeDomain].color);
+          } else {
+            card.classList.add('is-dimmed');
+            card.classList.remove('is-highlighted');
+            card.style.removeProperty('--highlight-color');
+          }
+        });
+
+        // Update filter indicator pill & reset button
+        if (activeDomain) {
+          const meta = DOMAINS[activeDomain];
+          filterPill.classList.remove('hidden');
+          filterPill.classList.add('inline-flex');
+          filterDot.style.backgroundColor = meta.color;
+          filterLabel.textContent = `${meta.name} · ${matchCount} matching ${matchCount === 1 ? 'scenario' : 'scenarios'}`;
+          resetBtn.classList.remove('hidden');
+          resetBtn.classList.add('inline-flex');
+          if (filterHint) {
+            filterHint.textContent = `Showing Scenarios for Domain ${activeDomain} (click again to clear)`;
+          }
+        } else {
+          filterPill.classList.add('hidden');
+          filterPill.classList.remove('inline-flex');
+          resetBtn.classList.add('hidden');
+          resetBtn.classList.remove('inline-flex');
+          if (filterHint) {
+            filterHint.textContent = 'Interactive: Click a segment to filter scenarios';
+          }
+        }
+      }
+
+      // Bind click events to domain cards & stacked bar segments
+      domainCards.forEach((card) => {
+        card.addEventListener('click', () => setDomainFilter(card.getAttribute('data-domain')));
+      });
+      stackSegs.forEach((seg) => {
+        seg.addEventListener('click', () => setDomainFilter(seg.getAttribute('data-domain')));
+      });
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => setDomainFilter(null));
+      }
+
+      // -----------------------------------------------------------------------
+      // Interactive 8-Step Roadmap Checklist (with safe localStorage persistence)
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'ccaf_infographic_roadmap_v1';
+      const stepCards = document.querySelectorAll('.step-card');
+      const progressText = document.getElementById('roadmap-progress-text');
+      const progressBar = document.getElementById('roadmap-progress-bar');
+
+      let completedSteps = new Set();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((s) => completedSteps.add(String(s)));
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+
+      function renderRoadmapState() {
+        stepCards.forEach((card) => {
+          const stepId = card.getAttribute('data-step');
+          const checkBox = card.querySelector('.step-check');
+          const isDone = completedSteps.has(stepId);
+
+          if (isDone) {
+            card.classList.add('is-done');
+            if (checkBox) {
+              checkBox.style.backgroundColor = '#2A6F68';
+              checkBox.style.borderColor = '#2A6F68';
+              checkBox.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            }
+          } else {
+            card.classList.remove('is-done');
+            if (checkBox) {
+              checkBox.style.backgroundColor = 'transparent';
+              checkBox.style.borderColor = '#E6E0D4';
+              checkBox.innerHTML = '';
+            }
+          }
+        });
+
+        const count = completedSteps.size;
+        const pct = Math.round((count / stepCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${stepCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      stepCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const stepId = card.getAttribute('data-step');
+          if (completedSteps.has(stepId)) {
+            completedSteps.delete(stepId);
+          } else {
+            completedSteps.add(stepId);
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedSteps)));
+          } catch (e) {
+            // Ignore storage errors in sandboxed iframes
+          }
+          renderRoadmapState();
+        });
+      });
+
+      renderRoadmapState();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 7: CLAUDE.md &amp; Path-Specific Rules — Editorial Infographic</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base editorial styling and smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Subtle dark warm code surface for Markdown, YAML & CLI */
+    .code-surface {
+      background-color: #1F1D1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2A;
+    }
+
+    /* Interactive pill tabs (Merge Simulator & Glob Tester) */
+    .sim-tab,
+    .glob-btn {
+      transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .sim-tab:hover,
+    .glob-btn:hover {
+      transform: translateY(-1px);
+    }
+    .sim-tab.is-active {
+      background-color: var(--tab-color, #D97757);
+      color: #FFFFFF;
+      border-color: var(--tab-color, #D97757);
+      box-shadow: 0 4px 14px rgba(25, 24, 22, 0.12);
+    }
+    .glob-btn.is-active {
+      background-color: #2A6F68;
+      color: #FFFFFF;
+      border-color: #2A6F68;
+      box-shadow: 0 4px 12px rgba(42, 111, 104, 0.22);
+    }
+
+    /* Glob file match rows */
+    .glob-file-row {
+      transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
+    }
+    .glob-file-row.is-match {
+      background-color: rgba(42, 111, 104, 0.09);
+      border-color: rgba(42, 111, 104, 0.38);
+      opacity: 1;
+    }
+    .glob-file-row.is-dim {
+      opacity: 0.42;
+    }
+
+    /* Interactive monorepo tree node */
+    .tree-node {
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .tree-node:hover {
+      background-color: #F3EFE8;
+    }
+    .tree-node.is-active {
+      background-color: rgba(217, 119, 87, 0.12);
+      border-color: rgba(217, 119, 87, 0.45);
+      color: #191816;
+      font-weight: 600;
+    }
+
+    /* Interactive checklist card completed state */
+    .focus-card {
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+    .focus-card:hover {
+      transform: translateY(-1px);
+    }
+    .focus-card.is-done {
+      background-color: #F7FBF9;
+      border-color: #B7D8D3;
+    }
+    .focus-card.is-done .focus-title {
+      color: #2A6F68;
+    }
+
+    /* Clean Print Stylesheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 9.8pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 1.4rem !important;
+      }
+      .kpi-card,
+      .focus-card,
+      article,
+      tr {
+        box-shadow: none !important;
+        border-color: #D8D1C5 !important;
+        break-inside: avoid;
+      }
+      .code-surface {
+        background-color: #F7F4EE !important;
+        color: #191816 !important;
+        border: 1px solid #D8D1C5 !important;
+      }
+      .glob-file-row.is-dim {
+        opacity: 0.7 !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-terracotta/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO HEADER & AT-A-GLANCE KPI STRIP                        -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/12 text-terracotta border border-terracotta/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+            SECTION 7 · DOMAIN 3 (3.1 &amp; 3.3)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            CLAUDE CODE MEMORY &amp; RULES
+          </span>
+        </div>
+
+        <!-- Utility Print Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner accent -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-terracotta/8 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            CLAUDE.md Configuration Hierarchy &amp; <span class="text-terracotta italic font-medium">Path-Specific Rules</span>
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            How Claude Code discovers, concatenates, and scopes persistent instructions across managed policy, user memory, project conventions, and glob-triggered rule files.
+          </p>
+
+          <!-- Mental Model / Real-World Analogy Box -->
+          <div class="rounded-2xl bg-alabaster border border-warmborder p-4 sm:p-5 flex flex-col sm:flex-row items-start gap-4">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-terracotta/12 text-terracotta flex items-center justify-center">
+              <!-- Layers SVG -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-mono font-semibold uppercase tracking-wider text-terracotta mb-1">Mental Model · The Layered Desk Handbook &amp; Motion-Activated Checklists</div>
+              <p class="text-sm text-inkmuted leading-relaxed">
+                Think of <span class="tech-badge">CLAUDE.md</span> files as a <strong class="text-ink">stack of handbooks on a developer's desk</strong>: Corporate Policy at the bottom, Personal Notebook, Repo Handbook, Local Sticky-Notes, and Department Manuals on top. They are <strong class="text-ink">CONCATENATED (stacked), never overwritten</strong> — so what's closer to your working directory appears last and carries effective priority. Meanwhile, <span class="tech-badge">.claude/rules/</span> files with <span class="tech-badge">paths:</span> globs act like <strong class="text-ink">motion-activated checklists</strong> that only appear when you walk into a matching room (read a matching file).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 4 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Merge Semantics</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">Concatenated</div>
+            <p class="text-xs text-inkmuted leading-snug">Files merge root → <span class="tech-badge">cwd</span> (closer = higher effective priority; never overridden).</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">@import Depth</span>
+              <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">5 Hops Max</div>
+            <p class="text-xs text-inkmuted leading-snug"><span class="tech-badge">@import</span> nesting limit. Purely for organization — loads in full at launch (<strong class="text-ink">NOT</strong> a token saver).</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">File Budget</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1">~200 Lines</div>
+            <p class="text-xs text-inkmuted leading-snug">Anthropic's recommended max per <span class="tech-badge">CLAUDE.md</span> file; split larger guides into <span class="tech-badge">.claude/rules/</span>.</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">Diagnostics</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl sm:text-3xl font-semibold text-ink mb-1"><span class="font-mono">/memory</span></div>
+            <p class="text-xs text-inkmuted leading-snug">Primary diagnostic command to inspect loaded files (+ <span class="tech-badge">InstructionsLoaded</span> hook for path rules).</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: THE CLAUDE.md HIERARCHY & INTERACTIVE MERGE SIMULATOR      -->
+    <!-- ===================================================================== -->
+    <section id="hierarchy" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">02 · Task 3.1 · Memory Layers</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">The <span class="font-mono text-xl sm:text-2xl">CLAUDE.md</span> Hierarchy &amp; Merge Simulator</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          All 7 instruction locations, whether they belong in Git, and how Claude Code concatenates them live during a session.
+        </p>
+      </div>
+
+      <!-- 7-Scope Color-Coded Reference Table -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 sm:p-7 mb-6 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">All 7 Memory &amp; Rule Locations (Broadest → Most Specific)</span>
+          <span class="text-xs text-inkmuted">All layers stack; closer to <span class="tech-badge">cwd</span> carries higher effective priority</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="border-b border-warmborder text-[11px] font-mono uppercase tracking-wider text-inksubtle">
+                <th class="py-2.5 pr-4 font-semibold">Scope</th>
+                <th class="py-2.5 pr-4 font-semibold">File Path(s)</th>
+                <th class="py-2.5 pr-4 font-semibold">Purpose</th>
+                <th class="py-2.5 font-semibold text-right">In Git (VCS)?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder/60 text-xs sm:text-sm">
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-plum/12 text-plum font-mono text-xs font-semibold">1. Managed Policy</span>
+                </td>
+                <td class="py-3 pr-4 align-top font-mono text-[11px] text-ink space-y-1">
+                  <div><span class="text-inksubtle">macOS:</span> /Library/Application Support/ClaudeCode/CLAUDE.md</div>
+                  <div><span class="text-inksubtle">Linux/WSL:</span> /etc/claude-code/CLAUDE.md</div>
+                  <div><span class="text-inksubtle">Windows:</span> C:\Program Files\ClaudeCode\CLAUDE.md</div>
+                </td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Org-wide IT &amp; compliance rules; <strong class="text-ink">cannot be excluded</strong>.</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-cream text-inkmuted font-mono text-[11px]">No (MDM / GPO / Ansible)</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-semibold">2. User</span>
+                </td>
+                <td class="py-3 pr-4 align-top"><span class="tech-badge">~/.claude/CLAUDE.md</span></td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Personal preferences across all repositories (tone, style, shortcuts).</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold">No (never committed)</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">3. Project</span>
+                </td>
+                <td class="py-3 pr-4 align-top"><span class="tech-badge">./CLAUDE.md</span> or <span class="tech-badge">./.claude/CLAUDE.md</span></td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Shared team conventions, build/test commands, architecture overview.</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold">Yes (committed)</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amberwarm/18 text-ink font-mono text-xs font-semibold">4. Local Project</span>
+                </td>
+                <td class="py-3 pr-4 align-top"><span class="tech-badge">./CLAUDE.local.md</span></td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Personal sandbox URLs, local credentials hints, test fixtures for one repo.</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold">No (.gitignore it)</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold">5. Subdirectory</span>
+                </td>
+                <td class="py-3 pr-4 align-top"><span class="tech-badge">path/to/dir/CLAUDE.md</span></td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Focused instructions for one codebase subtree (lazy-loaded if below <span class="tech-badge">cwd</span>).</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold">Yes (if committed)</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-semibold">6. User Rules</span>
+                </td>
+                <td class="py-3 pr-4 align-top"><span class="tech-badge">~/.claude/rules/*.md</span></td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Personal modular rules across all projects (loads <strong class="text-ink">before</strong> project rules).</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-mutedred/12 text-mutedred font-mono text-[11px] font-semibold">No</span>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-alabaster/80 transition-colors">
+                <td class="py-3 pr-4 align-top">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">7. Project Rules</span>
+                </td>
+                <td class="py-3 pr-4 align-top"><span class="tech-badge">.claude/rules/*.md</span></td>
+                <td class="py-3 pr-4 align-top text-inkmuted">Team topic-specific (unconditional) or <span class="tech-badge">paths:</span> glob-scoped (lazy) rules.</td>
+                <td class="py-3 align-top text-right whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md bg-teal/15 text-teal font-mono text-[11px] font-semibold">Yes (committed)</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SESSION MERGE SIMULATOR -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">Interactive Session Merge Simulator</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Watch What Loads — and When</h3>
+          </div>
+          <span class="no-print text-xs font-mono text-terracotta">Toggle session states below</span>
+        </div>
+
+        <!-- 3 Pill Tabs -->
+        <div class="flex flex-wrap gap-2.5 mb-6" role="tablist" aria-label="Session Merge States">
+          <button type="button" role="tab" data-sim="launch" style="--tab-color: #D97757;" class="sim-tab is-active px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            1. Launch in foo/bar/
+          </button>
+          <button type="button" role="tab" data-sim="read" style="--tab-color: #2A6F68;" class="sim-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            2. Read foo/bar/billing/invoice.test.tsx
+          </button>
+          <button type="button" role="tab" data-sim="compact" style="--tab-color: #3D5A80;" class="sim-tab px-4 py-2.5 rounded-xl bg-alabaster border border-warmborder text-xs sm:text-sm font-mono font-medium text-ink">
+            3. Run /compact
+          </button>
+        </div>
+
+        <!-- Simulator Output Panel -->
+        <div class="rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h4 id="sim-heading" class="font-semibold text-ink text-base"></h4>
+            <span id="sim-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-semibold"></span>
+          </div>
+
+          <!-- Ordered Stack Steps Container -->
+          <div id="sim-steps" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4"></div>
+
+          <!-- Footnote / Key Behavior Callout -->
+          <div id="sim-note" class="rounded-xl bg-white border border-warmborder p-3.5 text-xs sm:text-sm text-inkmuted leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- DEBUGGING CALLOUT: When Claude Ignores Your CLAUDE.md + New-Hire Trap -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 4-Step /memory Diagnostic Checklist (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-warmborder shadow-editorial p-6">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-xs font-bold">?</span>
+            <div>
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue">Debugging Playbook</span>
+              <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink">When Claude Ignores Your <span class="font-mono text-base">CLAUDE.md</span></h3>
+            </div>
+          </div>
+          <ol class="space-y-2.5 text-xs sm:text-sm text-inkmuted">
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-slateblue shrink-0">1.</span>
+              <span>Run <span class="tech-badge">/memory</span> to verify the file actually appears in the loaded memory list.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-slateblue shrink-0">2.</span>
+              <span>Check for <strong class="text-ink">unapproved <span class="tech-badge">@import</span></strong> prompts or a broken relative path (resolves from importing file, not <span class="tech-badge">cwd</span>).</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-slateblue shrink-0">3.</span>
+              <span>Inspect <span class="tech-badge">paths:</span> YAML globs &amp; use the <span class="tech-badge">InstructionsLoaded</span> hook to confirm lazy rules fired.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono font-bold text-slateblue shrink-0">4.</span>
+              <span>Check if a file exceeds <strong class="text-ink">~200 lines</strong> or conflicts with a closer rule — bloat dilutes adherence.</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Canonical New-Hire Trap (5 cols) -->
+        <div class="lg:col-span-5 rounded-3xl bg-mutedred/7 border border-mutedred/25 p-6 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-mutedred text-white font-mono text-[11px] font-semibold uppercase tracking-wider mb-3">
+              Canonical Exam Trap · New-Hire Onboarding
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-ink mb-2">Putting Team Standards in <span class="font-mono text-base">~/.claude/CLAUDE.md</span></h3>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              A senior engineer puts team coding conventions in their personal <span class="tech-badge">~/.claude/CLAUDE.md</span>. It works on their laptop, so they assume it works for everyone — until a new hire joins and Claude produces non-compliant code.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mutedred/20 text-xs font-medium text-ink">
+            <strong class="text-teal">Fix:</strong> Move shared team standards into <span class="tech-badge">./CLAUDE.md</span> or <span class="tech-badge">./.claude/CLAUDE.md</span> and commit to Git.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: MODULAR ORGANIZATION (@import vs .claude/rules/) & GLOBS   -->
+    <!-- ===================================================================== -->
+    <section id="modular" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">03 · Tasks 3.1 &amp; 3.3 · Modularity &amp; Globs</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1"><span class="font-mono text-xl sm:text-2xl">@import</span> vs. <span class="font-mono text-xl sm:text-2xl">.claude/rules/</span> &amp; Interactive Glob Tester</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Know the critical difference between eager organization (<span class="tech-badge">@import</span>) and lazy token-saving rules (<span class="tech-badge">paths:</span>).
+        </p>
+      </div>
+
+      <!-- 2-Column Comparison: @import vs .claude/rules/ -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Left Card: @import -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-amberwarm"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amberwarm">Eager Modularity</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-amberwarm/18 text-ink font-mono text-xs font-semibold">Loads at Launch</span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink mb-2"><span class="font-mono text-xl">@import</span> — Inline Expansion</h3>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-inkmuted mb-4">
+              <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span><span><span class="tech-badge">@path/to/file</span> expands inline in full at session start.</span></li>
+              <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span><span>Relative paths resolve from the <strong class="text-ink">importing file</strong> (not <span class="tech-badge">cwd</span>); also supports absolute &amp; <span class="tech-badge">~/...</span> paths.</span></li>
+              <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amberwarm shrink-0"></span><span>Max <strong class="text-ink">5 hops</strong> deep. First-time approval dialog (declining once disables external imports).</span></li>
+            </ul>
+
+            <!-- Warning Box: Does NOT save tokens -->
+            <div class="rounded-2xl bg-mutedred/8 border border-mutedred/25 p-3.5 mb-4 text-xs text-inkmuted">
+              <strong class="text-mutedred font-mono uppercase">Warning · Does NOT Save Tokens!</strong>
+              Every <span class="tech-badge">@import</span> target is inlined eagerly at launch. Use it to avoid copy-pasting shared docs, not to reduce context size.
+            </div>
+
+            <!-- Copyable Monorepo Example -->
+            <div class="rounded-2xl code-surface p-4 overflow-hidden">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <span class="font-mono text-[11px] text-amberwarm">CLAUDE.md · Monorepo + Cross-Worktree Pattern</span>
+                <button type="button" id="copy-import-btn" class="no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+              </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="import-example-code"># Project Instructions
+@README.md
+@services/api/STANDARDS.md
+
+# Cross-worktree personal notes (workaround for gitignored CLAUDE.local.md)
+@~/.claude/my-project-instructions.md</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Card: .claude/rules/*.md -->
+        <article class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 relative overflow-hidden flex flex-col justify-between">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-teal"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Topic &amp; Path-Scoped</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold">Lazy-Load Capable</span>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink mb-2"><span class="font-mono text-xl">.claude/rules/*.md</span></h3>
+
+            <ul class="space-y-2 text-xs sm:text-sm text-inkmuted mb-4">
+              <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span>Discovered <strong class="text-ink">recursively</strong> inside <span class="tech-badge">.claude/rules/</span> (organize in subfolders freely).</span></li>
+              <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Unconditional</strong> (no <span class="tech-badge">paths:</span>) loads at launch; <strong class="text-ink">Path-Scoped</strong> (<span class="tech-badge">paths:</span> YAML list) lazy-loads only when matching files are read.</span></li>
+              <li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span>User rules (<span class="tech-badge">~/.claude/rules/</span>) load <strong class="text-ink">before</strong> project rules so project rules win on conflict.</span></li>
+            </ul>
+
+            <!-- Copyable YAML Frontmatter Example -->
+            <div class="rounded-2xl code-surface p-4 overflow-hidden mb-4">
+              <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-white/10">
+                <span class="font-mono text-[11px] text-teal">.claude/rules/tests.md · Sample Question 6 Pattern</span>
+                <button type="button" id="copy-rules-btn" class="no-print px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-cream font-mono text-[11px] transition-colors">Copy</button>
+              </div>
+<pre class="font-mono text-xs leading-relaxed overflow-x-auto"><code id="rules-example-code">---
+paths:
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.ts"
+---
+# Testing Conventions
+- Use Vitest + Testing Library; avoid enzyme or snapshot bloat.
+- Mock network calls with MSW handlers, never patch global fetch.</code></pre>
+            </div>
+
+            <!-- Amber YAML Gotcha Box -->
+            <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/35 p-3.5 text-xs text-inkmuted">
+              <strong class="text-ink font-mono uppercase">YAML Gotcha (#13905):</strong>
+              <span class="tech-badge">paths</span> <strong class="text-ink">must be a YAML list</strong> (not a comma-separated string), and always <strong class="text-ink">quote patterns starting with <span class="tech-badge">*</span> or <span class="tech-badge">{</span></strong> so YAML doesn't parse them as aliases or flow mappings!
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- INTERACTIVE GLOB PATTERN MATCHER (Sample Question 6 Spotlight) -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-teal">Interactive Glob Pattern Matcher · Sample Question 6 Spotlight</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Test Which Monorepo Files Trigger a <span class="font-mono text-lg">paths:</span> Rule</h3>
+          </div>
+          <span id="glob-match-count" class="px-3 py-1 rounded-xl bg-teal/12 text-teal border border-teal/25 font-mono text-xs font-semibold">
+            2 / 8 files matched
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Clickable Glob Pattern Buttons (5 cols) -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex flex-wrap gap-2" id="glob-buttons-list" role="tablist" aria-label="Glob patterns">
+              <button type="button" data-glob="*.md" class="glob-btn px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">*.md</button>
+              <button type="button" data-glob="**/*.ts" class="glob-btn px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">**/*.ts</button>
+              <button type="button" data-glob="**/*.test.tsx" class="glob-btn is-active px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">**/*.test.tsx</button>
+              <button type="button" data-glob="src/**/*" class="glob-btn px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">src/**/*</button>
+              <button type="button" data-glob="src/components/*.tsx" class="glob-btn px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">src/components/*.tsx</button>
+              <button type="button" data-glob="src/**/*.{ts,tsx}" class="glob-btn px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">src/**/*.{ts,tsx}</button>
+              <button type="button" data-glob="terraform/**/*" class="glob-btn px-3.5 py-2 rounded-xl bg-alabaster border border-warmborder font-mono text-xs font-medium text-ink">terraform/**/*</button>
+            </div>
+
+            <!-- Glob Syntax Explanation Box -->
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold mb-1">Why These Match</div>
+              <div id="glob-active-pattern" class="font-mono text-sm font-semibold text-teal mb-1.5">"**/*.test.tsx"</div>
+              <p id="glob-explanation" class="text-xs sm:text-sm text-inkmuted leading-relaxed"></p>
+            </div>
+
+            <!-- Quick Syntax Legend -->
+            <div class="grid grid-cols-3 gap-2 text-[11px] font-mono text-inkmuted">
+              <div class="rounded-xl bg-cream/70 border border-warmborder px-2.5 py-2 text-center"><strong class="text-ink">*</strong> = 1 segment</div>
+              <div class="rounded-xl bg-cream/70 border border-warmborder px-2.5 py-2 text-center"><strong class="text-ink">**</strong> = recursive</div>
+              <div class="rounded-xl bg-cream/70 border border-warmborder px-2.5 py-2 text-center"><strong class="text-ink">{a,b}</strong> = either</div>
+            </div>
+          </div>
+
+          <!-- Right: Monorepo File List (7 cols) -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl bg-alabaster border border-warmborder p-4 space-y-2" id="glob-file-list">
+              <!-- Populated & updated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: DECISION MATRIX & INTERACTIVE MONOREPO LAYOUT              -->
+    <!-- ===================================================================== -->
+    <section id="decision-matrix" class="mb-14 sm:mb-18">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">04 · Architectural Decisions</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Decision Matrix &amp; Reference Monorepo Layout</h2>
+      </div>
+
+      <!-- Highlighted "Decisive Heuristic" Banner (Terracotta) -->
+      <div class="rounded-3xl bg-terracotta/9 border border-terracotta/30 p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-start gap-4">
+        <div class="shrink-0 w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+          Q6
+        </div>
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">Decisive Heuristic · Pattern vs. Location (The Sample Question 6 Rule)</div>
+          <p class="text-sm text-inkmuted leading-relaxed">
+            Does the convention follow a <strong class="text-ink">file type or pattern scattered across folders</strong> (<span class="tech-badge">*.test.tsx</span>, <span class="tech-badge">*.tf</span>, <span class="tech-badge">*.sql</span>)? → Use <strong class="text-ink"><span class="tech-badge">.claude/rules/*.md</span> with <span class="tech-badge">paths:</span> glob</strong>.
+            Does it belong strictly to <strong class="text-ink">one folder location</strong> (<span class="tech-badge">services/billing/</span>)? → Use a <strong class="text-ink">Subdirectory <span class="tech-badge">CLAUDE.md</span></strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 8-Row Decision Matrix Table -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-5 sm:p-7 mb-6 overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-inksubtle">8-Row Architecture Decision Matrix</span>
+          <span class="text-xs text-inkmuted">Match the requirement to the exact Claude Code mechanism</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-warmborder text-[11px] font-mono uppercase tracking-wider text-inksubtle">
+                <th class="py-2.5 pr-4 font-semibold">Requirement / Need</th>
+                <th class="py-2.5 pr-4 font-semibold">Best Choice</th>
+                <th class="py-2.5 font-semibold">Why</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder/60 text-xs sm:text-sm">
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Universal team standard</td>
+                <td class="py-3 pr-4"><span class="tech-badge">./CLAUDE.md</span> or <span class="tech-badge">./.claude/CLAUDE.md</span></td>
+                <td class="py-3 text-inkmuted">Committed to Git; shared automatically with every developer &amp; CI runner.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Personal cross-project preferences</td>
+                <td class="py-3 pr-4"><span class="tech-badge">~/.claude/CLAUDE.md</span> or <span class="tech-badge">~/.claude/rules/</span></td>
+                <td class="py-3 text-inkmuted">Applies to all repos you open without polluting any repository's Git history.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Personal single-repo overrides</td>
+                <td class="py-3 pr-4"><span class="tech-badge">./CLAUDE.local.md</span> (gitignored)</td>
+                <td class="py-3 text-inkmuted">Holds personal sandbox URLs &amp; local test data; use <span class="tech-badge">@~/.claude/...</span> if using worktrees.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">One-folder / subsystem convention</td>
+                <td class="py-3 pr-4"><span class="tech-badge">services/billing/CLAUDE.md</span></td>
+                <td class="py-3 text-inkmuted">Location-scoped; lazy-loads only when Claude works inside that directory.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Cross-cutting convention (tests, SQL, Terraform)</td>
+                <td class="py-3 pr-4"><span class="tech-badge">.claude/rules/*.md</span> with <span class="tech-badge">paths:</span></td>
+                <td class="py-3 text-inkmuted">Single source of truth across any folder depth; lazy-loaded only on matching files.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Big monolithic instructions (&gt; 200 lines)</td>
+                <td class="py-3 pr-4">Split into <span class="tech-badge">.claude/rules/</span> (with <span class="tech-badge">paths:</span>)</td>
+                <td class="py-3 text-inkmuted">Keeps root <span class="tech-badge">CLAUDE.md</span> crisp and actually saves tokens via lazy loading.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Hard lifecycle / security enforcement</td>
+                <td class="py-3 pr-4"><span class="tech-badge">Hooks</span> / <span class="tech-badge">permissions.deny</span> (NOT CLAUDE.md)</td>
+                <td class="py-3 text-inkmuted"><span class="tech-badge">CLAUDE.md</span> is advisory prompt text; hooks &amp; deny rules are deterministic.</td>
+              </tr>
+              <tr class="hover:bg-alabaster/70">
+                <td class="py-3 pr-4 font-medium text-ink">Org-wide mandatory policy</td>
+                <td class="py-3 pr-4">Managed <span class="tech-badge">CLAUDE.md</span> + managed <span class="tech-badge">settings.json</span></td>
+                <td class="py-3 text-inkmuted">Deployed via MDM/GPO/Ansible; cannot be excluded by user or project config.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE REFERENCE MONOREPO TREE -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">Interactive Reference Monorepo</span>
+            <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink mt-0.5">Click Any File to Inspect Scope, Git &amp; Load Timing</h3>
+          </div>
+          <span class="no-print text-xs font-mono text-inksubtle">11 realistic files across repo &amp; home</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Clickable Directory Tree (6 cols) -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-4 font-mono text-xs space-y-1">
+            <div class="text-inksubtle font-semibold px-2 py-1">your-monorepo/</div>
+            <button type="button" data-node="root-claude" class="tree-node is-active w-full text-left px-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── CLAUDE.md</span>
+              <span class="text-[10px] text-teal">Project</span>
+            </button>
+            <button type="button" data-node="local-claude" class="tree-node w-full text-left px-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── CLAUDE.local.md</span>
+              <span class="text-[10px] text-amberwarm">Local</span>
+            </button>
+            <div class="text-inksubtle px-3 pt-1">├── .claude/rules/</div>
+            <button type="button" data-node="rule-tests" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── tests.md</span>
+              <span class="text-[10px] text-teal">paths: glob</span>
+            </button>
+            <button type="button" data-node="rule-terraform" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── terraform.md</span>
+              <span class="text-[10px] text-teal">paths: glob</span>
+            </button>
+            <button type="button" data-node="rule-api" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── api-conventions.md</span>
+              <span class="text-[10px] text-teal">paths: glob</span>
+            </button>
+            <button type="button" data-node="rule-security" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>└── security.md</span>
+              <span class="text-[10px] text-terracotta">unconditional</span>
+            </button>
+            <div class="text-inksubtle px-3 pt-1">├── services/billing/</div>
+            <button type="button" data-node="billing-claude" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── CLAUDE.md</span>
+              <span class="text-[10px] text-terracotta">Subdir</span>
+            </button>
+            <button type="button" data-node="billing-standards" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>└── STANDARDS.md</span>
+              <span class="text-[10px] text-amberwarm">@import target</span>
+            </button>
+            <div class="text-inksubtle px-3 pt-1">└── apps/web/</div>
+            <button type="button" data-node="web-claude" class="tree-node w-full text-left pl-7 pr-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>└── CLAUDE.md</span>
+              <span class="text-[10px] text-terracotta">Subdir</span>
+            </button>
+
+            <div class="border-t border-warmborder my-2 pt-2 text-inksubtle font-semibold px-2">~/.claude/ (User Home)</div>
+            <button type="button" data-node="user-claude" class="tree-node w-full text-left px-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>├── CLAUDE.md</span>
+              <span class="text-[10px] text-slateblue">User</span>
+            </button>
+            <button type="button" data-node="user-prefs" class="tree-node w-full text-left px-3 py-1.5 rounded-lg border border-transparent flex items-center justify-between">
+              <span>└── rules/preferences.md</span>
+              <span class="text-[10px] text-slateblue">User Rule</span>
+            </button>
+          </div>
+
+          <!-- Right: Inspector Panel (6 cols) -->
+          <div class="lg:col-span-6 rounded-2xl bg-alabaster border border-warmborder p-5 sm:p-6">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold mb-1">Selected File Inspector</div>
+            <h4 id="tree-file-path" class="font-mono text-base sm:text-lg font-semibold text-ink mb-4 break-all"></h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+              <div class="rounded-xl bg-white border border-warmborder p-3">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-inksubtle mb-1">Scope</div>
+                <div id="tree-scope" class="text-xs font-semibold text-ink"></div>
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder p-3">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-inksubtle mb-1">Committed to Git?</div>
+                <div id="tree-git" class="text-xs font-semibold"></div>
+              </div>
+              <div class="rounded-xl bg-white border border-warmborder p-3">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-inksubtle mb-1">Load Timing</div>
+                <div id="tree-timing" class="text-xs font-semibold"></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-warmborder p-4">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-inksubtle font-semibold mb-1.5">Purpose &amp; Exam Note</div>
+              <p id="tree-purpose" class="text-sm text-inkmuted leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: 7 ANTI-PATTERNS & EXAM TRAPS + 8-POINT REVISION CHECKLIST  -->
+    <!-- ===================================================================== -->
+    <section id="traps-and-checklist" class="mb-14 sm:mb-18">
+      <!-- Part A: 7 Anti-Patterns & Exam Traps -->
+      <div class="mb-10">
+        <div class="mb-6">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-mutedred">05 · Watch Out</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">7 Anti-Patterns &amp; Exam Traps</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Trap 1 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-mutedred"></div>
+            <div class="font-mono text-[11px] font-semibold text-mutedred uppercase tracking-wider mb-1.5">Trap 01 · Scope Leak</div>
+            <h3 class="font-semibold text-ink text-sm mb-2">Team standards in <span class="tech-badge">~/.claude/CLAUDE.md</span></h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <strong class="text-teal">Fix:</strong> Move shared team conventions to <span class="tech-badge">./CLAUDE.md</span> or <span class="tech-badge">./.claude/CLAUDE.md</span> and commit to Git.
+            </p>
+          </article>
+
+          <!-- Trap 2 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-mutedred"></div>
+            <div class="font-mono text-[11px] font-semibold text-mutedred uppercase tracking-wider mb-1.5">Trap 02 · Instruction Bloat</div>
+            <h3 class="font-semibold text-ink text-sm mb-2">Giant 2,000-line <span class="tech-badge">CLAUDE.md</span></h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <strong class="text-teal">Fix:</strong> Keep root <span class="tech-badge">CLAUDE.md</span> under <strong class="text-ink">~200 lines</strong>; split specialized topics into <span class="tech-badge">.claude/rules/</span> with <span class="tech-badge">paths:</span>.
+            </p>
+          </article>
+
+          <!-- Trap 3 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-terracotta"></div>
+            <div class="font-mono text-[11px] font-semibold text-terracotta uppercase tracking-wider mb-1.5">Trap 03 · Sample Question 6!</div>
+            <h3 class="font-semibold text-ink text-sm mb-2">Subdirectory <span class="tech-badge">CLAUDE.md</span> for cross-cutting tests</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <strong class="text-teal">Fix:</strong> Create a single <span class="tech-badge">.claude/rules/tests.md</span> with <span class="tech-badge">paths: ["**/*.test.tsx"]</span> instead of duplicating files in every folder.
+            </p>
+          </article>
+
+          <!-- Trap 4 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-amberwarm"></div>
+            <div class="font-mono text-[11px] font-semibold text-amberwarm uppercase tracking-wider mb-1.5">Trap 04 · Eager Loading Myth</div>
+            <h3 class="font-semibold text-ink text-sm mb-2">Treating <span class="tech-badge">@import</span> as a token saver</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <strong class="text-teal">Fix:</strong> <span class="tech-badge">@import</span> loads eagerly at launch. Use <span class="tech-badge">paths:</span> rules for genuine lazy token savings.
+            </p>
+          </article>
+
+          <!-- Trap 5 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-mutedred"></div>
+            <div class="font-mono text-[11px] font-semibold text-mutedred uppercase tracking-wider mb-1.5">Trap 05 · Advisory vs. Hard Gate</div>
+            <h3 class="font-semibold text-ink text-sm mb-2">Machine-enforceable rules in <span class="tech-badge">CLAUDE.md</span></h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <strong class="text-teal">Fix:</strong> <span class="tech-badge">CLAUDE.md</span> is advisory only. Use <strong class="text-ink">Hooks</strong> or <span class="tech-badge">permissions.deny</span> for deterministic blocking.
+            </p>
+          </article>
+
+          <!-- Trap 6 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-amberwarm"></div>
+            <div class="font-mono text-[11px] font-semibold text-amberwarm uppercase tracking-wider mb-1.5">Trap 06 · Cross-Tool Spec</div>
+            <h3 class="font-semibold text-ink text-sm mb-2">Assuming Claude reads <span class="tech-badge">AGENTS.md</span> natively</h3>
+            <p class="text-xs text-inkmuted leading-relaxed">
+              <strong class="text-teal">Fix:</strong> Put <span class="tech-badge">@AGENTS.md</span> at the top of <span class="tech-badge">CLAUDE.md</span> (portable), create a symlink, or run <span class="tech-badge">/init</span>.
+            </p>
+          </article>
+
+          <!-- Trap 7 -->
+          <article class="bg-white rounded-2xl border border-warmborder shadow-editorial p-5 relative overflow-hidden md:col-span-2 lg:col-span-3">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-plum"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="font-mono text-[11px] font-semibold text-plum uppercase tracking-wider mb-1">Trap 07 · Monorepo Noise &amp; Contradictions</div>
+                <h3 class="font-semibold text-ink text-sm mb-1">Conflicting rules across parent, user, and subdirectory files</h3>
+                <p class="text-xs text-inkmuted leading-relaxed">
+                  <strong class="text-teal">Fix:</strong> Audit loaded instructions periodically with <span class="tech-badge">/memory</span>, and use <span class="tech-badge">claudeMdExcludes</span> in <span class="tech-badge">.claude/settings.local.json</span> to silence unrelated monorepo subtrees.
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Part B: Interactive 8-Point Exam Focus Checklist -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-terracotta">06 · Rapid Revision</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">8 Exam-Style Focus Points</h2>
+          </div>
+
+          <!-- Interactive Checklist Progress Indicator -->
+          <div class="no-print flex items-center gap-3 bg-white border border-warmborder rounded-2xl px-4 py-2 shadow-sm">
+            <div class="text-xs font-mono text-inkmuted">
+              Mastered: <strong id="focus-progress-text" class="text-teal">0 / 8</strong>
+            </div>
+            <div class="w-24 h-2 rounded-full bg-cream overflow-hidden">
+              <div id="focus-progress-bar" class="h-full bg-teal transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Rows of 4 Clickable Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="focus-grid">
+          <!-- Point 1 -->
+          <div data-point="1" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta/12 text-terracotta font-mono text-sm font-bold">01</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Concatenated, Not Overridden</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Memory files merge root → <span class="tech-badge">cwd</span>; closer files appear later and win effective priority on conflicts.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.1 · MERGE</div>
+          </div>
+
+          <!-- Point 2 -->
+          <div data-point="2" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">02</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Shared vs. Personal Scopes</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Team rules go in committed <span class="tech-badge">./CLAUDE.md</span>; personal rules go in <span class="tech-badge">~/.claude/CLAUDE.md</span> or gitignored <span class="tech-badge">CLAUDE.local.md</span>.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.1 · VCS</div>
+          </div>
+
+          <!-- Point 3 -->
+          <div data-point="3" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amberwarm/18 text-amberwarm font-mono text-sm font-bold">03</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5"><span class="tech-badge">@import</span> Is Eager (5 Hops)</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Resolves relative to importing file, loads in full at launch (does NOT save tokens), and supports <span class="tech-badge">@AGENTS.md</span>.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.1 · IMPORTS</div>
+          </div>
+
+          <!-- Point 4 -->
+          <div data-point="4" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-teal/12 text-teal font-mono text-sm font-bold">04</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Pattern vs. Location (Q6)</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Cross-cutting patterns (<span class="tech-badge">**/*.test.tsx</span>) → <span class="tech-badge">.claude/rules/</span> with <span class="tech-badge">paths:</span>; single folder → subdir <span class="tech-badge">CLAUDE.md</span>.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.3 · GLOBS</div>
+          </div>
+
+          <!-- Point 5 -->
+          <div data-point="5" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slateblue/12 text-slateblue font-mono text-sm font-bold">05</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">YAML <span class="tech-badge">paths:</span> Quoting</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Always use a YAML list for <span class="tech-badge">paths:</span> and quote globs starting with <span class="tech-badge">*</span> or <span class="tech-badge">{</span> to avoid YAML parser bugs.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.3 · SYNTAX</div>
+          </div>
+
+          <!-- Point 6 -->
+          <div data-point="6" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-plum/12 text-plum font-mono text-sm font-bold">06</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Lazy Loading &amp; <span class="tech-badge">/compact</span></h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Child subdir <span class="tech-badge">CLAUDE.md</span> and <span class="tech-badge">paths:</span> rules load lazily; after <span class="tech-badge">/compact</span>, root reloads immediately while subdirs wait.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.1 · LIFECYCLE</div>
+          </div>
+
+          <!-- Point 7 -->
+          <div data-point="7" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-mutedred/12 text-mutedred font-mono text-sm font-bold">07</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Advisory vs. Enforcement</h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                <span class="tech-badge">CLAUDE.md</span> guides the model; use <strong class="text-ink">Hooks</strong>, <span class="tech-badge">permissions.deny</span>, or Managed Policy for hard guarantees.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.1 · SECURITY</div>
+          </div>
+
+          <!-- Point 8 -->
+          <div data-point="8" class="focus-card cursor-pointer bg-white rounded-2xl border border-warmborder shadow-editorial p-5 flex flex-col justify-between hover:border-terracotta/50">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-ink text-white font-mono text-sm font-bold">08</span>
+                <span class="focus-check no-print w-5 h-5 rounded-md border border-warmborder flex items-center justify-center text-white transition-colors" aria-hidden="true"></span>
+              </div>
+              <h3 class="focus-title font-semibold text-ink text-sm sm:text-base mb-1.5">Debug with <span class="tech-badge">/memory</span></h3>
+              <p class="text-xs text-inkmuted leading-relaxed">
+                Use <span class="tech-badge">/memory</span> + <span class="tech-badge">InstructionsLoaded</span> hook to inspect loaded files, and <span class="tech-badge">claudeMdExcludes</span> to trim monorepo noise.
+              </p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-warmborder/60 text-[11px] font-mono text-inksubtle">TASK 3.1 · OPS</div>
+          </div>
+        </div>
+        <p class="no-print text-xs text-inksubtle mt-2.5 text-right">Tip: Click any card to check off the exam focus points you have mastered.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/07-claude-md-and-rules/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/07-claude-md-and-rules/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Section 7 · Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: MERGE SIM, GLOB MATCHER, MONOREPO TREE & CHECKLIST  -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // Safe Clipboard Helper (uses execCommand for sandboxed iframe support)
+      // -----------------------------------------------------------------------
+      function copyTextWithFeedback(text, btn, defaultLabel) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+        } catch (e) {
+          btn.textContent = 'Copy failed';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+        }
+      }
+
+      const copyImportBtn = document.getElementById('copy-import-btn');
+      const importCode = document.getElementById('import-example-code');
+      if (copyImportBtn && importCode) {
+        copyImportBtn.addEventListener('click', () => copyTextWithFeedback(importCode.textContent, copyImportBtn, 'Copy'));
+      }
+
+      const copyRulesBtn = document.getElementById('copy-rules-btn');
+      const rulesCode = document.getElementById('rules-example-code');
+      if (copyRulesBtn && rulesCode) {
+        copyRulesBtn.addEventListener('click', () => copyTextWithFeedback(rulesCode.textContent, copyRulesBtn, 'Copy'));
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. Interactive Session Merge Simulator (Section 2)
+      // -----------------------------------------------------------------------
+      const SIM_STATES = {
+        launch: {
+          heading: 'Concatenation Order on Session Launch in foo/bar/',
+          badge: '6 Eager Layers Loaded',
+          badgeClasses: 'bg-terracotta/12 text-terracotta border border-terracotta/25',
+          steps: [
+            { num: '01', title: 'Managed Policy', path: '/etc/claude-code/CLAUDE.md', tag: 'Org-wide · Always first', color: '#7A4E7A' },
+            { num: '02', title: 'User Memory & Rules', path: '~/.claude/CLAUDE.md + ~/.claude/rules/*', tag: 'Personal · Before project', color: '#3D5A80' },
+            { num: '03', title: 'Parent Directory', path: '/foo/CLAUDE.md', tag: 'Walked up toward root', color: '#2A6F68' },
+            { num: '04', title: 'Current Directory', path: '/foo/bar/CLAUDE.md', tag: 'Project / cwd conventions', color: '#2A6F68' },
+            { num: '05', title: 'Local Overrides', path: '/foo/bar/CLAUDE.local.md', tag: 'Gitignored personal notes', color: '#D49A3A' },
+            { num: '06', title: 'Unconditional Rules', path: '.claude/rules/*.md (no paths:)', tag: 'Team topic rules · Wins over user', color: '#D97757' }
+          ],
+          note: '<strong>Not loaded yet:</strong> Child subdirectories below <span class="tech-badge">foo/bar/</span> (like <span class="tech-badge">foo/bar/billing/CLAUDE.md</span>) and path-scoped <span class="tech-badge">.claude/rules/*.md</span> files stay out of context until Claude actually reads a matching file.'
+        },
+        read: {
+          heading: 'Lazy Loading Triggered When Reading foo/bar/billing/invoice.test.tsx',
+          badge: '+2 Lazy Layers Injected',
+          badgeClasses: 'bg-teal/12 text-teal border border-teal/25',
+          steps: [
+            { num: '01–06', title: 'Base Launch Stack', path: 'Managed → User → /foo → /foo/bar → Local → Unconditional', tag: 'Already active in context', color: '#847D73' },
+            { num: '07', title: 'Subdirectory CLAUDE.md', path: 'foo/bar/billing/CLAUDE.md', tag: 'Lazy-loaded on subtree read', color: '#D97757' },
+            { num: '08', title: 'Path-Scoped Rule Matched', path: '.claude/rules/tests.md ("**/*.test.tsx")', tag: 'Triggered by glob match', color: '#2A6F68' }
+          ],
+          note: '<strong>Motion-activated context:</strong> Reading <span class="tech-badge">invoice.test.tsx</span> triggers both the nested folder handbook (<span class="tech-badge">billing/CLAUDE.md</span>) and the cross-cutting testing rule (<span class="tech-badge">tests.md</span>) — zero wasted tokens before this moment.'
+        },
+        compact: {
+          heading: 'Post-/compact Context Reload Behavior',
+          badge: 'Root Re-Injected · Subdirs Lazy',
+          badgeClasses: 'bg-slateblue/12 text-slateblue border border-slateblue/25',
+          steps: [
+            { num: 'RELOAD', title: 'Project-Root CLAUDE.md', path: './CLAUDE.md (+ managed / user)', tag: 'Re-injected fresh from disk', color: '#2A6F68' },
+            { num: 'DEFERRED', title: 'Nested Subdir CLAUDE.md', path: 'foo/bar/billing/CLAUDE.md', tag: 'Waits until subtree touched again', color: '#D49A3A' },
+            { num: 'DEFERRED', title: 'Path-Scoped Rules', path: '.claude/rules/tests.md', tag: 'Re-triggers on next matching read', color: '#3D5A80' }
+          ],
+          note: '<strong>Why this matters on the exam:</strong> After <span class="tech-badge">/compact</span>, Claude Code re-reads root <span class="tech-badge">CLAUDE.md</span> directly from disk so core instructions survive compaction — whereas nested subdirectory files only reload when Claude next accesses their subtree.'
+        }
+      };
+
+      const simTabs = document.querySelectorAll('.sim-tab');
+      const simHeading = document.getElementById('sim-heading');
+      const simBadge = document.getElementById('sim-badge');
+      const simSteps = document.getElementById('sim-steps');
+      const simNote = document.getElementById('sim-note');
+
+      function renderSimState(key) {
+        const data = SIM_STATES[key];
+        if (!data) return;
+
+        simTabs.forEach((t) => {
+          const active = t.getAttribute('data-sim') === key;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        simHeading.textContent = data.heading;
+        simBadge.textContent = data.badge;
+        simBadge.className = `px-2.5 py-1 rounded-lg font-mono text-xs font-semibold ${data.badgeClasses}`;
+        simNote.innerHTML = data.note;
+
+        simSteps.innerHTML = data.steps.map((s) => `
+          <div class="rounded-xl bg-white border border-warmborder p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold text-white" style="background-color: ${s.color};">${s.num}</span>
+                <span class="font-mono text-[10px] text-inksubtle">${s.tag}</span>
+              </div>
+              <div class="font-semibold text-xs sm:text-sm text-ink mb-1">${s.title}</div>
+            </div>
+            <div class="font-mono text-[11px] text-inkmuted break-all bg-alabaster rounded-lg px-2 py-1 border border-warmborder/70">${s.path}</div>
+          </div>
+        `).join('');
+      }
+
+      simTabs.forEach((tab) => {
+        tab.addEventListener('click', () => renderSimState(tab.getAttribute('data-sim')));
+      });
+      renderSimState('launch');
+
+      // -----------------------------------------------------------------------
+      // 2. Interactive Glob Pattern Matcher (Section 3)
+      // -----------------------------------------------------------------------
+      const REPO_FILES = [
+        'README.md',
+        'docs/guide.md',
+        'src/index.ts',
+        'src/components/Button.tsx',
+        'src/components/Button.test.tsx',
+        'src/components/forms/Input.tsx',
+        'src/api/orders.test.tsx',
+        'terraform/prod/main.tf'
+      ];
+
+      const GLOB_RULES = {
+        '*.md': {
+          matches: ['README.md'],
+          explanation: 'Single asterisk (*) matches within ONE directory segment only — so it matches root README.md, but does NOT match docs/guide.md.'
+        },
+        '**/*.ts': {
+          matches: ['src/index.ts'],
+          explanation: 'Double asterisk (**) matches across any folder depth, but the .ts extension does NOT match .tsx files.'
+        },
+        '**/*.test.tsx': {
+          matches: ['src/components/Button.test.tsx', 'src/api/orders.test.tsx'],
+          explanation: 'Sample Question 6 canonical pattern! Matches colocated React test files at ANY directory depth across the entire monorepo.'
+        },
+        'src/**/*': {
+          matches: [
+            'src/index.ts',
+            'src/components/Button.tsx',
+            'src/components/Button.test.tsx',
+            'src/components/forms/Input.tsx',
+            'src/api/orders.test.tsx'
+          ],
+          explanation: 'Matches every file recursively inside src/, regardless of nesting depth or extension.'
+        },
+        'src/components/*.tsx': {
+          matches: ['src/components/Button.tsx', 'src/components/Button.test.tsx'],
+          explanation: 'Matches direct .tsx children of src/components/ only — excludes nested src/components/forms/Input.tsx because * does not cross /.'
+        },
+        'src/**/*.{ts,tsx}': {
+          matches: [
+            'src/index.ts',
+            'src/components/Button.tsx',
+            'src/components/Button.test.tsx',
+            'src/components/forms/Input.tsx',
+            'src/api/orders.test.tsx'
+          ],
+          explanation: 'Brace expansion {ts,tsx} matches either TypeScript or TSX files recursively anywhere under src/.'
+        },
+        'terraform/**/*': {
+          matches: ['terraform/prod/main.tf'],
+          explanation: 'Scopes Infrastructure-as-Code rules strictly to files under terraform/ so IaC conventions never clutter frontend or API sessions.'
+        }
+      };
+
+      const globBtns = document.querySelectorAll('.glob-btn');
+      const globFileList = document.getElementById('glob-file-list');
+      const globActivePattern = document.getElementById('glob-active-pattern');
+      const globExplanation = document.getElementById('glob-explanation');
+      const globMatchCount = document.getElementById('glob-match-count');
+
+      function renderGlob(pattern) {
+        const rule = GLOB_RULES[pattern];
+        if (!rule) return;
+
+        globBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-glob') === pattern);
+        });
+
+        globActivePattern.textContent = `paths: ["${pattern}"]`;
+        globExplanation.textContent = rule.explanation;
+        globMatchCount.textContent = `${rule.matches.length} / ${REPO_FILES.length} files matched`;
+
+        globFileList.innerHTML = REPO_FILES.map((file) => {
+          const isMatch = rule.matches.includes(file);
+          return `
+            <div class="glob-file-row rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-2 ${isMatch ? 'is-match' : 'is-dim bg-white border-warmborder'}">
+              <span class="font-mono text-xs sm:text-[13px] ${isMatch ? 'text-ink font-semibold' : 'text-inkmuted'}">${file}</span>
+              ${isMatch
+                ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal text-white font-mono text-[10px] font-semibold shrink-0">✓ TRIGGERS RULE</span>'
+                : '<span class="font-mono text-[10px] text-inksubtle shrink-0">skipped</span>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      globBtns.forEach((btn) => {
+        btn.addEventListener('click', () => renderGlob(btn.getAttribute('data-glob')));
+      });
+      renderGlob('**/*.test.tsx');
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive Reference Monorepo Tree (Section 4)
+      // -----------------------------------------------------------------------
+      const TREE_NODES = {
+        'root-claude': {
+          path: 'your-monorepo/CLAUDE.md',
+          scope: 'Project Root',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'At Launch (Eager)',
+          timingClass: 'text-terracotta',
+          purpose: 'Universal team handbook (< ~200 lines): build/test commands, repo layout, core invariants, and optional @import pointers. Re-injected from disk after /compact.'
+        },
+        'local-claude': {
+          path: 'your-monorepo/CLAUDE.local.md',
+          scope: 'Local Project',
+          git: 'No (.gitignored)',
+          gitClass: 'text-mutedred',
+          timing: 'At Launch (Eager)',
+          timingClass: 'text-terracotta',
+          purpose: 'Personal single-repo overrides: local sandbox URLs, test account IDs, or temporary debugging notes. Use @~/.claude/project-notes.md instead if sharing across git worktrees.'
+        },
+        'rule-tests': {
+          path: 'your-monorepo/.claude/rules/tests.md',
+          scope: 'Project Rule (Path-Scoped)',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'Lazy (on matching read)',
+          timingClass: 'text-teal',
+          purpose: 'Uses paths: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts"] to enforce Vitest/MSW conventions wherever colocated tests live — Sample Question 6 canonical pattern.'
+        },
+        'rule-terraform': {
+          path: 'your-monorepo/.claude/rules/terraform.md',
+          scope: 'Project Rule (Path-Scoped)',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'Lazy (on matching read)',
+          timingClass: 'text-teal',
+          purpose: 'Uses paths: ["terraform/**/*", "**/*.tf"] so Terraform state-locking and naming rules only enter context when editing infrastructure files.'
+        },
+        'rule-api': {
+          path: 'your-monorepo/.claude/rules/api-conventions.md',
+          scope: 'Project Rule (Path-Scoped)',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'Lazy (on matching read)',
+          timingClass: 'text-teal',
+          purpose: 'Uses paths: ["services/*/src/routes/**"] to inject REST pagination, OpenAPI, and error-envelope standards only when working on API endpoints.'
+        },
+        'rule-security': {
+          path: 'your-monorepo/.claude/rules/security.md',
+          scope: 'Project Rule (Unconditional)',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'At Launch (Eager)',
+          timingClass: 'text-terracotta',
+          purpose: 'Has NO paths: frontmatter, so it loads at launch for every session. Ideal for splitting always-on security guidance out of root CLAUDE.md while keeping files modular.'
+        },
+        'billing-claude': {
+          path: 'your-monorepo/services/billing/CLAUDE.md',
+          scope: 'Subdirectory',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'Lazy (if launched at root)',
+          timingClass: 'text-teal',
+          purpose: 'Location-scoped handbook for the billing service (idempotency keys, Stripe webhook rules, ledger invariants). Loads only when Claude touches services/billing/.'
+        },
+        'billing-standards': {
+          path: 'your-monorepo/services/billing/STANDARDS.md',
+          scope: '@import Target Doc',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'Eager when @imported',
+          timingClass: 'text-amberwarm',
+          purpose: 'Shared engineering doc referenced via @STANDARDS.md inside billing/CLAUDE.md. Remember: @import is purely for DRY organization (max 5 hops), NOT token savings.'
+        },
+        'web-claude': {
+          path: 'your-monorepo/apps/web/CLAUDE.md',
+          scope: 'Subdirectory',
+          git: 'Yes (Committed)',
+          gitClass: 'text-teal',
+          timing: 'Lazy (if launched at root)',
+          timingClass: 'text-teal',
+          purpose: 'Frontend-specific architecture notes (Next.js App Router, design tokens, state management) isolated from backend services until Claude reads apps/web/.'
+        },
+        'user-claude': {
+          path: '~/.claude/CLAUDE.md',
+          scope: 'User (Global Personal)',
+          git: 'No (Personal Home)',
+          gitClass: 'text-mutedred',
+          timing: 'At Launch (Eager)',
+          timingClass: 'text-terracotta',
+          purpose: 'Personal cross-project preferences (concise diffs, preferred CLI tools, explanation style). Never put team-wide standards here — new hires will not inherit them.'
+        },
+        'user-prefs': {
+          path: '~/.claude/rules/preferences.md',
+          scope: 'User Rule (Global)',
+          git: 'No (Personal Home)',
+          gitClass: 'text-mutedred',
+          timing: 'At Launch (Before Project)',
+          timingClass: 'text-slateblue',
+          purpose: 'Modular personal rule file loaded BEFORE .claude/rules/ so repository-level team rules always take precedence if your personal style conflicts with a project.'
+        }
+      };
+
+      const treeButtons = document.querySelectorAll('.tree-node');
+      const treeFilePath = document.getElementById('tree-file-path');
+      const treeScope = document.getElementById('tree-scope');
+      const treeGit = document.getElementById('tree-git');
+      const treeTiming = document.getElementById('tree-timing');
+      const treePurpose = document.getElementById('tree-purpose');
+
+      function selectTreeNode(key) {
+        const node = TREE_NODES[key];
+        if (!node) return;
+
+        treeButtons.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-node') === key));
+        treeFilePath.textContent = node.path;
+        treeScope.textContent = node.scope;
+        treeGit.textContent = node.git;
+        treeGit.className = `text-xs font-semibold ${node.gitClass}`;
+        treeTiming.textContent = node.timing;
+        treeTiming.className = `text-xs font-semibold ${node.timingClass}`;
+        treePurpose.textContent = node.purpose;
+      }
+
+      treeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => selectTreeNode(btn.getAttribute('data-node')));
+      });
+      selectTreeNode('root-claude');
+
+      // -----------------------------------------------------------------------
+      // 4. Interactive 8-Point Exam Focus Checklist (Section 6)
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = 'ccaf_sec7_claudemd_focus_v1';
+      const focusCards = document.querySelectorAll('.focus-card');
+      const progressText = document.getElementById('focus-progress-text');
+      const progressBar = document.getElementById('focus-progress-bar');
+
+      let masteredPoints = new Set();
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          JSON.parse(saved).forEach((id) => masteredPoints.add(String(id)));
+        }
+      } catch (e) {
+        // Gracefully ignore storage restrictions in sandboxed iframes
+      }
+
+      function renderFocusChecklist() {
+        focusCards.forEach((card) => {
+          const id = card.getAttribute('data-point');
+          const checkBox = card.querySelector('.focus-check');
+          const isDone = masteredPoints.has(id);
+
+          card.classList.toggle('is-done', isDone);
+          if (checkBox) {
+            if (isDone) {
+              checkBox.style.backgroundColor = '#2A6F68';
+              checkBox.style.borderColor = '#2A6F68';
+              checkBox.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            } else {
+              checkBox.style.backgroundColor = 'transparent';
+              checkBox.style.borderColor = '#E6E0D4';
+              checkBox.innerHTML = '';
+            }
+          }
+        });
+
+        const count = masteredPoints.size;
+        const pct = Math.round((count / focusCards.length) * 100);
+        if (progressText) progressText.textContent = `${count} / ${focusCards.length}`;
+        if (progressBar) progressBar.style.width = `${pct}%`;
+      }
+
+      focusCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-point');
+          if (masteredPoints.has(id)) {
+            masteredPoints.delete(id);
+          } else {
+            masteredPoints.add(id);
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(masteredPoints)));
+          } catch (e) {
+            // Gracefully ignore storage restrictions
+          }
+          renderFocusChecklist();
+        });
+      });
+
+      renderFocusChecklist();
+    })();
+  </script>
+</body>
+</html>

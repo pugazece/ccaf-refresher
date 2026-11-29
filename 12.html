@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCA-F Section 12: Context Management, Escalation, Error Propagation &amp; Provenance</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (Clean Sans), JetBrains Mono (Technical Badges & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            cream: '#F3EFE8',
+            warmborder: '#E6E0D4',
+            ink: '#191816',
+            inkmuted: '#57524B',
+            inksubtle: '#847D73',
+            terracotta: '#D97757',
+            teal: '#2A6F68',
+            slateblue: '#3D5A80',
+            amberwarm: '#D49A3A',
+            plum: '#7A4E7A',
+            mutedred: '#B5534C',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(25, 24, 22, 0.04), 0 6px 20px rgba(25, 24, 22, 0.03)',
+            editorialHover: '0 4px 12px rgba(25, 24, 22, 0.06), 0 12px 28px rgba(25, 24, 22, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base warm-editorial styling with 28px terracotta dot-grid background */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #191816;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      background-image: radial-gradient(rgba(217, 119, 87, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Inline code / technical term badge */
+    .tech-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78em;
+      background-color: #F3EFE8;
+      color: #191816;
+      border: 1px solid #E6E0D4;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Dark code / JSON block styling */
+    .code-panel {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #1E1C1A;
+      color: #F3EFE8;
+      border: 1px solid #332F2B;
+    }
+
+    /* Interactive filter & tab active states */
+    .editorial-tab {
+      transition: all 160ms ease;
+    }
+    .editorial-tab.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+    }
+
+    /* Escalation Simulator scenario button active state */
+    .sim-btn {
+      transition: all 160ms ease;
+    }
+    .sim-btn.is-active {
+      background-color: #191816;
+      color: #FAF8F5;
+      border-color: #191816;
+      box-shadow: 0 4px 12px rgba(25, 24, 22, 0.12);
+    }
+    .sim-btn.is-active .sim-index {
+      background-color: rgba(250, 248, 245, 0.18);
+      color: #FAF8F5;
+    }
+
+    /* Subtle hover lift for cards */
+    .lift-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .lift-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Print Stylesheet: hides controls, reveals all verdicts & before/after panels */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #191816 !important;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      section {
+        margin-bottom: 1.5rem !important;
+      }
+      .kpi-card,
+      .pattern-card,
+      .trap-card,
+      .antipattern-row {
+        box-shadow: none !important;
+        border: 1px solid #D8D1C5 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .pattern-card {
+        display: flex !important;
+      }
+      .trim-panel {
+        display: block !important;
+        margin-bottom: 0.5rem !important;
+      }
+      .trap-verdict {
+        display: block !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-ink selection:bg-plum/20 selection:text-ink">
+
+  <!-- Main Editorial Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ===================================================================== -->
+    <!-- HERO HEADER & AT-A-GLANCE KPI STRIP                                   -->
+    <!-- ===================================================================== -->
+    <header class="mb-12 sm:mb-16">
+      <!-- Top Eyebrow Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-plum/12 text-plum border border-plum/25 font-mono text-xs font-semibold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-plum"></span>
+            SECTION 12 · DOMAIN 5 (15% WEIGHT)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-inkmuted border border-warmborder font-mono text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            Most Cross-Cutting Domain · 6 Patterns
+          </span>
+        </div>
+
+        <!-- Print / Save PDF Button -->
+        <button
+          type="button"
+          onclick="window.print()"
+          class="no-print inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder shadow-sm transition-colors"
+          aria-label="Print or save infographic as PDF"
+        >
+          <svg class="w-4 h-4 text-inkmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Main Hero Card -->
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-10 relative overflow-hidden">
+        <!-- Subtle decorative editorial corner glows -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-plum/8 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-teal/6 blur-3xl"></div>
+
+        <div class="relative z-10 max-w-4xl">
+          <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.12] mb-4">
+            Context Management, <span class="text-plum italic font-medium">Escalation</span>, Error Propagation &amp; Provenance
+          </h1>
+          <p class="text-base sm:text-lg text-inkmuted leading-relaxed mb-6">
+            Domain 5 is the smallest by weight (<strong class="text-ink">15%</strong>), yet it underpins every other domain: keeping critical facts straight, escalating on real triggers, surfacing structured failures, persisting long-session state, calibrating confidence, and preserving claim-source provenance.
+          </p>
+
+          <!-- Quick-Jump Anchor Pills -->
+          <div class="flex flex-wrap gap-2.5">
+            <a href="#patterns" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-plum"></span>
+              6 Reliability Patterns
+            </a>
+            <a href="#escalation-simulator" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+              Escalation Simulator
+            </a>
+            <a href="#error-envelopes" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+              Error Envelopes (Q8)
+            </a>
+            <a href="#anti-patterns" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-mutedred"></span>
+              Anti-Patterns
+            </a>
+            <a href="#exam-traps" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-sm font-medium text-ink transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full bg-slateblue"></span>
+              Exam Trap Detector
+            </a>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-7 border-t border-warmborder/80"></div>
+
+        <!-- 5 Bold KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- KPI 1 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">5.1 · Context</span>
+              <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl font-semibold text-ink mb-1">Case Facts Block</div>
+            <p class="text-xs text-inkmuted leading-snug">Pin exact IDs, amounts &amp; deadlines at the top of context outside lossy summaries.</p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">5.1 · Hygiene</span>
+              <svg class="w-4 h-4 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3"></circle>
+                <circle cx="6" cy="18" r="3"></circle>
+                <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl font-semibold text-ink mb-1">Boundary Trimming</div>
+            <p class="text-xs text-inkmuted leading-snug">Strip 40+ raw tool fields down to ~6 before context rot degrades recall.</p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">5.2 · Escalation</span>
+              <svg class="w-4 h-4 text-slateblue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl font-semibold text-ink mb-1">4 Real Triggers</div>
+            <p class="text-xs text-inkmuted leading-snug">Escalate on explicit request, policy gap, zero progress, or multi-match — never sentiment.</p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">5.3 · Sample Q8</span>
+              <svg class="w-4 h-4 text-amberwarm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl font-semibold text-ink mb-1">Error Envelopes</div>
+            <p class="text-xs text-inkmuted leading-snug">Return failure type, attempted query, partial results &amp; alternatives; tested in Sample Q8.</p>
+          </div>
+
+          <!-- KPI 5 -->
+          <div class="kpi-card rounded-2xl bg-alabaster border border-warmborder p-4 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-inksubtle">5.5–5.6 · Trust</span>
+              <svg class="w-4 h-4 text-plum" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </div>
+            <div class="font-serif text-2xl font-semibold text-ink mb-1">Calibrate &amp; Cite</div>
+            <p class="text-xs text-inkmuted leading-snug">Stratified high-confidence sampling + structured claim-source mappings with dates.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: THE 6 RELIABILITY PATTERNS (INTERACTIVE FILTERABLE DECK)   -->
+    <!-- ===================================================================== -->
+    <section id="patterns" class="mb-14 sm:mb-18">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-plum">01 · Core Reliability Architecture</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">The 6 Domain 5 Reliability Patterns</h2>
+        </div>
+
+        <!-- Interactive Filter Pills -->
+        <div class="no-print flex flex-wrap gap-1.5" role="group" aria-label="Filter reliability patterns">
+          <button type="button" data-pfilter="all" class="pattern-filter editorial-tab is-active px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">All 6 Patterns</button>
+          <button type="button" data-pfilter="5.1" class="pattern-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">5.1 Context</button>
+          <button type="button" data-pfilter="5.3" class="pattern-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">5.2–5.3 Errors</button>
+          <button type="button" data-pfilter="5.4" class="pattern-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">5.4 Codebase</button>
+          <button type="button" data-pfilter="5.5" class="pattern-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">5.5 Calibration</button>
+          <button type="button" data-pfilter="5.6" class="pattern-filter editorial-tab px-3.5 py-1.5 rounded-xl border border-warmborder bg-white text-xs font-medium text-ink">5.6 Provenance</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Responsive Pattern Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="patterns-grid">
+
+        <!-- =============================================================== -->
+        <!-- PATTERN 1: THE "CASE FACTS" BLOCK (5.1)                         -->
+        <!-- =============================================================== -->
+        <article data-pcat="5.1" class="pattern-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-terracotta/12 text-terracotta font-mono text-xs font-semibold uppercase tracking-wider">Pattern 01 · Domain 5.1</span>
+              <span class="tech-badge">Anti-Lossy Summary</span>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-ink">The "Case Facts" Block</h3>
+
+            <!-- Real-World Analogy -->
+            <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberwarm mb-1">Analogy · ER Patient Wristband</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Verbal shift summaries can paraphrase how a patient is doing, but <strong class="text-ink">blood type and allergies stay printed verbatim on the wrist</strong>.
+              </p>
+            </div>
+
+            <!-- Core Mechanism -->
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Progressive summarization quietly turns <span class="tech-badge">$487.32</span> into <em>"around $500"</em> and drops exact deadlines. Meanwhile, <strong class="text-ink">"Lost in the Middle"</strong> (Liu et al.) degrades recall for tokens buried mid-context. Pin an append-only <span class="tech-badge">case_facts</span> JSON block at the top of the prompt — which also keeps <strong class="text-ink">Anthropic Prompt Caching hot</strong> (<span class="tech-badge">tools → system → messages</span>).
+            </p>
+
+            <!-- Concrete Visual JSON -->
+            <div class="code-panel rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto">
+<pre class="whitespace-pre-wrap"><span class="text-terracotta">## CASE FACTS (authoritative — do not summarize)</span>
+{
+  <span class="text-amberwarm">"case_id"</span>: "CS-2026-88412",
+  <span class="text-amberwarm">"customer"</span>: {"id": "cust_991", "tier": "pro"},
+  <span class="text-amberwarm">"orders"</span>: [{"id": "ord_5512", <span class="text-teal">"total_usd": 487.32</span>, "delivered": "2026-11-18"}],
+  <span class="text-amberwarm">"stated_expectations"</span>: ["Refund to original Visa before Dec 1"],
+  <span class="text-amberwarm">"policy_decisions"</span>: ["Eligible: damaged-in-transit within 30d"]
+}</pre>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between text-xs font-mono text-inksubtle">
+            <span>Position: Top of Context</span>
+            <span class="text-teal font-semibold">Cache + Recall Double Win</span>
+          </div>
+        </article>
+
+        <!-- =============================================================== -->
+        <!-- PATTERN 2: TRIM TOOL OUTPUTS AT THE BOUNDARY (5.1)              -->
+        <!-- =============================================================== -->
+        <article data-pcat="5.1" class="pattern-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-teal/12 text-teal font-mono text-xs font-semibold uppercase tracking-wider">Pattern 02 · Domain 5.1</span>
+              <span class="tech-badge">Tool Wrapper Boundary</span>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-ink">Trim Tool Outputs at the Boundary</h3>
+
+            <!-- Real-World Analogy -->
+            <div class="rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal mb-1">Analogy · Airport Customs Tray</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Pull out <strong class="text-ink">only the passport and boarding pass</strong> instead of dumping the entire suitcase onto the inspection counter.
+              </p>
+            </div>
+
+            <!-- Interactive Before / After Toggle -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle">lookup_order() Payload</span>
+                <div class="no-print inline-flex rounded-xl bg-cream p-1 border border-warmborder" role="tablist" aria-label="Tool output trimming toggle">
+                  <button type="button" data-trim="before" class="trim-btn is-active editorial-tab px-3 py-1 rounded-lg text-[11px] font-mono font-semibold">Before (40+ Fields)</button>
+                  <button type="button" data-trim="after" class="trim-btn editorial-tab px-3 py-1 rounded-lg text-[11px] font-mono font-semibold text-inkmuted">After (6 Fields)</button>
+                </div>
+              </div>
+
+              <!-- Before Panel -->
+              <div data-trim-panel="before" class="trim-panel code-panel rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto border-l-4 border-l-mutedred">
+                <div class="text-[11px] text-[#E5989B] font-semibold mb-1.5">// BEFORE: 40+ Raw Fields → Causes Context Rot</div>
+<pre class="whitespace-pre-wrap">{
+  "id": "ord_5512", "status": "delivered",
+  <span class="text-[#E5989B]">"shipping_address": { ...12 fields... },</span>
+  <span class="text-[#E5989B]">"billing_address":  { ...12 fields... },</span>
+  <span class="text-[#E5989B]">"audit_log": [ ...18 internal timestamps... ],</span>
+  <span class="text-[#E5989B]">"internal_flags": {"fraud_v2": 0.01, "erp_sync": true},</span>
+  <span class="text-[#E5989B]">"warehouse_metadata": {"bin": "A-42", "picker_id": 918}</span>
+}</pre>
+              </div>
+
+              <!-- After Panel -->
+              <div data-trim-panel="after" class="trim-panel hidden code-panel rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto border-l-4 border-l-teal">
+                <div class="text-[11px] text-[#8BE0D6] font-semibold mb-1.5">// AFTER: 6 Normalized Fields → Clean High-Signal Context</div>
+<pre class="whitespace-pre-wrap">{
+  <span class="text-[#8BE0D6]">"id"</span>: "ord_5512",
+  <span class="text-[#8BE0D6]">"status"</span>: "delivered",
+  <span class="text-[#8BE0D6]">"delivered_on"</span>: "2026-11-18",
+  <span class="text-[#8BE0D6]">"total_usd"</span>: 487.32,
+  <span class="text-[#8BE0D6]">"items_count"</span>: 3,
+  <span class="text-[#8BE0D6]">"is_returnable"</span>: true
+}</pre>
+              </div>
+            </div>
+
+            <p class="text-sm text-inkmuted leading-relaxed">
+              <strong class="text-ink">Critical Rule:</strong> Trim <em>inside the tool wrapper</em> before returning the <span class="tech-badge">tool_result</span>. Once verbose output enters conversation history, you cannot retroactively un-include it without rebuilding the thread.
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between text-xs font-mono text-inksubtle">
+            <span>Where: Tool Wrapper</span>
+            <span class="text-teal font-semibold">~85% Token Reduction</span>
+          </div>
+        </article>
+
+        <!-- =============================================================== -->
+        <!-- PATTERN 3: STRUCTURED ERROR CONTEXT (5.3 · SAMPLE Q8)           -->
+        <!-- =============================================================== -->
+        <article id="error-envelopes" data-pcat="5.3" class="pattern-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-terracotta/15 text-terracotta font-mono text-xs font-semibold uppercase tracking-wider">Pattern 03 · Domain 5.3 · Sample Q8</span>
+              <span class="tech-badge">Error Propagation</span>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-ink">Structured Error Context Envelopes</h3>
+
+            <!-- Real-World Analogy -->
+            <div class="rounded-2xl bg-terracotta/8 border border-terracotta/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta mb-1">Analogy · Flight Black Box vs. "Engine Broke" Sticky Note</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                A coordinator can only recover intelligently if it knows <strong class="text-ink">what failed, what was tried, what survived, and what alternatives exist</strong>.
+              </p>
+            </div>
+
+            <!-- Concrete JSON Envelope -->
+            <div class="code-panel rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto">
+<pre class="whitespace-pre-wrap">{
+  <span class="text-[#E5989B]">"status"</span>: "error",
+  <span class="text-[#E5989B]">"failure_type"</span>: "timeout",
+  <span class="text-amberwarm">"is_transient"</span>: true,
+  <span class="text-[#8FB8DE]">"attempted"</span>: "sec_edgar_search(query='Q3 2026 10-Q')",
+  <span class="text-[#8BE0D6]">"partial_results"</span>: [{"doc": "Q2_2026_10Q.pdf", "rev": "$1.4B"}],
+  <span class="text-[#8BE0D6]">"alternatives"</span>: ["retry_with_narrower_date", "use_cached_filing"],
+  <span class="text-terracotta">"coverage_gap"</span>: "Q3 2026 filing missing due to EDGAR timeout"
+}</pre>
+            </div>
+
+            <!-- 2 Crisp Callout Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3.5">
+                <div class="font-mono text-[11px] font-semibold text-slateblue mb-1">Access Failure vs. Valid Empty</div>
+                <p class="text-xs text-inkmuted leading-snug">
+                  <span class="tech-badge">timeout</span>/<span class="tech-badge">5xx</span>/<span class="tech-badge">403</span> = retry candidate. Successful query with 0 rows = <span class="tech-badge">status: "ok", results: []</span> (<strong class="text-ink">do NOT retry</strong>).
+                </p>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3.5">
+                <div class="font-mono text-[11px] font-semibold text-plum mb-1">Local Retry vs. Propagate</div>
+                <p class="text-xs text-inkmuted leading-snug">
+                  Retry transient errors locally; propagate unrecoverable failures so synthesis marks <span class="tech-badge">well_supported</span>, <span class="tech-badge">partially_supported</span>, and <span class="tech-badge">gaps</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between text-xs font-mono text-inksubtle">
+            <span>Multi-Agent Resilience</span>
+            <span class="text-terracotta font-semibold">Directly Tested in Sample Q8</span>
+          </div>
+        </article>
+
+        <!-- =============================================================== -->
+        <!-- PATTERN 4: SCRATCHPAD + MANIFEST FOR LONG SESSIONS (5.4)        -->
+        <!-- =============================================================== -->
+        <article data-pcat="5.4" class="pattern-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slateblue/12 text-slateblue font-mono text-xs font-semibold uppercase tracking-wider">Pattern 04 · Domain 5.4</span>
+              <span class="tech-badge">Large Codebases</span>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-ink">Scratchpad + Manifest for Long Sessions</h3>
+
+            <!-- Real-World Analogy -->
+            <div class="rounded-2xl bg-slateblue/8 border border-slateblue/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slateblue mb-1">Analogy · Detective's Evidence Board</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Pin confirmed leads to disk and send field subagents to return <strong class="text-ink">200-token briefs</strong> instead of dragging 50,000 lines of raw grep back to headquarters.
+              </p>
+            </div>
+
+            <!-- .claude/scratch/ Directory Tree -->
+            <div class="code-panel rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto">
+<pre class="whitespace-pre-wrap"><span class="text-amberwarm">.claude/scratch/</span>
+├── <span class="text-[#8BE0D6]">manifest.json</span>       <span class="text-inksubtle"># Phase, completed tasks, next step (crash recovery)</span>
+├── <span class="text-[#8FB8DE]">architecture.md</span>     <span class="text-inksubtle"># Confirmed module boundaries &amp; entry points</span>
+├── <span class="text-[#8FB8DE]">refund-flow.md</span>      <span class="text-inksubtle"># Verified call graph for payment/refund path</span>
+├── <span class="text-[#8FB8DE]">tests-inventory.md</span>  <span class="text-inksubtle"># Passing vs. failing suites &amp; repro commands</span>
+└── <span class="text-[#8FB8DE]">decisions.md</span>        <span class="text-inksubtle"># Architectural tradeoffs already settled</span></pre>
+            </div>
+
+            <!-- 3 Defense Layers -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold text-slateblue mb-0.5">1. Scratchpad Files</div>
+                <p class="text-xs text-inkmuted">Persist key findings on disk — survive <span class="tech-badge">/compact</span> and session restarts.</p>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold text-teal mb-0.5">2. Subagent Isolation</div>
+                <p class="text-xs text-inkmuted">Delegate noisy file exploration; return compact summaries to keep main context clean.</p>
+              </div>
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold text-terracotta mb-0.5">3. Manifest Recovery</div>
+                <p class="text-xs text-inkmuted">Resume interrupted multi-hour refactors cleanly from <span class="tech-badge">manifest.json</span>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between text-xs font-mono text-inksubtle">
+            <span>Long-Horizon State</span>
+            <span class="text-slateblue font-semibold">Survives /compact &amp; Crashes</span>
+          </div>
+        </article>
+
+        <!-- =============================================================== -->
+        <!-- PATTERN 5: CONFIDENCE CALIBRATION & STRATIFIED SAMPLING (5.5)   -->
+        <!-- =============================================================== -->
+        <article data-pcat="5.5" class="pattern-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-amberwarm/18 text-ink font-mono text-xs font-semibold uppercase tracking-wider">Pattern 05 · Domain 5.5</span>
+              <span class="tech-badge">HITL Review</span>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-ink">Confidence Calibration &amp; Stratified Sampling</h3>
+
+            <!-- Real-World Analogy -->
+            <div class="rounded-2xl bg-amberwarm/10 border border-amberwarm/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amberwarm mb-1">Analogy · Factory QC by Assembly Line</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                A <strong class="text-ink">97% overall pass rate</strong> can hide a <strong class="text-ink">40% defect rate on one model</strong>; calibrate per assembly line and spot-check the "perfect" batch.
+              </p>
+            </div>
+
+            <!-- 3-Step Visual Routing Flow -->
+            <div class="space-y-2.5">
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5 flex items-start gap-3">
+                <span class="shrink-0 w-7 h-7 rounded-lg bg-slateblue text-white font-mono text-xs font-bold flex items-center justify-center">1</span>
+                <div>
+                  <div class="font-semibold text-sm text-ink">Validate Accuracy by Segment</div>
+                  <p class="text-xs text-inkmuted mt-0.5">Measure precision/recall <strong class="text-ink">per document type &amp; field</strong> (e.g., handwritten receipts vs. digital PDFs) — never trust aggregate accuracy alone.</p>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-alabaster border border-warmborder p-3.5 flex items-start gap-3">
+                <span class="shrink-0 w-7 h-7 rounded-lg bg-teal text-white font-mono text-xs font-bold flex items-center justify-center">2</span>
+                <div>
+                  <div class="font-semibold text-sm text-ink">Calibrate Field-Level Confidence</div>
+                  <p class="text-xs text-inkmuted mt-0.5">Calibrate thresholds against a <strong class="text-ink">labeled validation set</strong> to route low-confidence or ambiguous rows to human review.</p>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-terracotta/8 border border-terracotta/25 p-3.5 flex items-start gap-3">
+                <span class="shrink-0 w-7 h-7 rounded-lg bg-terracotta text-white font-mono text-xs font-bold flex items-center justify-center">3</span>
+                <div>
+                  <div class="font-semibold text-sm text-ink">Stratified Random Sampling on High-Confidence</div>
+                  <p class="text-xs text-inkmuted mt-0.5">Continuously audit a stratified slice of the <strong class="text-ink">auto-approved stream</strong> to catch silent drift and novel error patterns early.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between text-xs font-mono text-inksubtle">
+            <span>Human-in-the-Loop QC</span>
+            <span class="text-amberwarm font-semibold">Catches Silent Drift</span>
+          </div>
+        </article>
+
+        <!-- =============================================================== -->
+        <!-- PATTERN 6: PROVENANCE THROUGH SYNTHESIS (5.6)                   -->
+        <!-- =============================================================== -->
+        <article data-pcat="5.6" class="pattern-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-plum/12 text-plum font-mono text-xs font-semibold uppercase tracking-wider">Pattern 06 · Domain 5.6</span>
+              <span class="tech-badge">Citation Integrity</span>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-ink">Provenance Through Synthesis</h3>
+
+            <!-- Real-World Analogy -->
+            <div class="rounded-2xl bg-plum/8 border border-plum/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-plum mb-1">Analogy · Investigative Journalism Footnotes</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Never average two conflicting statistics or drop publication dates — <strong class="text-ink">cite both sources side-by-side</strong> with exact dates.
+              </p>
+            </div>
+
+            <!-- Structured Claim-Source JSON -->
+            <div class="code-panel rounded-2xl p-4 text-xs leading-relaxed overflow-x-auto">
+<pre class="whitespace-pre-wrap">{
+  <span class="text-[#8FB8DE]">"claim"</span>: "Global EV adoption reached 22% of new car sales",
+  <span class="text-[#8BE0D6]">"source_url"</span>: "https://iea.org/reports/ev-outlook-2026",
+  <span class="text-amberwarm">"excerpt"</span>: "EVs accounted for 22.1% of global passenger sales...",
+  <span class="text-terracotta">"published_date"</span>: "2026-04-14",
+  <span class="text-[#D4A6D4]">"status"</span>: "contested" <span class="text-inksubtle">// Annotate alongside rival 19.4% estimate</span>
+}</pre>
+            </div>
+
+            <!-- Format-Matching Strip + Temporal Rule -->
+            <div class="space-y-2.5">
+              <div class="rounded-xl bg-alabaster border border-warmborder p-3">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle mb-1.5">Format-Matching Strip</div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <span class="tech-badge">Financial → Tables</span>
+                  <span class="tech-badge">News → Prose</span>
+                  <span class="tech-badge">Technical → Structured Lists</span>
+                </div>
+              </div>
+              <div class="rounded-xl bg-plum/6 border border-plum/20 p-3 text-xs text-inkmuted leading-relaxed">
+                <strong class="text-ink">Temporal Rule:</strong> Always attach <span class="tech-badge">published_date</span> &amp; collection dates so <strong class="text-ink">2024 vs. 2026 figures</strong> are recognized as time-series change rather than false contradictions.
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-warmborder/70 flex items-center justify-between text-xs font-mono text-inksubtle">
+            <span>Research Synthesis</span>
+            <span class="text-plum font-semibold">Dates + Contested Claims</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: INTERACTIVE ESCALATION DECISION TREE & SIMULATOR (5.2)     -->
+    <!-- ===================================================================== -->
+    <section id="escalation-simulator" class="mb-14 sm:mb-18">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-teal">02 · Domain 5.2 · Escalation Discipline</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Interactive Escalation Decision Tree &amp; Simulator</h2>
+        </div>
+        <p class="text-sm text-inkmuted max-w-md">
+          Click any real-world customer support scenario to see the exam-correct routing action and the trap it avoids.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial p-6 sm:p-8 space-y-7">
+        <!-- Triage Nurse Protocol Analogy -->
+        <div class="rounded-2xl bg-teal/8 border border-teal/25 p-5 flex flex-col sm:flex-row items-start gap-4">
+          <div class="shrink-0 w-11 h-11 rounded-xl bg-teal text-white flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap mb-1">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal">Mental Model</span>
+              <h3 class="font-serif text-lg font-semibold text-ink">The Triage Nurse Protocol</h3>
+            </div>
+            <p class="text-sm text-inkmuted leading-relaxed">
+              Escalate on <strong class="text-ink">clinical red flags</strong> (explicit human request, policy gap, zero progress, or unresolved ambiguity) — <strong class="text-ink">never on how loudly a patient is sighing</strong> (sentiment) or an uncalibrated gut feeling (raw confidence score).
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive 6-Scenario Simulator -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: 6 Clickable Scenarios (6 cols) -->
+          <div class="lg:col-span-6 space-y-2.5" role="listbox" aria-label="Escalation scenarios">
+            <button type="button" data-sim="0" class="sim-btn is-active w-full text-left rounded-2xl border border-warmborder bg-alabaster hover:bg-cream p-3.5 flex items-start gap-3">
+              <span class="sim-index shrink-0 w-6 h-6 rounded-lg bg-cream text-ink font-mono text-xs font-bold flex items-center justify-center mt-0.5">1</span>
+              <span class="text-xs sm:text-sm font-medium leading-snug">Customer explicitly says: "Transfer me to a human right now."</span>
+            </button>
+
+            <button type="button" data-sim="1" class="sim-btn w-full text-left rounded-2xl border border-warmborder bg-alabaster hover:bg-cream p-3.5 flex items-start gap-3">
+              <span class="sim-index shrink-0 w-6 h-6 rounded-lg bg-cream text-ink font-mono text-xs font-bold flex items-center justify-center mt-0.5">2</span>
+              <span class="text-xs sm:text-sm font-medium leading-snug">Frustrated, angry customer wants a standard damaged-item refund ($85, photo matches policy).</span>
+            </button>
+
+            <button type="button" data-sim="2" class="sim-btn w-full text-left rounded-2xl border border-warmborder bg-alabaster hover:bg-cream p-3.5 flex items-start gap-3">
+              <span class="sim-index shrink-0 w-6 h-6 rounded-lg bg-cream text-ink font-mono text-xs font-bold flex items-center justify-center mt-0.5">3</span>
+              <span class="text-xs sm:text-sm font-medium leading-snug">Customer asks for a competitor price-match, but policy only covers own-site adjustments.</span>
+            </button>
+
+            <button type="button" data-sim="3" class="sim-btn w-full text-left rounded-2xl border border-warmborder bg-alabaster hover:bg-cream p-3.5 flex items-start gap-3">
+              <span class="sim-index shrink-0 w-6 h-6 rounded-lg bg-cream text-ink font-mono text-xs font-bold flex items-center justify-center mt-0.5">4</span>
+              <span class="text-xs sm:text-sm font-medium leading-snug">Lookup for "Jordan Lee" returns 3 active accounts.</span>
+            </button>
+
+            <button type="button" data-sim="4" class="sim-btn w-full text-left rounded-2xl border border-warmborder bg-alabaster hover:bg-cream p-3.5 flex items-start gap-3">
+              <span class="sim-index shrink-0 w-6 h-6 rounded-lg bg-cream text-ink font-mono text-xs font-bold flex items-center justify-center mt-0.5">5</span>
+              <span class="text-xs sm:text-sm font-medium leading-snug">Agent attempted 2 troubleshooting paths and still cannot make progress.</span>
+            </button>
+
+            <button type="button" data-sim="5" class="sim-btn w-full text-left rounded-2xl border border-warmborder bg-alabaster hover:bg-cream p-3.5 flex items-start gap-3">
+              <span class="sim-index shrink-0 w-6 h-6 rounded-lg bg-cream text-ink font-mono text-xs font-bold flex items-center justify-center mt-0.5">6</span>
+              <span class="text-xs sm:text-sm font-medium leading-snug">Model self-reports "98% confidence" on a tricky edge-case claim.</span>
+            </button>
+          </div>
+
+          <!-- Right: Live Verdict Panel (6 cols) -->
+          <div class="lg:col-span-6 rounded-3xl bg-alabaster border border-warmborder p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle">Live Routing Verdict</span>
+                <span id="sim-action-pill" class="px-3 py-1 rounded-xl bg-mutedred text-white font-mono text-xs font-semibold uppercase tracking-wide">Escalate Immediately</span>
+              </div>
+
+              <div class="rounded-2xl bg-white border border-warmborder p-4">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-inksubtle mb-1">Selected Scenario</div>
+                <p id="sim-prompt" class="font-serif text-lg font-semibold text-ink leading-snug">
+                  "Customer explicitly says: 'Transfer me to a human right now.'"
+                </p>
+              </div>
+
+              <div>
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal mb-1">Recommended Action &amp; Reasoning</div>
+                <p id="sim-reasoning" class="text-sm text-inkmuted leading-relaxed">
+                  Honor explicit human-transfer requests immediately without stalling to investigate first. Forcing a customer who already asked for a human through extra bot turns destroys satisfaction.
+                </p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-terracotta/10 border border-terracotta/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-terracotta mb-1">Exam Trap Avoided</div>
+              <p id="sim-trap" class="text-xs sm:text-sm text-ink leading-relaxed font-medium">
+                Do not "investigate first to see if you can solve it" when a customer explicitly demands a human agent.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Comparison: 4 Legitimate Triggers vs 2 Unreliable Proxies -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+          <!-- 4 Legitimate Triggers (Teal) -->
+          <div class="rounded-2xl bg-teal/6 border border-teal/25 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-teal text-white flex items-center justify-center font-bold text-sm">✓</span>
+                <h3 class="font-serif text-lg font-semibold text-ink">4 Legitimate Escalation Triggers</h3>
+              </div>
+              <span class="font-mono text-[11px] font-semibold uppercase text-teal">Deterministic</span>
+            </div>
+            <ul class="space-y-2 text-sm text-inkmuted">
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Explicit customer request</strong> for a human agent (honor immediately).</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Policy gap or ambiguity</strong> not covered by documented rules.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Inability to make progress</strong> after bounded troubleshooting steps.</span></li>
+              <li class="flex items-start gap-2.5"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal shrink-0"></span><span><strong class="text-ink">Unresolved multi-match ambiguity</strong> (ask for identifiers first; escalate if still unresolved).</span></li>
+            </ul>
+          </div>
+
+          <!-- 2 Unreliable Proxies (Muted Red) -->
+          <div class="rounded-2xl bg-mutedred/6 border border-mutedred/25 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-mutedred text-white flex items-center justify-center font-bold text-sm">×</span>
+                <h3 class="font-serif text-lg font-semibold text-ink">2 Unreliable Proxies (Avoid!)</h3>
+              </div>
+              <span class="font-mono text-[11px] font-semibold uppercase text-mutedred">Exam Traps</span>
+            </div>
+            <ul class="space-y-2.5 text-sm text-inkmuted">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span>
+                <span><strong class="text-ink">Sentiment-based escalation:</strong> Angry customers often have simple, auto-resolvable requests. Sentiment ≠ case complexity.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-mutedred shrink-0"></span>
+                <span><strong class="text-ink">Raw self-reported confidence:</strong> Uncalibrated LLM confidence scores are frequently overconfident on hard edge cases (Sample Q3).</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: ANTI-PATTERNS TO MEMORIZE (BEFORE / AFTER COMPARISON)      -->
+    <!-- ===================================================================== -->
+    <section id="anti-patterns" class="mb-14 sm:mb-18">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-mutedred">03 · Rapid Reference</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Anti-Patterns to Memorize (Before vs. After)</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-warmborder shadow-editorial overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-cream/80 border-b border-warmborder">
+                <th class="py-3.5 px-5 font-mono text-xs uppercase tracking-wider text-mutedred">× Production Anti-Pattern</th>
+                <th class="py-3.5 px-5 font-mono text-xs uppercase tracking-wider text-teal">✓ Exam-Approved Fix</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-warmborder/70">
+              <tr class="antipattern-row bg-white hover:bg-alabaster/70 transition-colors">
+                <td class="py-4 px-5 text-inkmuted">
+                  <span class="font-bold text-mutedred mr-1.5">×</span>
+                  <strong class="text-ink">Lossy progressive summarization</strong> that rounds numbers and drops deadlines
+                </td>
+                <td class="py-4 px-5 text-ink">
+                  <span class="font-bold text-teal mr-1.5">✓</span>
+                  Append-only <span class="tech-badge">case_facts</span> JSON pinned at the top of the prompt
+                </td>
+              </tr>
+
+              <tr class="antipattern-row bg-alabaster/40 hover:bg-alabaster/80 transition-colors">
+                <td class="py-4 px-5 text-inkmuted">
+                  <span class="font-bold text-mutedred mr-1.5">×</span>
+                  <strong class="text-ink">Dumping raw 40-field tool outputs</strong> directly into message history
+                </td>
+                <td class="py-4 px-5 text-ink">
+                  <span class="font-bold text-teal mr-1.5">✓</span>
+                  Trim &amp; normalize down to ~6 essential fields at the <strong class="text-ink">tool wrapper boundary</strong>
+                </td>
+              </tr>
+
+              <tr class="antipattern-row bg-white hover:bg-alabaster/70 transition-colors">
+                <td class="py-4 px-5 text-inkmuted">
+                  <span class="font-bold text-mutedred mr-1.5">×</span>
+                  Returning generic <span class="tech-badge">"search unavailable"</span> or silent empty results on error
+                </td>
+                <td class="py-4 px-5 text-ink">
+                  <span class="font-bold text-teal mr-1.5">✓</span>
+                  Structured error envelope (<span class="tech-badge">failure_type</span>, <span class="tech-badge">attempted</span>, <span class="tech-badge">partial_results</span>, <span class="tech-badge">alternatives</span>)
+                </td>
+              </tr>
+
+              <tr class="antipattern-row bg-alabaster/40 hover:bg-alabaster/80 transition-colors">
+                <td class="py-4 px-5 text-inkmuted">
+                  <span class="font-bold text-mutedred mr-1.5">×</span>
+                  <strong class="text-ink">Killing the entire multi-agent workflow</strong> when 1 subagent errors
+                </td>
+                <td class="py-4 px-5 text-ink">
+                  <span class="font-bold text-teal mr-1.5">✓</span>
+                  Local transient retry + coordinator fallback + explicit <span class="tech-badge">coverage_gap</span> annotations
+                </td>
+              </tr>
+
+              <tr class="antipattern-row bg-white hover:bg-alabaster/70 transition-colors">
+                <td class="py-4 px-5 text-inkmuted">
+                  <span class="font-bold text-mutedred mr-1.5">×</span>
+                  <strong class="text-ink">Escalating on angry sentiment</strong> or trusting raw self-reported confidence
+                </td>
+                <td class="py-4 px-5 text-ink">
+                  <span class="font-bold text-teal mr-1.5">✓</span>
+                  Explicit categorical escalation triggers + calibrated field-level validation
+                </td>
+              </tr>
+
+              <tr class="antipattern-row bg-alabaster/40 hover:bg-alabaster/80 transition-colors">
+                <td class="py-4 px-5 text-inkmuted">
+                  <span class="font-bold text-mutedred mr-1.5">×</span>
+                  <strong class="text-ink">Silently resolving conflicting stats</strong> or omitting publication dates
+                </td>
+                <td class="py-4 px-5 text-ink">
+                  <span class="font-bold text-teal mr-1.5">✓</span>
+                  Annotate both conflicting sources + always attach <span class="tech-badge">published_date</span> &amp; collection dates
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: EXAM-STYLE TRAP DETECTOR (INTERACTIVE 6-CARD DECK)         -->
+    <!-- ===================================================================== -->
+    <section id="exam-traps" class="mb-14 sm:mb-18">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-slateblue">04 · Exam Readiness</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink mt-1">Exam-Style Trap Detector (Domain 5)</h2>
+        </div>
+
+        <!-- Reveal All & Hide All Controls -->
+        <div class="no-print flex items-center gap-2">
+          <button
+            type="button"
+            id="reveal-all-traps"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ink hover:bg-inkmuted text-white text-xs font-medium transition-colors"
+          >
+            Reveal All
+          </button>
+          <button
+            type="button"
+            id="hide-all-traps"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-cream text-ink text-xs font-medium border border-warmborder transition-colors"
+          >
+            Hide All
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="traps-grid">
+        <!-- Trap 1: Sample Q8 -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-terracotta/12 text-terracotta">TRAP 01 · SAMPLE Q8</span>
+              <span class="font-mono text-[11px] text-inksubtle">D5.3</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              Subagent Timeout Recovery: Should the failed subagent return <span class="tech-badge">"search unavailable"</span>, empty results, or abort peer subagents?
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: Structured Error Envelope</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Return <span class="tech-badge">failure_type</span>, <span class="tech-badge">attempted</span>, <span class="tech-badge">partial_results</span>, and <span class="tech-badge">alternatives</span>. Never fake empty-as-success or kill healthy sibling subagents.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 2: Lost in the Middle + Cache -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-plum/12 text-plum">TRAP 02 · RECALL + CACHE</span>
+              <span class="font-mono text-[11px] text-inksubtle">D5.1</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              Why pin <span class="tech-badge">case_facts</span> at the top of the prompt instead of letting progressive summarization carry them forward?
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: Recall + Cache Double Win</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Avoids <strong class="text-ink">"Lost in the Middle"</strong> recall drops and lossy rounding, while keeping the stable prefix aligned for <strong class="text-ink">Prompt Caching hits</strong>.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 3: Frustrated Customer != Escalation -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-mutedred/12 text-mutedred">TRAP 03 · SENTIMENT</span>
+              <span class="font-mono text-[11px] text-inksubtle">D5.2</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              Should angry sentiment auto-escalate, while an explicit "get me a human" request is investigated first?
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: Exact Opposite!</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                <strong class="text-ink">Frustrated != escalation</strong> (acknowledge &amp; offer to resolve simple requests). Conversely, <strong class="text-ink">explicit human requests must be honored immediately</strong> without stalling.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 4: Access Failure vs Valid Empty -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-slateblue/12 text-slateblue">TRAP 04 · EMPTY RESULTS</span>
+              <span class="font-mono text-[11px] text-inksubtle">D5.3</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              A database query succeeds and returns 0 matching rows. Should the subagent retry 3 times like a timeout?
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: NO — Valid Empty Result</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Distinguish <span class="tech-badge">status: "ok", results: []</span> (valid empty — <strong class="text-ink">do NOT retry</strong>) from transient access failures (<span class="tech-badge">timeout</span> / <span class="tech-badge">5xx</span>) that should retry.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 5: 97% Aggregate Accuracy Mirage -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-amberwarm/20 text-ink">TRAP 05 · ACCURACY MIRAGE</span>
+              <span class="font-mono text-[11px] text-inksubtle">D5.5</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              Extraction hit 97% overall accuracy — can we skip human review on all high-confidence outputs forever?
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: NO — Segment &amp; Sample</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                97% aggregate can mask a <strong class="text-ink">40% failure rate</strong> on one doc type/field. Measure per segment AND run <strong class="text-ink">stratified random sampling</strong> on high-confidence outputs.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Trap 6: Time-Series vs Contradiction -->
+        <article class="trap-card lift-card bg-white rounded-3xl border border-warmborder shadow-editorial p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-plum/12 text-plum">TRAP 06 · TEMPORAL DATA</span>
+              <span class="font-mono text-[11px] text-inksubtle">D5.6</span>
+            </div>
+            <h3 class="font-serif text-lg font-semibold text-ink leading-snug mb-4">
+              Why did our synthesis agent flag a 2024 market-share stat and a 2026 stat as "conflicting data"?
+            </h3>
+          </div>
+          <div>
+            <button type="button" class="trap-toggle-btn no-print w-full py-2.5 px-4 rounded-xl bg-alabaster hover:bg-cream border border-warmborder text-xs font-mono font-semibold text-ink transition-colors">
+              Reveal Exam Verdict
+            </button>
+            <div class="trap-verdict hidden mt-3 rounded-2xl bg-teal/8 border border-teal/25 p-4">
+              <div class="font-mono text-[11px] font-semibold uppercase text-teal mb-1">Verdict: Missing Dates</div>
+              <p class="text-xs sm:text-sm text-inkmuted leading-relaxed">
+                Without explicit <span class="tech-badge">published_date</span> &amp; collection dates attached to every claim-source record, synthesis mistakes normal <strong class="text-ink">time-series evolution</strong> for a contradiction.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-warmborder pt-6 pb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-inksubtle">
+      <div>
+        Source:
+        <a href="https://ccaf-exam.guide/docs/12-context-and-reliability/" target="_blank" rel="noopener noreferrer" class="font-mono text-inkmuted hover:text-terracotta underline decoration-warmborder underline-offset-4 transition-colors">
+          ccaf-exam.guide/docs/12-context-and-reliability/
+        </a>
+        <span class="mx-1.5">·</span>
+        Unofficial study guide, MIT License. Not affiliated with Anthropic.
+      </div>
+      <div class="font-mono text-[11px]">
+        CCA-F Visual Summary · Section 12 Editorial Infographic
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INTERACTIVE SCRIPT: FILTERS, TRIM TOGGLE, ESCALATION SIM & TRAP DECK    -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. Pattern Deck Category Filter
+      // -----------------------------------------------------------------------
+      const patternFilters = document.querySelectorAll('.pattern-filter');
+      const patternCards = document.querySelectorAll('#patterns-grid .pattern-card');
+
+      patternFilters.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-pfilter');
+          patternFilters.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+          patternCards.forEach((card) => {
+            const cat = card.getAttribute('data-pcat');
+            const match = selected === 'all' || cat === selected;
+            card.style.display = match ? '' : 'none';
+          });
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Pattern 2 Interactive Before / After Tool Trimming Toggle
+      // -----------------------------------------------------------------------
+      const trimButtons = document.querySelectorAll('.trim-btn');
+      const trimPanels = document.querySelectorAll('[data-trim-panel]');
+
+      function setTrimView(mode) {
+        trimButtons.forEach((btn) => {
+          const active = btn.getAttribute('data-trim') === mode;
+          btn.classList.toggle('is-active', active);
+          btn.classList.toggle('text-inkmuted', !active);
+        });
+        trimPanels.forEach((panel) => {
+          const show = panel.getAttribute('data-trim-panel') === mode;
+          panel.classList.toggle('hidden', !show);
+        });
+      }
+
+      trimButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setTrimView(btn.getAttribute('data-trim')));
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. Interactive Escalation Decision Tree & Simulator (Domain 5.2)
+      // -----------------------------------------------------------------------
+      const SIM_SCENARIOS = [
+        {
+          prompt: '"Customer explicitly says: \'Transfer me to a human right now.\'"',
+          action: 'Escalate Immediately',
+          pillClass: 'bg-mutedred text-white',
+          reasoning:
+            'Honor explicit human-transfer requests immediately without stalling to investigate first. Forcing a customer who already asked for a human through extra bot turns destroys satisfaction.',
+          trap:
+            'Do not "investigate first to see if you can solve it" when a customer explicitly demands a human agent.'
+        },
+        {
+          prompt: '"Frustrated, angry customer wants a standard damaged-item refund ($85, photo matches policy)."',
+          action: 'Offer Help First',
+          pillClass: 'bg-teal text-white',
+          reasoning:
+            'Acknowledge their frustration empathetically and offer to process the standard refund directly. Escalate only if they reiterate a request for a human. Sentiment does not equal case complexity.',
+          trap:
+            'Never auto-escalate purely on angry sentiment — it floods human queues with simple, policy-eligible requests.'
+        },
+        {
+          prompt: '"Customer asks for a competitor price-match, but policy only covers own-site adjustments."',
+          action: 'Escalate Immediately',
+          pillClass: 'bg-mutedred text-white',
+          reasoning:
+            'This is a genuine policy gap / exception outside documented rules. Escalate immediately with a concise handoff summary rather than inventing a policy answer.',
+          trap:
+            'Never let an agent improvise policy exceptions or fabricate competitor-match rules to avoid escalating.'
+        },
+        {
+          prompt: '"Lookup for \'Jordan Lee\' returns 3 active accounts."',
+          action: 'Ask for Identifiers',
+          pillClass: 'bg-amberwarm text-white',
+          reasoning:
+            'Do not guess which account is correct, and do not escalate prematurely. Ask the customer for disambiguating identifiers (email address or order ID) to resolve the multi-match safely.',
+          trap:
+            'Guessing an account risks leaking PII or refunding the wrong customer; escalating before asking wastes human time.'
+        },
+        {
+          prompt: '"Agent attempted 2 troubleshooting paths and still cannot make progress."',
+          action: 'Escalate Immediately',
+          pillClass: 'bg-mutedred text-white',
+          reasoning:
+            'Inability to make progress after bounded attempts is a legitimate escalation trigger. Transfer with a structured handoff summary of what was already tried so the customer never repeats themselves.',
+          trap:
+            'Looping endlessly or retrying the same failed troubleshooting steps traps the user in a frustrating dead end.'
+        },
+        {
+          prompt: '"Model self-reports \'98% confidence\' on a tricky edge-case claim."',
+          action: 'Resolve via Explicit Rules',
+          pillClass: 'bg-slateblue text-white',
+          reasoning:
+            'Do NOT trust raw self-reported confidence scores — LLMs are often overconfident on hard edge cases. Apply explicit categorical policy rules + few-shot examples (Sample Q3 principle) or route via calibrated validation.',
+          trap:
+            'Treating an uncalibrated self-reported confidence score as ground truth leads to silent high-confidence mistakes.'
+        }
+      ];
+
+      const simButtons = document.querySelectorAll('.sim-btn');
+      const simActionPill = document.getElementById('sim-action-pill');
+      const simPrompt = document.getElementById('sim-prompt');
+      const simReasoning = document.getElementById('sim-reasoning');
+      const simTrap = document.getElementById('sim-trap');
+
+      function selectSimScenario(idx) {
+        const item = SIM_SCENARIOS[idx];
+        if (!item) return;
+
+        simButtons.forEach((btn, i) => {
+          btn.classList.toggle('is-active', i === idx);
+        });
+
+        if (simActionPill) {
+          simActionPill.textContent = item.action;
+          simActionPill.className =
+            'px-3 py-1 rounded-xl font-mono text-xs font-semibold uppercase tracking-wide ' +
+            item.pillClass;
+        }
+        if (simPrompt) simPrompt.textContent = item.prompt;
+        if (simReasoning) simReasoning.textContent = item.reasoning;
+        if (simTrap) simTrap.textContent = item.trap;
+      }
+
+      simButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-sim'));
+          selectSimScenario(idx);
+        });
+      });
+
+      // Initialize default scenario on load
+      selectSimScenario(0);
+
+      // -----------------------------------------------------------------------
+      // 4. Interactive Exam-Style Trap Detector (Reveal All / Hide All)
+      // -----------------------------------------------------------------------
+      const trapCards = document.querySelectorAll('#traps-grid .trap-card');
+      const revealAllBtn = document.getElementById('reveal-all-traps');
+      const hideAllBtn = document.getElementById('hide-all-traps');
+
+      function setTrapState(card, show) {
+        const verdict = card.querySelector('.trap-verdict');
+        const btn = card.querySelector('.trap-toggle-btn');
+        if (!verdict || !btn) return;
+        verdict.classList.toggle('hidden', !show);
+        btn.textContent = show ? 'Hide Exam Verdict' : 'Reveal Exam Verdict';
+      }
+
+      trapCards.forEach((card) => {
+        const btn = card.querySelector('.trap-toggle-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const verdict = card.querySelector('.trap-verdict');
+          const isHidden = verdict ? verdict.classList.contains('hidden') : true;
+          setTrapState(card, isHidden);
+        });
+      });
+
+      if (revealAllBtn) {
+        revealAllBtn.addEventListener('click', () => {
+          trapCards.forEach((card) => setTrapState(card, true));
+        });
+      }
+      if (hideAllBtn) {
+        hideAllBtn.addEventListener('click', () => {
+          trapCards.forEach((card) => setTrapState(card, false));
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
